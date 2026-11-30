@@ -111,6 +111,33 @@ body {
   }
 }
 
+/*
+ * Endless right-to-left ticker (marketplace strip). The track holds the list
+ * twice, so sliding it by half its width loops seamlessly. Pauses on hover;
+ * stands still for people who ask for reduced motion (see below).
+ */
+@keyframes flipbaz-marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@utility marquee-track {
+  width: max-content;
+  animation: flipbaz-marquee var(--marquee-duration, 30s) linear infinite;
+  .marquee:hover & {
+    animation-play-state: paused;
+  }
+}
+
+/* Soft fade at both ends of the ticker. */
+@utility marquee-fade {
+  mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
+}
+
 /* Visible, consistent keyboard focus everywhere. */
 :focus-visible {
   outline: 2px solid var(--color-brand-500);
@@ -125,5 +152,9 @@ body {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+  /* A near-zero infinite loop would flicker: stop the ticker outright. */
+  .marquee-track {
+    animation: none !important;
   }
 }

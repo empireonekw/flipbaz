@@ -70,19 +70,36 @@ export function StepsList({ onDark = false }) {
   );
 }
 
-/** "List on" strip of the marketplaces sellers already use. */
+/** One run of marketplace names, each followed by a small dot. */
+function MarketplaceRun({ hidden = false }) {
+  return (
+    <ul aria-hidden={hidden || undefined} className={`flex shrink-0 items-center ${hidden ? "motion-reduce:hidden" : ""}`}>
+      {marketplaces.map((m) => (
+        <li key={m} className="flex items-center whitespace-nowrap text-sm font-semibold text-ink/70 sm:text-base">
+          {m}
+          <span aria-hidden="true" className="mx-6 h-1.5 w-1.5 rounded-full bg-brand-500/60 sm:mx-8" />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/**
+ * "List on" strip: the marketplace names scroll right to left on a loop
+ * (pauses on hover, still under reduced motion). The second copy only exists
+ * to make the loop seamless, so screen readers skip it.
+ */
 export function MarketplaceStrip() {
   return (
     <div className="border-y border-line bg-surface/60">
-      <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-5 sm:flex-row sm:gap-6 sm:px-6">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5">
         <p className="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">List on</p>
-        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:justify-start">
-          {marketplaces.map((m) => (
-            <li key={m} className="text-sm font-semibold text-ink/70">
-              {m}
-            </li>
-          ))}
-        </ul>
+        <div className="marquee marquee-fade min-w-0 flex-1 overflow-hidden motion-reduce:overflow-x-auto motion-reduce:no-scrollbar">
+          <div className="marquee-track flex">
+            <MarketplaceRun />
+            <MarketplaceRun hidden />
+          </div>
+        </div>
       </div>
     </div>
   );
