@@ -66,6 +66,16 @@ export default function PlanForm({ plan }) {
           error={errors.totalPrice}
         />
         <Field
+          label="Regular price, Rs (optional)"
+          name="regularPrice"
+          type="number"
+          min={0}
+          inputMode="numeric"
+          defaultValue={v.regularPrice ?? p.regularPrice ?? ""}
+          hint="Shown crossed out next to the price, for a sale. Leave empty for no sale."
+          error={errors.regularPrice}
+        />
+        <Field
           as="textarea"
           label="Features (one per line)"
           name="features"

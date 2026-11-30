@@ -1,7 +1,7 @@
 import { buttonClass } from "@/components/ui/Button";
 import Link from "next/link";
 import { formatPKR } from "@/lib/format";
-import { planDiscountPercent } from "@/lib/pricing";
+import { hasRegularPrice, planSavingPercent } from "@/lib/pricing";
 
 /**
  * Pricing cards for membership plans. The CTA sends guests to sign up (then
@@ -17,7 +17,8 @@ export default function PlanCards({ plans, signedIn = false }) {
   return (
     <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {plans.map((plan) => {
-        const save = planDiscountPercent(plan.pricePerMonth, base);
+        const save = planSavingPercent(plan, base);
+        const onSale = hasRegularPrice(plan);
         const checkout = `/dashboard/membership?plan=${plan._id}`;
         const href = signedIn ? checkout : `/signup?next=${encodeURIComponent(checkout)}`;
         return (
@@ -36,14 +37,30 @@ export default function PlanCards({ plans, signedIn = false }) {
             <p className="text-sm text-muted">
               {plan.months} {plan.months === 1 ? "month" : "months"}
             </p>
-            <p className="mt-5">
+            {/* Fixed-height line so prices stay aligned across cards with and without a sale. */}
+            <p className="mt-5 h-5 whitespace-nowrap text-sm text-muted">
+              {onSale && (
+                <>
+                  <span className="sr-only">Regular price </span>
+                  <s className="decoration-red-500/70">{formatPKR(Math.round(plan.regularPrice / plan.months))}/month</s>
+                </>
+              )}
+            </p>
+            <p className="whitespace-nowrap">
+              {onSale && <span className="sr-only">Now </span>}
               <span className="text-3xl font-semibold tracking-tight">{formatPKR(plan.pricePerMonth)}</span>
               <span className="text-sm text-muted"> /month</span>
             </p>
-            <p className="mt-1 text-sm text-muted">
-              {formatPKR(plan.totalPrice)} billed once
+            <p className="mt-1 text-sm text-muted">{formatPKR(plan.totalPrice)} billed once</p>
+            <p className="mt-1.5 flex min-h-6 flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              {onSale && plan.months > 1 && (
+                <s className="whitespace-nowrap">
+                  <span className="sr-only">instead of </span>
+                  {formatPKR(plan.regularPrice)}
+                </s>
+              )}
               {save > 0 && (
-                <span className="ml-2 rounded-md bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-800 dark:bg-brand-950 dark:text-brand-300">
+                <span className="whitespace-nowrap rounded-md bg-brand-50 px-1.5 py-0.5 text-xs font-semibold text-brand-800 dark:bg-brand-950 dark:text-brand-300">
                   Save {save}%
                 </span>
               )}

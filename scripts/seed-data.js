@@ -3,43 +3,47 @@
  * Prices are in PKR.
  */
 
-/** Membership plans: longer commitment → lower monthly price. */
+/** Membership plans (launch offer: regularPrice is shown crossed out). */
 export const plans = [
   {
     name: "Starter",
     months: 1,
-    pricePerMonth: 2500,
-    totalPrice: 2500,
+    pricePerMonth: 999,
+    totalPrice: 999,
+    regularPrice: 1499, // shown crossed out (launch offer)
     isRecommended: false,
     features: ["Full catalog with prices", "Listing images & text", "Order fulfilment"],
   },
   {
     name: "Quarterly",
     months: 3,
-    pricePerMonth: 2200,
-    totalPrice: 6600,
+    pricePerMonth: 899,
+    totalPrice: 2697,
+    regularPrice: 4497,
     isRecommended: true,
     features: [
       "Everything in Starter",
-      "Save 12% per month",
+      "Rs 899 a month instead of Rs 999",
       "Priority WhatsApp support",
     ],
   },
   {
     name: "Half-Year",
     months: 6,
-    pricePerMonth: 2000,
-    totalPrice: 12000,
+    pricePerMonth: 899,
+    totalPrice: 5394,
+    regularPrice: 8994,
     isRecommended: false,
-    features: ["Everything in Quarterly", "Save 20% per month", "Early access to new products"],
+    features: ["Everything in Quarterly", "Rs 899 a month for 6 months", "Early access to new products"],
   },
   {
     name: "Annual",
     months: 12,
-    pricePerMonth: 1750,
-    totalPrice: 21000,
+    pricePerMonth: 899,
+    totalPrice: 10788,
+    regularPrice: 17988,
     isRecommended: false,
-    features: ["Everything in Half-Year", "Save 30% per month", "Custom branding requests"],
+    features: ["Everything in Half-Year", "Rs 899 a month for a full year", "Custom branding requests"],
   },
 ];
 

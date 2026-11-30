@@ -6,7 +6,7 @@ import PaymentProofFields from "@/components/dashboard/PaymentProofFields";
 import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
 import { formatPKR } from "@/lib/format";
-import { planDiscountPercent } from "@/lib/pricing";
+import { hasRegularPrice, planSavingPercent } from "@/lib/pricing";
 
 /**
  * Membership checkout: pick a plan, pay to one of our accounts, upload proof.
@@ -32,7 +32,7 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId }) {
         <legend className="mb-3 text-base font-semibold">1. Choose your plan</legend>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {plans.map((p) => {
-            const save = planDiscountPercent(p.pricePerMonth, base);
+            const save = planSavingPercent(p, base);
             return (
               <label
                 key={p._id}
@@ -60,7 +60,15 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId }) {
                     {save > 0 ? ` · save ${save}%` : ""}
                   </span>
                 </span>
-                <span className="text-right font-semibold">{formatPKR(p.totalPrice)}</span>
+                <span className="text-right">
+                  {hasRegularPrice(p) && (
+                    <s className="block text-xs text-muted">
+                      <span className="sr-only">Regular price </span>
+                      {formatPKR(p.regularPrice)}
+                    </s>
+                  )}
+                  <span className="font-semibold">{formatPKR(p.totalPrice)}</span>
+                </span>
               </label>
             );
           })}

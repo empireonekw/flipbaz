@@ -32,7 +32,10 @@ async function Plans({ searchParams }) {
                 {p.isRecommended && <span className="rounded-full bg-accent-100 px-2 py-0.5 text-xs font-semibold text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">Most popular</span>}
                 {!p.active && <span className="rounded-full bg-surface-2 px-2 py-0.5 text-xs font-semibold text-muted">Hidden</span>}
               </div>
-              <p className="mt-2 text-2xl font-semibold">{formatPKR(p.totalPrice)}</p>
+              <p className="mt-2 text-2xl font-semibold">
+                {formatPKR(p.totalPrice)}
+                {p.regularPrice > p.totalPrice && <s className="ml-2 text-sm font-normal text-muted">{formatPKR(p.regularPrice)}</s>}
+              </p>
               <p className="text-sm text-muted">
                 {p.months} {p.months === 1 ? "month" : "months"} · {formatPKR(p.pricePerMonth)}/month
               </p>
