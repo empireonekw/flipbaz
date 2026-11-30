@@ -36,7 +36,7 @@ function PricePanel({ product, access, app }) {
     );
   }
 
-  const strong = app ? "font-semibold" : "font-extrabold";
+  const strong = "font-semibold";
   return (
     <div className="rounded-[var(--radius-card)] border border-brand-200 bg-brand-50/60 p-5 dark:border-brand-800 dark:bg-brand-950/40">
       <dl className="grid grid-cols-3 gap-3 text-center">
@@ -54,7 +54,7 @@ function PricePanel({ product, access, app }) {
         </div>
       </dl>
       <p className="mt-3 text-xs text-muted">
-        Profit estimate = suggested price − your cost − {formatPKR(DEFAULT_SHIPPING_FEE)} shipping.
+        Profit estimate = suggested price − your cost − {formatPKR(DEFAULT_SHIPPING_FEE)} shipping within Pakistan. Shipping abroad costs more and is shown when you order.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {!access.isAdmin && (
@@ -116,7 +116,7 @@ export default function ProductDetailView({ product, related, access, app = fals
         <ProductGallery images={product.images} title={product.title} />
 
         <div>
-          <h1 className={`text-balance tracking-tight ${app ? "text-2xl font-semibold" : "text-3xl font-extrabold"}`}>{product.title}</h1>
+          <h1 className={`text-balance tracking-tight ${app ? "text-2xl font-semibold" : "text-3xl font-display font-normal"}`}>{product.title}</h1>
           <p className="mt-1 text-sm text-muted">SKU {product.sku}</p>
 
           {sellerView && <SaveButton variant="button" productId={product._id} title={product.title} saved={saved?.has(product._id) ?? false} className="mt-4" />}
@@ -165,7 +165,7 @@ export default function ProductDetailView({ product, related, access, app = fals
 
       {related.length > 0 && (
         <section aria-labelledby="related-heading" className={app ? "mt-12" : "mt-16"}>
-          <h2 id="related-heading" className={app ? "text-lg font-semibold tracking-tight" : "text-2xl font-extrabold tracking-tight"}>
+          <h2 id="related-heading" className={app ? "text-lg font-semibold tracking-tight" : "text-2xl font-display font-normal tracking-tight"}>
             More from {product.category?.name ?? "this category"}
           </h2>
           <div className={`grid grid-cols-2 md:grid-cols-4 ${app ? "mt-4 gap-x-4 gap-y-6" : "mt-6 gap-4 sm:gap-5"}`}>

@@ -40,7 +40,7 @@ export default function ChatThread({ messages, mine, typing, empty, onLoadOlder,
             <div className={`flex ${own ? "justify-end" : "justify-start"}`}>
               <div
                 className={`max-w-[82%] rounded-2xl px-3.5 py-2 text-sm shadow-sm ${
-                  own ? "rounded-br-md bg-brand-700 text-white dark:bg-brand-600" : "rounded-bl-md border border-line bg-surface text-ink"
+                  own ? "rounded-br-md bg-ink text-page dark:bg-brand-600" : "rounded-bl-md border border-line bg-surface text-ink"
                 }`}
               >
                 {!own && <p className="mb-0.5 text-[11px] font-semibold opacity-70">{m.senderName}</p>}

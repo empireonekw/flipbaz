@@ -3,116 +3,169 @@ import Image from "next/image";
 import Section from "@/components/marketing/Section";
 import FaqList from "@/components/marketing/FaqList";
 import Icon from "@/components/marketing/Icon";
-import { AudienceGrid, BenefitsGrid, ComparisonTable, ContactBlock, StepsList } from "@/components/marketing/Blocks";
+import { AudienceGrid, BenefitsGrid, ComparisonTable, ContactBlock, FinalCta, MarketplaceStrip, StepsList } from "@/components/marketing/Blocks";
 import { CatalogPreview, GridSkeleton, PricingPlans } from "@/components/marketing/DataSections";
+import { LockGlyph } from "@/components/catalog/LockedCatalog";
 import Button from "@/components/ui/Button";
 import { faqs } from "@/lib/content";
 
-const heroImages = [
-  { src: "/seed/products/classic-biker-leather-jacket-1.svg", alt: "Leather biker jacket" },
-  { src: "/seed/products/pro-training-boxing-gloves-1.svg", alt: "Boxing gloves" },
-  { src: "/seed/products/sublimated-football-kit-1.svg", alt: "Football kit" },
-  { src: "/seed/products/leather-driving-gloves-1.svg", alt: "Leather driving gloves" },
-];
+/** Photo card used in the hero collage. */
+function HeroPhoto({ src, alt, className, sizes, eager = false, children }) {
+  return (
+    <div className={`absolute overflow-hidden rounded-[var(--radius-card)] border border-white/60 bg-surface shadow-xl dark:border-white/10 ${className}`}>
+      <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? "eager" : undefined} className="object-cover" />
+      {children}
+    </div>
+  );
+}
+
+/** Right-hand hero collage: three product photos and two status chips. */
+function HeroCollage() {
+  return (
+    <div className="relative mx-auto h-[380px] w-full max-w-md sm:h-[460px] lg:max-w-none">
+      <div aria-hidden="true" className="absolute inset-x-6 top-8 bottom-4 rounded-[2rem] bg-gradient-to-br from-brand-100 via-surface-2 to-plum-100 dark:from-brand-950 dark:via-surface-2 dark:to-plum-950" />
+      <HeroPhoto
+        src="/seed/photos/classic-biker-leather-jacket-1.jpg"
+        alt="Leather biker jacket"
+        eager
+        sizes="(min-width: 1024px) 320px, 60vw"
+        className="right-2 top-0 h-[78%] w-[62%] rotate-[2deg]"
+      />
+      <HeroPhoto
+        src="/seed/photos/leather-laptop-messenger-bag-1.jpg"
+        alt="Leather laptop messenger bag"
+        eager
+        sizes="(min-width: 1024px) 200px, 40vw"
+        className="left-0 top-10 h-[42%] w-[40%] -rotate-[4deg]"
+      />
+      <HeroPhoto
+        src="/seed/photos/pro-training-boxing-gloves-2.jpg"
+        alt="Training boxing gloves"
+        sizes="(min-width: 1024px) 220px, 45vw"
+        className="bottom-2 left-[8%] h-[44%] w-[44%] rotate-[1deg]"
+      >
+        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#1c1a16]/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+          <LockGlyph className="h-3 w-3" />
+          Members only
+        </span>
+      </HeroPhoto>
+      <div aria-hidden="true" className="absolute bottom-10 right-0 flex items-center gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-lg backdrop-blur sm:right-4">
+        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+          <Icon name="truck" className="h-5 w-5" />
+        </span>
+        <span className="text-sm leading-tight">
+          <span className="block font-semibold">Shipped to your buyer</span>
+          <span className="text-xs text-muted">Checked, packed, tracked</span>
+        </span>
+      </div>
+    </div>
+  );
+}
 
 /**
- * Landing page. Static sections prerender; catalog preview and plans stream
- * in from the database at request time.
+ * Landing page. Static sections prerender; the catalog preview and plans
+ * stream in from the database at request time. Products stay locked (teaser
+ * only) until the visitor has an active plan: see lib/catalog.js.
  */
 export default function HomePage() {
   return (
     <>
       {/* Hero */}
       <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-40 right-0 h-[32rem] w-[32rem] rounded-full bg-brand-300/30 blur-3xl dark:bg-brand-700/20" />
-        <div aria-hidden="true" className="pointer-events-none absolute -bottom-40 -left-20 h-96 w-96 rounded-full bg-accent-300/25 blur-3xl dark:bg-accent-700/10" />
-        <div className="relative mx-auto grid grid-cols-1 max-w-6xl items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-2 lg:pb-24">
+        <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-0 h-[28rem] w-[28rem] rounded-full bg-brand-200/30 blur-3xl dark:bg-brand-900/20" />
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-14 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-20">
           <div>
             <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted">
-              <span className="h-2 w-2 rounded-full bg-accent-500" aria-hidden="true" />
-              Made to order in Sialkot
+              <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" />
+              Sourced worldwide · Delivered worldwide
             </p>
-            <h1 className="mt-5 text-balance text-4xl font-extrabold leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-              Sell world-class gear.{" "}
-              <span className="text-brand-700 dark:text-brand-400">Keep zero stock.</span>
+            <h1 className="mt-5 text-balance font-display text-4xl font-normal leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+              Sell products from around the world.{" "}
+              <span className="text-brand-700 dark:text-brand-400">Hold zero stock.</span>
             </h1>
             <p className="mt-5 max-w-xl text-pretty text-lg text-muted">
-              List Sialkot-made leather goods, sportswear and boxing equipment on your own store. When a
-              customer orders, our workshop makes it, checks it and ships it to their door. You keep the
-              difference.
+              Leather goods, sportswear, fitness gear, accessories and more from makers we trust. List them on
+              your store. When a buyer orders, we inspect it, pack it and ship it to their door, in Pakistan or
+              abroad.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Button href="/pricing" variant="accent" size="lg">
-                See membership plans
+            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button href="/signup" variant="accent" size="lg">
+                Create free account
                 <Icon name="arrow" className="h-5 w-5" />
               </Button>
-              <Button href="/catalog" variant="outline" size="lg">
-                Browse the catalog
+              <Button href="#how" variant="outline" size="lg">
+                See how it works
               </Button>
             </div>
-            <ul className="mt-8 grid grid-cols-1 gap-3 text-sm text-muted sm:grid-cols-3">
-              {["No minimum orders", "Ships across Pakistan", "Every item quality-checked"].map((t) => (
+            <p className="mt-4 inline-flex items-center gap-2 text-sm text-muted">
+              <LockGlyph className="h-3.5 w-3.5" />
+              Products and prices unlock once your plan is active.
+            </p>
+            <ul className="mt-8 grid grid-cols-1 gap-3 border-t border-line pt-6 text-sm text-muted sm:grid-cols-3">
+              {["No minimum orders", "Every item inspected", "Local & international delivery"].map((t) => (
                 <li key={t} className="flex items-center gap-2">
-                  <Icon name="check" className="h-4 w-4 text-brand-600 dark:text-brand-400" />
+                  <Icon name="check" className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
                   {t}
                 </li>
               ))}
             </ul>
           </div>
-          <div className="grid grid-cols-2 gap-4">
-            {heroImages.map((img, i) => (
-              <div
-                key={img.src}
-                className={`relative aspect-square overflow-hidden rounded-[var(--radius-card)] shadow-lg ${i % 2 === 1 ? "translate-y-6" : ""}`}
-              >
-                <Image src={img.src} alt={img.alt} fill loading={i < 2 ? "eager" : undefined} sizes="(min-width: 1024px) 280px, 45vw" className="object-cover" />
-              </div>
-            ))}
-          </div>
+          <HeroCollage />
         </div>
       </section>
+
+      <MarketplaceStrip />
+
+      <Section id="who" eyebrow="Who it's for" title="Made for anyone who sells online" intro="Just starting out or adding a new line to a busy store, the setup is the same.">
+        <AudienceGrid />
+      </Section>
+
+      <Section id="how" tone="ink" eyebrow="How it works" title="You sell. We handle the rest." intro="Nothing to buy up front. You only pay for an item after your buyer has paid you.">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl" />
+        <div className="relative">
+          <StepsList onDark />
+        </div>
+      </Section>
+
+      <Section id="benefits" eyebrow="Member benefits" title="Everything that comes with your plan">
+        <BenefitsGrid />
+      </Section>
 
       <Section
         id="catalog-preview"
         tone="tint"
         eyebrow="The catalog"
-        title="Products your customers already search for"
-        intro="A taste of what members can list today. Prices, profit estimates and listing photos unlock with membership."
+        title="A first look at what you can sell"
+        intro="A small sample of the range. Product details, wholesale prices and listing photos open as soon as your plan is active."
       >
         <Suspense fallback={<GridSkeleton />}>
           <CatalogPreview />
         </Suspense>
       </Section>
 
-      <Section id="who" eyebrow="Who it's for" title="Built for people who sell online" intro="Whether you're starting out or adding a new line to an existing business.">
-        <AudienceGrid />
-      </Section>
-
-      <Section id="how" tone="tint" eyebrow="How it works" title="From your listing to their doorstep in four steps">
-        <StepsList />
-      </Section>
-
-      <Section id="benefits" eyebrow="Member benefits" title="Everything you need to start selling this week">
-        <BenefitsGrid />
-      </Section>
-
-      <Section id="compare" tone="tint" eyebrow="Why Flip Baz" title="The hard parts, handled" intro="Compare what it takes to source and ship on your own with selling through Flip Baz.">
+      <Section id="compare" eyebrow="Why Flip Baz" title="Skip the hard parts of selling" intro="What it takes to source and ship on your own, next to what it takes with us.">
         <ComparisonTable />
       </Section>
 
-      <Section id="pricing" eyebrow="Pricing" title="One membership. The whole catalog." intro="Pay once for your plan. Longer plans cost less per month. No hidden fees on top.">
+      <Section id="contact" className="pt-0 sm:pt-0">
+        <ContactBlock />
+      </Section>
+
+      <Section id="faq" tone="tint" eyebrow="FAQ" title="Questions sellers ask us">
+        <FaqList items={faqs.slice(0, 8)} />
+      </Section>
+
+      <Section id="pricing" eyebrow="Pricing" title="One plan. The whole catalog." intro="Pay once for the length you choose. Longer plans cost less per month, with nothing added on top.">
         <Suspense fallback={<GridSkeleton count={4} tall />}>
           <PricingPlans />
         </Suspense>
       </Section>
 
-      <Section id="faq" tone="tint" eyebrow="FAQ" title="Questions sellers ask us">
-        <FaqList items={faqs.slice(0, 6)} />
-      </Section>
-
-      <Section id="contact">
-        <ContactBlock />
-      </Section>
+      <section aria-label="Get started" className="px-4 pb-16 sm:px-6 sm:pb-20">
+        <div className="mx-auto max-w-6xl">
+          <FinalCta />
+        </div>
+      </section>
     </>
   );
 }

@@ -4,23 +4,37 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Flip Baz palette
- *  - brand: "Indus teal", deep and trustworthy
- *  - accent: "Sialkot saffron", warm leather-amber for calls to action
- *  - neutrals: warm stone
+ * Flip Baz "warm paper" theme
+ *  - neutrals: warm paper canvas, near-black ink, hairline warm borders
+ *  - brand: logo teal (#0a9088), the single accent for links, active states and key numbers
+ *  - plum: the logo's "Flip" purple, only for big brand moments (headlines)
+ *  - accent: saffron, kept for warnings and "needs attention" badges, not for buttons
+ * Main buttons are ink (near-black in light mode, paper in dark mode).
  */
 @theme {
-  --color-brand-50: #edfcf6;
-  --color-brand-100: #d3f8e8;
-  --color-brand-200: #aaefd6;
-  --color-brand-300: #72e0bf;
-  --color-brand-400: #3ac9a3;
-  --color-brand-500: #16ad8a;
-  --color-brand-600: #0a8c71;
-  --color-brand-700: #0a705c;
-  --color-brand-800: #0c594b;
-  --color-brand-900: #0c493f;
-  --color-brand-950: #032a24;
+  --color-brand-50: #eefaf8;
+  --color-brand-100: #d2f2ee;
+  --color-brand-200: #a7e4dd;
+  --color-brand-300: #6fcfc6;
+  --color-brand-400: #34b3aa;
+  --color-brand-500: #129b92;
+  --color-brand-600: #009486;
+  --color-brand-700: #0b6c66;
+  --color-brand-800: #0e5752;
+  --color-brand-900: #104844;
+  --color-brand-950: #032b29;
+
+  --color-plum-50: #f5f1fb;
+  --color-plum-100: #e9e0f6;
+  --color-plum-200: #d2c1ec;
+  --color-plum-300: #b297dd;
+  --color-plum-400: #8f6bc8;
+  --color-plum-500: #6e48aa;
+  --color-plum-600: #56378a;
+  --color-plum-700: #452c70;
+  --color-plum-800: #3b2267;
+  --color-plum-900: #2a184a;
+  --color-plum-950: #1a0e2f;
 
   --color-accent-50: #fff8eb;
   --color-accent-100: #feeac6;
@@ -33,11 +47,17 @@
   --color-accent-800: #902e0c;
   --color-accent-900: #76270d;
 
-  --font-sans: var(--font-jakarta), ui-sans-serif, system-ui, sans-serif;
-  /* Seller app: a quieter, denser UI face. */
+  /* Inter for all UI text; a serif for big editorial headings; a mono for codes, SKUs and labels. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-app: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-card: 1.25rem;
+  --radius-card: 0.75rem;
+
+  /* Paper is flat: hairline borders do the separating, not shadows. Overlays keep md/lg. */
+  --shadow-xs: 0 0 #0000;
+  --shadow-sm: 0 0 #0000;
 }
 
 /* Semantic surface tokens, swapped for dark mode. */
@@ -48,25 +68,29 @@
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
+  --color-rail: var(--rail);
 }
 
 :root {
-  --page: #faf8f5;
-  --surface: #ffffff;
-  --surface-2: #f3efe9;
-  --ink: #1c1917;
-  --muted: #57534e;
-  --line: #e7e2da;
+  --page: #f5f3ee;
+  --surface: #fdfcf9;
+  --surface-2: #eeebe3;
+  --ink: #1c1a16;
+  --muted: #64615a;
+  --line: #e1ddd3;
+  /* Sidebars: a shade deeper than the page. */
+  --rail: #ece9e1;
   color-scheme: light;
 }
 
 .dark {
-  --page: #0e1412;
-  --surface: #151d1a;
-  --surface-2: #1c2723;
-  --ink: #f4f1ec;
-  --muted: #a8a29e;
-  --line: #2a3632;
+  --page: #141311;
+  --surface: #1b1a17;
+  --surface-2: #25241f;
+  --ink: #f1eee7;
+  --muted: #a8a399;
+  --line: #34322c;
+  --rail: #100f0d;
   color-scheme: dark;
 }
 
@@ -89,7 +113,7 @@ body {
 
 /* Visible, consistent keyboard focus everywhere. */
 :focus-visible {
-  outline: 3px solid var(--color-brand-500);
+  outline: 2px solid var(--color-brand-500);
   outline-offset: 2px;
   border-radius: 6px;
 }

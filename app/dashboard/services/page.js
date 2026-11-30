@@ -19,8 +19,8 @@ export const metadata = { title: "Store management" };
 
 const card = "rounded-2xl border border-line bg-surface shadow-xs";
 const primary =
-  "inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-700 px-4 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400";
-const secondary = "inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-4 text-[13px] font-medium shadow-xs hover:bg-surface-2";
+  "inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85";
+const secondary = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-4 text-[13px] font-medium shadow-xs hover:bg-surface-2";
 
 const BADGE = {
   SUBMITTED: "bg-surface-2 text-ink",

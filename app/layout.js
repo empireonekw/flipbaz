@@ -1,33 +1,42 @@
-import { Inter, Plus_Jakarta_Sans } from "next/font/google";
+import { Fraunces, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
-/** Display font for the public marketing site. */
-const jakarta = Plus_Jakarta_Sans({
-  variable: "--font-jakarta",
-  subsets: ["latin"],
-  display: "swap",
-});
-
-/** Compact UI font for the seller app (`font-app`). */
+/** UI text everywhere (`font-sans`, `font-app`). */
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
 });
 
+/** Editorial serif for big headings on the public site (`font-display`). */
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
+/** Codes, SKUs, order numbers and small labels (`font-mono`). */
+const plexMono = IBM_Plex_Mono({
+  variable: "--font-plex-mono",
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  display: "swap",
+});
+
 export const metadata = {
   title: {
-    default: "Flip Baz | Sell Sialkot-made products without stock",
+    default: "Flip Baz | Sell products from around the world without stock",
     template: "%s | Flip Baz",
   },
   description:
-    "Sell Sialkot-made leather goods, sportswear and boxing gear on your own store. We make, check and ship every order to your customer.",
+    "List products from makers around the world on your own store. We check, pack and ship every order to your customer, in Pakistan or abroad.",
 };
 
 export const viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#faf8f5" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1412" },
+    { media: "(prefers-color-scheme: light)", color: "#f5f3ee" },
+    { media: "(prefers-color-scheme: dark)", color: "#141311" },
   ],
 };
 
@@ -39,7 +48,7 @@ const themeScript = `(function(){try{var t=localStorage.getItem('fb-theme');var 
 
 export default function RootLayout({ children }) {
   return (
-    <html lang="en" className={`${jakarta.variable} ${inter.variable} h-full antialiased`} suppressHydrationWarning>
+    <html lang="en" className={`${inter.variable} ${fraunces.variable} ${plexMono.variable} h-full antialiased`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>

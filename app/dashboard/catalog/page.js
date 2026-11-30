@@ -2,10 +2,11 @@ import { Suspense } from "react";
 import Link from "next/link";
 import SellerProductCard from "@/components/catalog/SellerProductCard";
 import SellerCatalogFilters from "@/components/catalog/SellerCatalogFilters";
+import LockedCatalog from "@/components/catalog/LockedCatalog";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
 import { requireSeller } from "@/lib/auth/dal";
-import { listCategories, listProducts, SORTS } from "@/lib/catalog";
+import { countActiveProducts, getPreviewProducts, listCategories, listProducts, SORTS } from "@/lib/catalog";
 import { getSavedProductIds } from "@/lib/listings";
 import { getMemberAccess } from "@/lib/membership";
 
@@ -20,7 +21,7 @@ function pageHref(params) {
   return qs.toString() ? `${BASE}?${qs}` : BASE;
 }
 
-const pagerLink = "inline-flex h-9 items-center rounded-full border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2";
+const pagerLink = "inline-flex h-9 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2";
 
 async function Results({ searchParams }) {
   const seller = await requireSeller(BASE);
@@ -28,6 +29,10 @@ async function Results({ searchParams }) {
   const current = { q: one(sp.q)?.slice(0, 80), category: one(sp.category), sort: one(sp.sort), page: Number(one(sp.page)) || 1 };
 
   const access = await getMemberAccess();
+  if (!access.isMember) {
+    const [teaser, total] = await Promise.all([getPreviewProducts({ isMember: false }, 8), countActiveProducts()]);
+    return <LockedCatalog app products={teaser} total={total} access={access} />;
+  }
   const [categories, result, saved] = await Promise.all([
     listCategories(),
     listProducts(current, { isMember: access.isMember }),
@@ -102,7 +107,7 @@ export default function DashboardCatalogPage({ searchParams }) {
         </div>
         <Link
           href={`${BASE}/requests/new`}
-          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium shadow-xs hover:bg-surface-2"
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-[13px] font-medium shadow-xs hover:bg-surface-2"
         >
           <ShellIcon name="plus" className="h-4 w-4" />
           Request an item

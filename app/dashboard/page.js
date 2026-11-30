@@ -47,7 +47,7 @@ const PAY_BADGE = {
 
 /** Header row: title, greeting and quick actions. */
 function Header({ firstName, access }) {
-  const chip = "inline-flex h-9 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-surface-2";
+  const chip = "inline-flex h-9 items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-[13px] font-medium hover:bg-surface-2";
   return (
     <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
       <div>
@@ -73,7 +73,7 @@ function Header({ firstName, access }) {
         </a>
         <Link
           href="/dashboard/catalog"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-700 px-3.5 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-medium text-page hover:bg-ink/85"
         >
           <ShellIcon name="bag" className="h-4 w-4" />
           Browse catalog
@@ -102,8 +102,8 @@ function Checklist({ checklist }) {
             {current.href && (
               <Link
                 href={current.href}
-                className={`inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-sm font-semibold ${
-                  current.manual ? "border border-line hover:bg-surface-2" : "bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950"
+                className={`inline-flex h-9 items-center gap-1.5 rounded-lg px-4 text-sm font-medium ${
+                  current.manual ? "border border-line hover:bg-surface-2" : "bg-ink text-page hover:bg-ink/85"
                 }`}
               >
                 {current.cta}
@@ -139,7 +139,7 @@ function Checklist({ checklist }) {
           </span>
         </div>
         <div className="mt-2 h-2 overflow-hidden rounded-full bg-surface-2" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Launch progress">
-          <div className="h-full rounded-full bg-accent-500" style={{ width: `${pct}%` }} />
+          <div className="h-full rounded-full bg-brand-600 dark:bg-brand-500" style={{ width: `${pct}%` }} />
         </div>
       </div>
     </section>

@@ -5,7 +5,7 @@ import { AdminNavList } from "@/components/admin/shell/AdminNav";
 import { AdminFooterCard, AdminNavWithBadges, AdminWelcome } from "@/components/admin/shell/AdminSidebarParts";
 import AdminMobileShell from "@/components/admin/shell/AdminMobileShell";
 
-const WelcomeFallback = () => <div className="h-[8.5rem] animate-pulse rounded-2xl bg-white/5" aria-hidden="true" />;
+const WelcomeFallback = () => <div className="h-[8.5rem] animate-pulse rounded-2xl bg-ink/5" aria-hidden="true" />;
 
 /** Sidebar body shared by the desktop column and the phone drawer. */
 function SidebarBody() {
@@ -20,7 +20,7 @@ function SidebarBody() {
         </Suspense>
       </div>
       <div className="mt-5">
-        <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-white/5" aria-hidden="true" />}>
+        <Suspense fallback={<div className="h-24 animate-pulse rounded-2xl bg-ink/5" aria-hidden="true" />}>
           <AdminFooterCard />
         </Suspense>
       </div>
@@ -36,10 +36,10 @@ function SidebarBody() {
 export default function AdminLayout({ children }) {
   return (
     <div className="min-h-dvh bg-page font-app text-[15px] lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="no-scrollbar sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-[#0f1714] px-3 pb-3 pt-4 text-white lg:flex">
+      <aside className="no-scrollbar sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-rail px-3 pb-3 pt-4 text-ink lg:flex">
         <Link href="/admin" aria-label="FlipBaz admin home" className="mb-4 flex items-center gap-2 px-2">
-          <LogoImage tone="dark" className="h-8 w-auto" priority />
-          <span className="ml-1 rounded-md bg-accent-500/20 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-200">Admin</span>
+          <LogoImage tone="auto" className="h-8 w-auto" priority />
+          <span className="ml-1 rounded-md bg-accent-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">Admin</span>
         </Link>
         <SidebarBody />
       </aside>

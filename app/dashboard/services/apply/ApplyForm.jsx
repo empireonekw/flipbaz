@@ -369,18 +369,18 @@ export default function ApplyForm({ defaults }) {
 
         <div className="mt-8 flex items-center justify-between border-t border-line pt-5">
           {step > 0 ? (
-            <button type="button" onClick={() => go(step - 1)} className="inline-flex h-10 items-center gap-1 rounded-full px-3 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink">
+            <button type="button" onClick={() => go(step - 1)} className="inline-flex h-10 items-center gap-1 rounded-lg px-3 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink">
               ‹ Back
             </button>
           ) : (
-            <Link href="/dashboard/services" className="inline-flex h-10 items-center rounded-full px-3 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink">
+            <Link href="/dashboard/services" className="inline-flex h-10 items-center rounded-lg px-3 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink">
               Cancel
             </Link>
           )}
           <button
             type="submit"
             disabled={pending}
-            className="inline-flex h-10 items-center gap-1 rounded-full bg-brand-700 px-5 text-sm font-medium text-white hover:bg-brand-800 disabled:opacity-60 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400"
+            className="inline-flex h-10 items-center gap-1 rounded-lg bg-ink px-5 text-sm font-medium text-page hover:bg-ink/85 disabled:opacity-60"
           >
             {step < 2 ? "Continue ›" : pending ? "Sending…" : "Send application"}
           </button>

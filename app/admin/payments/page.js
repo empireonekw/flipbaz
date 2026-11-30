@@ -44,8 +44,8 @@ async function PaymentsQueue({ searchParams }) {
             key={s}
             href={`/admin/payments?status=${s}`}
             aria-current={s === status ? "page" : undefined}
-            className={`rounded-full border px-4 py-1.5 text-sm font-semibold ${
-              s === status ? "border-brand-700 bg-brand-700 text-white dark:border-brand-500 dark:bg-brand-500 dark:text-brand-950" : "border-line bg-surface text-muted hover:text-ink"
+            className={`rounded-lg border px-4 py-1.5 text-sm font-medium ${
+              s === status ? "border-ink bg-ink text-page" : "border-line bg-surface text-muted hover:text-ink"
             }`}
           >
             {s.charAt(0) + s.slice(1).toLowerCase()} ({count[s] ?? 0})

@@ -35,7 +35,7 @@ export default function CopyListingButton({ text, compact = false }) {
         onClick={copy}
         className={
           compact
-            ? "inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[13px] font-medium hover:bg-surface-2"
+            ? "inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium hover:bg-surface-2"
             : buttonClass({ variant: "outline", className: "w-full" })
         }
       >

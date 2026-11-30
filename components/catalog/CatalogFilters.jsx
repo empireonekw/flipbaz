@@ -56,7 +56,7 @@ export default function CatalogFilters({ basePath = "/catalog", categories, sort
       </div>
       <button
         type="submit"
-        className="h-11 rounded-xl bg-brand-700 px-5 text-sm font-semibold text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400"
+        className="h-11 rounded-xl bg-ink px-5 text-sm font-semibold text-page hover:bg-ink/85"
       >
         Search
       </button>

@@ -14,7 +14,7 @@ export default function StepToggle({ step }) {
     <form action={formAction} className="inline-flex flex-col">
       <input type="hidden" name="step" value={step} />
       <input type="hidden" name="done" value="true" />
-      <SubmitButton size="sm" pendingText="Saving…" className="rounded-full!">
+      <SubmitButton size="sm" pendingText="Saving…" className="rounded-lg!">
         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2.4" aria-hidden="true">
           <path strokeLinecap="round" strokeLinejoin="round" d="m4.5 10.5 3.5 3.5 7.5-8" />
         </svg>

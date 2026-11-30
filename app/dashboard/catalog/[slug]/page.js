@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ProductDetailView from "@/components/catalog/ProductDetailView";
+import { LockedProduct } from "@/components/catalog/LockedCatalog";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import { requireSeller } from "@/lib/auth/dal";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
@@ -20,6 +21,7 @@ async function Detail({ params }) {
   const access = await getMemberAccess();
   const product = await getProductBySlug(slug, { isMember: access.isMember });
   if (!product) notFound();
+  if (!access.isMember) return <LockedProduct app product={product} access={access} backHref="/dashboard/catalog" />;
   const [related, saved] = await Promise.all([
     getRelatedProducts(product.category?._id, product._id, { isMember: access.isMember }),
     getSavedProductIds(seller.id),

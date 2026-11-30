@@ -15,7 +15,7 @@ async function Apply() {
       <div className="mx-auto max-w-2xl rounded-2xl border border-line bg-surface p-6 text-center shadow-xs">
         <p className="font-medium">You already have an application in progress</p>
         <p className="mt-1 text-sm text-muted">We&apos;ll book a call or send your quote soon. You can follow it on the Services page.</p>
-        <Link href="/dashboard/services" className="mt-4 inline-flex h-9 items-center rounded-full bg-brand-700 px-4 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950">
+        <Link href="/dashboard/services" className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85">
           View my application
         </Link>
       </div>

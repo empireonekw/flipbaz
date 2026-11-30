@@ -1,15 +1,16 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import ProductDetailView from "@/components/catalog/ProductDetailView";
+import { LockedProduct } from "@/components/catalog/LockedCatalog";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { getMemberAccess } from "@/lib/membership";
 
-/** Title/description from the product (never includes prices). */
+/** Title only: the description is members-only. */
 export async function generateMetadata({ params }) {
   const { slug } = await params;
   const product = await getProductBySlug(slug, { isMember: false }).catch(() => null);
   if (!product) return { title: "Product not found" };
-  return { title: product.title, description: product.description.slice(0, 155) };
+  return { title: product.title, description: "Members of Flip Baz can list this product and we deliver it to their customers." };
 }
 
 async function ProductDetail({ params }) {
@@ -17,6 +18,7 @@ async function ProductDetail({ params }) {
   const access = await getMemberAccess();
   const product = await getProductBySlug(slug, { isMember: access.isMember });
   if (!product) notFound();
+  if (!access.isMember) return <LockedProduct product={product} access={access} backHref="/catalog" />;
   const related = await getRelatedProducts(product.category?._id, product._id, { isMember: access.isMember });
   return <ProductDetailView product={product} related={related} access={access} />;
 }

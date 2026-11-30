@@ -26,16 +26,16 @@ export default function MobileShell({ userSlot }) {
 
   return (
     <div className="lg:hidden">
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-[#0f1714] px-4 text-white">
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-rail px-4 text-ink">
         <Link href="/dashboard" aria-label="FlipBaz seller home" className="flex items-center">
-          <LogoImage tone="dark" className="h-7 w-auto" priority />
+          <LogoImage tone="auto" className="h-7 w-auto" priority />
         </Link>
         <button
           type="button"
           onClick={() => setOpen(true)}
           aria-label="Open menu"
           aria-expanded={open}
-          className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10"
+          className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5"
         >
           <ShellIcon name="menu" className="h-6 w-6" />
         </button>
@@ -44,10 +44,10 @@ export default function MobileShell({ userSlot }) {
       {open && (
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Menu">
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/50" />
-          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col bg-[#0f1714] px-4 pb-4 pt-3 text-white shadow-2xl">
+          <div className="absolute inset-y-0 left-0 flex w-[min(20rem,85vw)] flex-col bg-rail px-4 pb-4 pt-3 text-ink shadow-2xl">
             <div className="mb-4 flex items-center justify-between">
-              <LogoImage tone="dark" className="h-7 w-auto" />
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10">
+              <LogoImage tone="auto" className="h-7 w-auto" />
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5">
                 <ShellIcon name="close" />
               </button>
             </div>
@@ -56,7 +56,7 @@ export default function MobileShell({ userSlot }) {
                 <SidebarNav onNavigate={() => setOpen(false)} />
               </Suspense>
             </div>
-            <div className="mt-3 border-t border-white/10 pt-3" onClick={(e) => e.target.closest("a") && setOpen(false)}>
+            <div className="mt-3 border-t border-line pt-3" onClick={(e) => e.target.closest("a") && setOpen(false)}>
               {userSlot}
             </div>
           </div>

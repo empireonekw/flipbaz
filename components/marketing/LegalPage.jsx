@@ -7,7 +7,7 @@ import Alert from "@/components/ui/Alert";
 export default function LegalPage({ title, updated, sections }) {
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
-      <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">{title}</h1>
+      <h1 className="text-3xl font-display font-normal tracking-tight sm:text-4xl">{title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated: {updated}</p>
       <Alert tone="warning" className="mt-6">
         Placeholder text for the MVP. Have this reviewed by a qualified lawyer before launch.

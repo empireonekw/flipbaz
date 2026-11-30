@@ -3,7 +3,8 @@
 # Flip Baz: project requirements
 
 Flip Baz is a membership-based sourcing and fulfilment platform for online sellers in
-Pakistan. Products are made in Sialkot (leather goods, sportswear, boxing gear, gloves).
+Pakistan. Products are sourced worldwide (leather goods, sportswear, fitness gear, accessories
+and more) and shipped to buyers in Pakistan and abroad. The office is in Sialkot.
 Sellers pay a monthly membership to see the catalog with prices, list our products on
 their own stores (Daraz, Shopify, Instagram/Facebook, eBay, Etsy, Amazon) without holding
 stock, and when they make a sale they place the order with us and pay for it. We make it,
@@ -54,15 +55,20 @@ original. Never copy their text or assets.
 - ContactMessage: name, email, phone, message, read
 
 ## Public pages
-1. Landing: hero (sell Sialkot-made products without buying stock, in our own words), catalog
-   preview (image + title + "Join to see price"), who it's for (store owners, marketplace
-   sellers, social sellers, retailers), 4-step how it works (Join → List → Get an order → We
-   deliver), member benefits grid, "doing it yourself vs. with Flip Baz" table, pricing, FAQ,
-   contact block with WhatsApp button, footer.
-2. `/catalog`: grid, category filter, search, sort. Prices, profit estimate and "download
-   listing images" ONLY for active members; others see a "Join to see price" lock.
-3. `/catalog/[slug]`: gallery, description, options, then (members only) cost price, suggested
-   price, profit estimate, "copy listing text", "Order this for a customer".
+1. Landing (section order follows the reference model, wording/design our own): hero (sell
+   products from around the world without holding stock) with photo collage, marketplace strip,
+   who it's for (4 cards with links), how it works on a dark band (Join → List → Get an order →
+   We deliver), 8 member benefits, locked catalog preview (image + category + title + lock),
+   "doing it yourself vs. with Flip Baz" table, team/contact block with WhatsApp, FAQ, pricing,
+   final CTA band, footer.
+2. PRODUCTS ARE LOCKED until the plan is ACTIVE. Non-members (guest, no plan, pending, expired)
+   only get a teaser (title, category, ONE photo) from `lib/catalog.js` (`shapeProduct`
+   allow-list; `listProducts` throws for them). `/catalog` and `/dashboard/catalog` show the
+   unlock panel + 8 teaser tiles (`components/catalog/LockedCatalog.jsx`), no search/filter.
+   Members get the full grid with category filter, search, sort, prices, profit, downloads.
+3. `/catalog/[slug]`: members get gallery, description, options, cost price, suggested price,
+   profit estimate, "copy listing text", "Order this for a customer"; non-members get
+   `LockedProduct` (one photo + title + unlock panel).
 4. `/pricing`, `/how-it-works`, `/help` (FAQ accordion), `/contact` (form saved to DB + WhatsApp
    link), `/privacy`, `/terms`, `/refund-policy` (placeholder legal text).
 5. `/signup`, `/login`, forgot-password placeholder.
@@ -89,8 +95,8 @@ deactivate); orders (filter, update status → statusHistory, courier + tracking
 
 ## Security / data rules
 - Protect routes with proxy (Next 16's renamed middleware) AND server-side role checks.
-- NEVER send member-only fields (costPrice, profit) to non-members: strip them server-side
-  (`lib/catalog.js`), not just in the UI.
+- NEVER send member-only product data (description, options, sku, costPrice, profit, extra
+  photos) to non-members: strip it server-side (`lib/catalog.js`), not just in the UI.
 - Convert Mongoose docs to plain objects (`.lean()` + stringify ObjectIds, see `lib/serialize.js`)
   before passing to client components.
 - Abuse controls live in `lib/security/` (config, ip, limiter, guard, log). `server.js` sets the

@@ -3,7 +3,7 @@
 import Form from "next/form";
 
 const pill =
-  "h-9 appearance-none rounded-full border border-line bg-surface text-sm font-medium text-ink shadow-xs transition-colors hover:bg-surface-2 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15";
+  "h-9 appearance-none rounded-lg border border-line bg-surface text-sm font-medium text-ink shadow-xs transition-colors hover:bg-surface-2 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15";
 
 const Chevron = () => (
   <svg viewBox="0 0 24 24" className="pointer-events-none absolute right-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

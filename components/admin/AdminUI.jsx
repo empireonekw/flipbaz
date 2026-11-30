@@ -34,8 +34,8 @@ export function FilterTabs({ label, tabs }) {
           key={t.href}
           href={t.href}
           aria-current={t.active ? "page" : undefined}
-          className={`shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-semibold ${
-            t.active ? "border-brand-700 bg-brand-700 text-white dark:border-brand-500 dark:bg-brand-500 dark:text-brand-950" : "border-line bg-surface text-muted hover:text-ink"
+          className={`shrink-0 rounded-lg border px-3.5 py-1.5 text-sm font-medium ${
+            t.active ? "border-ink bg-ink text-page" : "border-line bg-surface text-muted hover:text-ink"
           }`}
         >
           {t.label}
@@ -59,7 +59,7 @@ export function Pagination({ page, pages, hrefFor }) {
           href={hrefFor(n)}
           aria-current={n === page ? "page" : undefined}
           className={`flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-semibold ${
-            n === page ? "border-brand-700 bg-brand-700 text-white dark:bg-brand-500 dark:text-brand-950" : "border-line bg-surface"
+            n === page ? "border-ink bg-ink text-page" : "border-line bg-surface"
           }`}
         >
           {n}

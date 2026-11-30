@@ -28,7 +28,7 @@ export default function PlanCards({ plans, signedIn = false }) {
             }`}
           >
             {plan.isRecommended && (
-              <span className="absolute -top-3 left-6 rounded-full bg-accent-500 px-3 py-1 text-xs font-bold text-white dark:bg-accent-400 dark:text-accent-900">
+              <span className="absolute -top-3 left-6 rounded-full bg-plum-800 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-white dark:bg-plum-300 dark:text-plum-950">
                 Most popular
               </span>
             )}
@@ -37,7 +37,7 @@ export default function PlanCards({ plans, signedIn = false }) {
               {plan.months} {plan.months === 1 ? "month" : "months"}
             </p>
             <p className="mt-5">
-              <span className="text-3xl font-extrabold tracking-tight">{formatPKR(plan.pricePerMonth)}</span>
+              <span className="text-3xl font-semibold tracking-tight">{formatPKR(plan.pricePerMonth)}</span>
               <span className="text-sm text-muted"> /month</span>
             </p>
             <p className="mt-1 text-sm text-muted">

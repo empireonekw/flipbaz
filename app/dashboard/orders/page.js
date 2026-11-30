@@ -8,6 +8,7 @@ import ShellIcon from "@/components/dashboard/shell/icons";
 import { requireSeller } from "@/lib/auth/dal";
 import { ORDER_TABS, listSellerOrders, tabForStatus } from "@/lib/orders";
 import { formatDate, formatPKR } from "@/lib/format";
+import { placeLabel } from "@/lib/shipping";
 
 export const metadata = { title: "My orders" };
 
@@ -108,7 +109,7 @@ async function OrdersList({ searchParams }) {
               defaultValue={q}
               maxLength={60}
               placeholder="Search order, tracking, buyer or product"
-              className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
+              className="h-10 w-full rounded-lg border border-line bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
             />
           </div>
         </Form>
@@ -120,7 +121,7 @@ async function OrdersList({ searchParams }) {
               {counts.all ? (q ? "Try a different search." : "Nothing in this tab right now.") : "When a buyer orders from your store, place it with us here."}
             </p>
             {!counts.all && (
-              <Link href="/dashboard/orders/new" className="mt-4 inline-flex h-9 items-center rounded-full bg-brand-700 px-4 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950">
+              <Link href="/dashboard/orders/new" className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85">
                 Place your first order
               </Link>
             )}
@@ -160,7 +161,7 @@ async function OrdersList({ searchParams }) {
                         </td>
                         <td className="whitespace-nowrap px-3 py-3">
                           {o.customerName}
-                          <span className="text-muted"> · {o.city}</span>
+                          <span className="text-muted"> · {placeLabel(o)}</span>
                         </td>
                         <td className="whitespace-nowrap px-3 py-3 text-right font-medium tabular-nums">{formatPKR(o.total)}</td>
                         <td className="whitespace-nowrap px-3 py-3">
@@ -169,7 +170,7 @@ async function OrdersList({ searchParams }) {
                         <td className="whitespace-nowrap px-4 py-3 text-right">
                           <Link
                             href={act.href}
-                            className={`inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium ${
+                            className={`inline-flex h-8 items-center rounded-lg px-3.5 text-[13px] font-medium ${
                               act.strong ? "border border-line bg-surface shadow-xs hover:bg-surface-2" : "text-muted hover:text-ink"
                             }`}
                           >
@@ -198,7 +199,7 @@ async function OrdersList({ searchParams }) {
                       <span className="mt-0.5 block truncate text-sm">{productText(o)}</span>
                       <span className="mt-1 flex items-center justify-between gap-2">
                         <span className="truncate text-xs text-muted">
-                          {o.customerName} · {o.city} · {shortDate(o.createdAt)}
+                          {o.customerName} · {placeLabel(o)} · {shortDate(o.createdAt)}
                         </span>
                         <StatusCell order={o} />
                       </span>
@@ -218,12 +219,12 @@ async function OrdersList({ searchParams }) {
           </span>
           <span className="flex gap-2">
             {page > 1 && (
-              <Link href={href({ tab, q, page: page - 1 })} className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-4 font-medium hover:bg-surface-2">
+              <Link href={href({ tab, q, page: page - 1 })} className="inline-flex h-9 items-center rounded-lg border border-line bg-surface px-4 font-medium hover:bg-surface-2">
                 Previous
               </Link>
             )}
             {page < pages && (
-              <Link href={href({ tab, q, page: page + 1 })} className="inline-flex h-9 items-center rounded-full border border-line bg-surface px-4 font-medium hover:bg-surface-2">
+              <Link href={href({ tab, q, page: page + 1 })} className="inline-flex h-9 items-center rounded-lg border border-line bg-surface px-4 font-medium hover:bg-surface-2">
                 Next
               </Link>
             )}
@@ -245,7 +246,7 @@ export default function OrdersPage({ searchParams }) {
         <h1 className="text-2xl font-semibold tracking-tight">My orders</h1>
         <Link
           href="/dashboard/orders/new"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full bg-brand-700 px-4 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400"
+          className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85"
         >
           <ShellIcon name="plus" className="h-4 w-4" />
           New order

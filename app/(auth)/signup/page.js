@@ -7,7 +7,7 @@ export const metadata = { title: "Create your seller account" };
 export default function SignupPage() {
   return (
     <>
-      <h1 className="text-3xl font-extrabold tracking-tight">Start selling with Flip Baz</h1>
+      <h1 className="text-3xl font-display font-normal tracking-tight">Start selling with Flip Baz</h1>
       <p className="mt-2 text-muted">
         Create your account, pick a membership plan, and unlock wholesale prices on the full catalog.
       </p>

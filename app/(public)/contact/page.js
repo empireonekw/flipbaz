@@ -12,7 +12,7 @@ export default function ContactPage() {
   return (
     <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 py-12 sm:px-6 lg:grid-cols-[1fr_1.4fr] lg:py-16">
       <div>
-        <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">Talk to us</h1>
+        <h1 className="text-3xl font-display font-normal tracking-tight sm:text-4xl">Talk to us</h1>
         <p className="mt-3 text-muted">
           Questions about membership, a product, or an order? Our team is in Sialkot, working Monday to
           Saturday, 10am–7pm.

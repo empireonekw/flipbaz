@@ -13,7 +13,7 @@ import { formatPKR } from "@/lib/format";
 
 export const metadata = { title: "My listings" };
 
-const small = "inline-flex h-8 items-center gap-1.5 rounded-full border border-line bg-surface px-3 text-[13px] font-medium hover:bg-surface-2";
+const small = "inline-flex h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-3 text-[13px] font-medium hover:bg-surface-2";
 
 function Thumb({ src, href }) {
   return (
@@ -34,7 +34,7 @@ function MemberActions({ p }) {
       </a>
       <Link
         href={`/dashboard/orders/new?product=${p.slug}`}
-        className="inline-flex h-8 items-center rounded-full bg-brand-700 px-3.5 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400"
+        className="inline-flex h-8 items-center rounded-lg bg-ink px-3.5 text-[13px] font-medium text-page hover:bg-ink/85"
       >
         Order<span className="sr-only"> {p.title}</span>
       </Link>
@@ -57,7 +57,7 @@ async function Listings() {
         <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
           Tap the bookmark on any catalog product to keep it here, with its listing text, photos and price in one place.
         </p>
-        <Link href="/dashboard/catalog" className="mt-4 inline-flex h-9 items-center rounded-full bg-brand-700 px-4 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950">
+        <Link href="/dashboard/catalog" className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85">
           Browse catalog
         </Link>
       </div>
@@ -79,7 +79,7 @@ async function Listings() {
       </div>
 
       {/* Wide screens */}
-      <table className="hidden w-full text-left text-sm lg:table">
+      <table className="hidden w-full text-left text-sm xl:table">
         <thead className="bg-surface-2/60 text-muted">
           <tr>
             <th scope="col" className="px-4 py-2.5 font-medium">Product</th>
@@ -128,7 +128,7 @@ async function Listings() {
       </table>
 
       {/* Phones and tablets */}
-      <ul className="divide-y divide-line lg:hidden">
+      <ul className="divide-y divide-line xl:hidden">
         {items.map((p) => (
           <li key={p._id} className="px-4 py-3.5">
             <div className="flex gap-3">
@@ -170,7 +170,7 @@ export default function MyListingsPage() {
           <h1 className="text-2xl font-semibold tracking-tight">My listings</h1>
           <p className="mt-1 text-sm text-muted">Products you&apos;ve saved to sell. Copy the text, grab the photos, order when you make a sale.</p>
         </div>
-        <Link href="/dashboard/catalog" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-line bg-surface px-3.5 text-[13px] font-medium shadow-xs hover:bg-surface-2">
+        <Link href="/dashboard/catalog" className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-3.5 text-[13px] font-medium shadow-xs hover:bg-surface-2">
           <ShellIcon name="plus" className="h-4 w-4" />
           Add products
         </Link>

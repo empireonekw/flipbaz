@@ -47,7 +47,7 @@ export default function SessionBanner({ session, isMember, whenLabel }) {
         ];
 
   return (
-    <section aria-label="Upcoming live session" className="relative overflow-hidden rounded-[var(--radius-card)] bg-[#0f1714] p-5 text-white sm:p-6">
+    <section aria-label="Upcoming live session" className="relative overflow-hidden rounded-[var(--radius-card)] bg-[#1c1a16] p-5 text-white sm:p-6">
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-24 h-64 w-64 rounded-full bg-brand-600/30 blur-3xl" />
       <div className="relative flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="min-w-0">

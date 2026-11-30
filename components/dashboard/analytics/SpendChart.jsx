@@ -67,7 +67,7 @@ export default function SpendChart({ data }) {
               >
                 {d.spend > 0 && (
                   <span
-                    className={`block w-6 max-w-6 rounded-t-[4px] transition-colors ${on ? "bg-brand-700 dark:bg-brand-400" : "bg-brand-600 dark:bg-brand-500"}`}
+                    className={`block w-6 max-w-6 rounded-t-[4px] transition-colors ${on ? "bg-brand-700 dark:bg-brand-400" : "bg-brand-600"}`}
                     style={{ height: `${Math.max(h, 1.5)}%` }}
                   />
                 )}

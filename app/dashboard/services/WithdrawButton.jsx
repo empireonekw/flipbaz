@@ -10,7 +10,7 @@ import { withdrawServiceAction } from "./actions";
 export default function WithdrawButton({ id }) {
   const [state, formAction, pending] = useActionState(withdrawServiceAction, {});
   const [asking, setAsking] = useState(false);
-  const small = "inline-flex h-8 items-center rounded-full px-3 text-[13px] font-medium";
+  const small = "inline-flex h-8 items-center rounded-lg px-3 text-[13px] font-medium";
 
   if (!asking) {
     return (

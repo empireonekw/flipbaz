@@ -11,8 +11,8 @@ import { MAX_REQUEST_PHOTOS, REQUEST_SHIPPING_LABELS, REQUEST_SHIPPING_MODES, SH
 const card = "rounded-2xl border border-line bg-surface p-5 shadow-xs sm:p-6";
 const control =
   "block w-full border border-line bg-surface text-sm text-ink placeholder:text-muted/80 shadow-xs transition focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15 aria-[invalid=true]:border-red-500";
-const input = `${control} h-10 rounded-full px-4`;
-const select = `${control} h-10 appearance-none rounded-full pl-4 pr-10`;
+const input = `${control} h-10 rounded-lg px-4`;
+const select = `${control} h-10 appearance-none rounded-lg pl-4 pr-10`;
 
 const Req = () => (
   <span className="ml-0.5 text-red-600 dark:text-red-400" aria-hidden="true">
@@ -165,10 +165,10 @@ export default function RequestForm({ categories }) {
       <p className="text-sm text-muted">Our team adds the price, making time and shipping cost. Nothing gets made until you accept the quote.</p>
 
       <div className="flex items-center justify-end gap-2">
-        <Link href="/dashboard/catalog/requests" className="inline-flex h-10 items-center rounded-full px-4 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink">
+        <Link href="/dashboard/catalog/requests" className="inline-flex h-10 items-center rounded-lg px-4 text-sm font-medium text-muted hover:bg-surface-2 hover:text-ink">
           Cancel
         </Link>
-        <SubmitButton size="md" pendingText="Sending…" className="h-10! rounded-full! px-5!">
+        <SubmitButton size="md" pendingText="Sending…" className="h-10! rounded-lg! px-5!">
           Send request
         </SubmitButton>
       </div>

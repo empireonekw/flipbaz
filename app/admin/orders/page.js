@@ -9,6 +9,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { listOrders } from "@/lib/admin/orders";
 import { ORDER_STATUSES, ORDER_STATUS_LABELS } from "@/lib/models/constants";
 import { formatDate, formatPKR } from "@/lib/format";
+import { placeLabel } from "@/lib/shipping";
 
 export const metadata = { title: "Orders · Admin" };
 
@@ -40,7 +41,7 @@ const productText = (o) => {
   return `${first?.title ?? ""}${first?.qty > 1 ? ` ×${first.qty}` : ""}${more > 0 ? ` + ${more} more` : ""}`;
 };
 
-const pager = "inline-flex h-9 items-center rounded-full border border-line bg-surface px-4 font-medium hover:bg-surface-2";
+const pager = "inline-flex h-9 items-center rounded-lg border border-line bg-surface px-4 font-medium hover:bg-surface-2";
 
 async function OrdersList({ searchParams }) {
   await requireAdmin();
@@ -86,7 +87,7 @@ async function OrdersList({ searchParams }) {
               defaultValue={q}
               maxLength={60}
               placeholder="Search order, seller, buyer, city, tracking or product"
-              className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
+              className="h-10 w-full rounded-lg border border-line bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
             />
           </div>
         </Form>
@@ -99,7 +100,7 @@ async function OrdersList({ searchParams }) {
         ) : (
           <>
             {/* Wide screens: table */}
-            <div className="hidden overflow-x-auto lg:block">
+            <div className="hidden overflow-x-auto xl:block">
               <table className="w-full text-left text-sm">
                 <thead className="bg-surface-2/60 text-muted">
                   <tr>
@@ -134,7 +135,7 @@ async function OrdersList({ searchParams }) {
                         </td>
                         <td className="whitespace-nowrap px-3 py-3">
                           {o.customerName}
-                          <span className="text-muted"> · {o.city}</span>
+                          <span className="text-muted"> · {placeLabel(o)}</span>
                           {o.trackingNumber && <span className="block text-xs text-muted">{o.courier ?? "Courier"} {o.trackingNumber}</span>}
                         </td>
                         <td className="whitespace-nowrap px-3 py-3 text-right font-medium tabular-nums">{formatPKR(o.total)}</td>
@@ -145,7 +146,7 @@ async function OrdersList({ searchParams }) {
                         <td className="whitespace-nowrap px-4 py-3 text-right">
                           <Link
                             href={act.href}
-                            className={`inline-flex h-8 items-center rounded-full px-3.5 text-[13px] font-medium ${
+                            className={`inline-flex h-8 items-center rounded-lg px-3.5 text-[13px] font-medium ${
                               act.strong ? "border border-line bg-surface shadow-xs hover:bg-surface-2" : "text-muted hover:text-ink"
                             }`}
                           >
@@ -160,8 +161,8 @@ async function OrdersList({ searchParams }) {
               </table>
             </div>
 
-            {/* Phones and tablets: compact rows */}
-            <ul className="divide-y divide-line lg:hidden">
+            {/* Phones, tablets and small laptops: compact rows */}
+            <ul className="divide-y divide-line xl:hidden">
               {items.map((o) => (
                 <li key={o._id}>
                   <Link href={`/admin/orders/${o._id}`} className="flex gap-3 px-4 py-3.5 hover:bg-surface-2/40">
@@ -174,7 +175,7 @@ async function OrdersList({ searchParams }) {
                       <span className="mt-0.5 block truncate text-sm">{productText(o)}</span>
                       <span className="mt-1 flex items-center justify-between gap-2">
                         <span className="truncate text-xs text-muted">
-                          {o.seller?.storeName || o.seller?.name} → {o.customerName}, {o.city} · {shortDate(o.createdAt)}
+                          {o.seller?.storeName || o.seller?.name} → {o.customerName}, {placeLabel(o)} · {shortDate(o.createdAt)}
                         </span>
                         <OrderStatusBadge status={o.status} />
                       </span>

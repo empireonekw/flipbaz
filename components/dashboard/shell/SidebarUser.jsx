@@ -27,20 +27,20 @@ export default async function SidebarUser() {
   const unread = await unreadNotificationCount(user.id);
 
   return (
-    <div className="space-y-2 text-white">
+    <div className="space-y-2 text-ink">
       <div className="flex items-center gap-3 px-2">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold" aria-hidden="true">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white" aria-hidden="true">
           {initials(user.name)}
         </span>
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-semibold">{user.name}</span>
-          <span className="block truncate text-xs text-white/50">{user.email}</span>
+          <span className="block truncate text-xs text-muted">{user.email}</span>
         </span>
       </div>
       <div className="flex items-center gap-1 px-1">
       <Link
         href="/dashboard/updates"
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink"
         aria-label={unread ? `Updates, ${unread} unread` : "Updates"}
       >
         <ShellIcon name="bell" />
@@ -50,9 +50,9 @@ export default async function SidebarUser() {
           </span>
         )}
       </Link>
-      <ThemeToggle className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white" />
+      <ThemeToggle className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink" />
       <form action={logoutAction}>
-        <button type="submit" aria-label="Log out" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-white/70 hover:bg-white/10 hover:text-white">
+        <button type="submit" aria-label="Log out" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink">
           <ShellIcon name="logout" />
         </button>
       </form>

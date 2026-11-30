@@ -18,7 +18,7 @@ const STATUS_STYLE = {
 };
 
 const newButton =
-  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full bg-brand-700 px-4 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400";
+  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85";
 
 async function RequestList({ searchParams }) {
   const seller = await requireSeller("/dashboard/catalog/requests");
@@ -39,7 +39,7 @@ async function RequestList({ searchParams }) {
           </span>
           <p className="mt-3 font-medium">No requests yet</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-            Buyers asking for something we don&apos;t list? Send us a photo and our Sialkot makers will check if we can make it.
+            Buyers asking for something we don&apos;t list? Send us a photo and our sourcing team will check if we can get it.
           </p>
           <Link href="/dashboard/catalog/requests/new" className={`${newButton} mt-4`}>
             Request an item

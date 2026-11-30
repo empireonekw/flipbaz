@@ -87,7 +87,7 @@ async function writeImages() {
     const file = `categories/${c.slug}.svg`;
     await writeFile(
       path.join(SEED_DIR, file),
-      productSvg({ glyph: c.glyph, colors: c.colors, label: c.name, sublabel: "Made in Sialkot" })
+      productSvg({ glyph: c.glyph, colors: c.colors, label: c.name, sublabel: "Flip Baz catalog" })
     );
     categoryImages[c.slug] = `/seed/${file}`;
   }

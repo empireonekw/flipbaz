@@ -52,7 +52,7 @@ export default function FaqBrowser() {
               onChange={(e) => setQ(e.target.value)}
               maxLength={80}
               placeholder="Search, e.g. production partner, SKU, tracking"
-              className="h-10 w-full rounded-full border border-line bg-surface pl-10 pr-4 text-sm placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
+              className="h-10 w-full rounded-lg border border-line bg-surface pl-10 pr-4 text-sm placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
             />
           </div>
         </div>

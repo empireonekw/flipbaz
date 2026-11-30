@@ -52,7 +52,7 @@ export default function SaleForm({ orderId, orderTotal, salePrice, marketplaceFe
         </p>
       )}
       <div className="flex items-center gap-3">
-        <SubmitButton size="sm" pendingText="Saving…" className="rounded-full!">
+        <SubmitButton size="sm" pendingText="Saving…" className="rounded-lg!">
           Save
         </SubmitButton>
         {state.ok && (

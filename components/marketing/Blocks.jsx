@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Icon from "./Icon";
 import { buttonClass } from "@/components/ui/Button";
-import { audiences, benefits, comparison, steps } from "@/lib/content";
+import { audiences, benefits, comparison, marketplaces, steps } from "@/lib/content";
 import { siteConfig, whatsappDisplay, whatsappLink } from "@/lib/config";
 
 /**
@@ -14,25 +14,52 @@ export function AudienceGrid() {
   return (
     <ul className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {audiences.map((a) => (
-        <li key={a.title} className="rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-sm">
+        <li key={a.title} className="flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-sm">
           <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
             <Icon name={a.icon} />
           </span>
           <h3 className="mt-4 font-bold">{a.title}</h3>
           <p className="mt-2 text-sm text-muted">{a.body}</p>
+          {a.link && (
+            <Link href={a.link.href} className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
+              {a.link.label}
+              <Icon name="arrow" className="h-4 w-4" />
+            </Link>
+          )}
         </li>
       ))}
     </ul>
   );
 }
 
-/** Numbered 4-step process. */
-export function StepsList() {
+/**
+ * Numbered 4-step process. `onDark` styles it for a Section with tone="ink".
+ * @param {{ onDark?: boolean }} props
+ */
+export function StepsList({ onDark = false }) {
+  if (onDark) {
+    return (
+      <ol className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {steps.map((s, i) => (
+          <li key={s.title} className="relative rounded-[var(--radius-card)] border border-white/10 bg-white/[0.04] p-6">
+            <div className="flex items-center justify-between">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-500/15 text-brand-300">
+                <Icon name={s.icon} className="h-5 w-5" />
+              </span>
+              <span className="font-mono text-xs tracking-widest text-white/40">0{i + 1}</span>
+            </div>
+            <h3 className="mt-5 text-lg font-semibold">{s.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/65">{s.body}</p>
+          </li>
+        ))}
+      </ol>
+    );
+  }
   return (
     <ol className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
       {steps.map((s, i) => (
         <li key={s.title} className="relative rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-sm">
-          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-700 text-lg font-extrabold text-white dark:bg-brand-500 dark:text-brand-950">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-ink text-lg font-semibold text-page">
             {i + 1}
           </span>
           <h3 className="mt-4 text-lg font-bold">{s.title}</h3>
@@ -40,6 +67,49 @@ export function StepsList() {
         </li>
       ))}
     </ol>
+  );
+}
+
+/** "List on" strip of the marketplaces sellers already use. */
+export function MarketplaceStrip() {
+  return (
+    <div className="border-y border-line bg-surface/60">
+      <div className="mx-auto flex max-w-6xl flex-col items-center gap-3 px-4 py-5 sm:flex-row sm:gap-6 sm:px-6">
+        <p className="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">List on</p>
+        <ul className="flex flex-wrap justify-center gap-x-5 gap-y-2 sm:justify-start">
+          {marketplaces.map((m) => (
+            <li key={m} className="text-sm font-semibold text-ink/70">
+              {m}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  );
+}
+
+/** Closing call to action band. */
+export function FinalCta() {
+  return (
+    <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-brand-800 px-6 py-14 text-center text-white sm:px-12">
+      <div aria-hidden="true" className="pointer-events-none absolute -left-20 -top-24 h-72 w-72 rounded-full bg-brand-400/30 blur-3xl" />
+      <div aria-hidden="true" className="pointer-events-none absolute -bottom-24 -right-16 h-72 w-72 rounded-full bg-plum-500/30 blur-3xl" />
+      <div className="relative mx-auto max-w-2xl">
+        <h2 className="text-balance font-display text-3xl font-normal tracking-tight sm:text-5xl">Your next sale doesn&apos;t need a warehouse.</h2>
+        <p className="mx-auto mt-4 max-w-lg text-pretty text-white/75">
+          Open an account today, pick a plan when you&apos;re ready, and start listing products your buyers want.
+        </p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link href="/signup" className={buttonClass({ variant: "light", size: "lg" })}>
+            Create your account
+            <Icon name="arrow" className="h-5 w-5" />
+          </Link>
+          <Link href="/pricing" className="inline-flex h-12 items-center justify-center rounded-lg border border-white/30 px-6 font-medium text-white hover:bg-white/10">
+            Compare plans
+          </Link>
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -51,7 +121,7 @@ export function BenefitsGrid() {
     <ul className="grid grid-cols-1 gap-x-8 gap-y-8 sm:grid-cols-2 lg:grid-cols-4">
       {benefits.map((b, i) => (
         <li key={b.title} className="flex gap-4">
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-accent-50 text-accent-700 dark:bg-accent-900/40 dark:text-accent-200">
+          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
             <Icon name={benefitIcons[i % benefitIcons.length]} className="h-5 w-5" />
           </span>
           <div>
@@ -112,14 +182,15 @@ export function ComparisonTable() {
 /** Contact strip with WhatsApp + contact form link. */
 export function ContactBlock() {
   return (
-    <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-brand-900 px-6 py-12 text-white sm:px-12">
-      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent-500/30 blur-3xl" />
+    <div className="relative overflow-hidden rounded-[var(--radius-card)] bg-[#1c1a16] px-6 py-12 text-white sm:px-12">
+      <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-plum-500/30 blur-3xl" />
       <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1.5fr_1fr]">
         <div>
-          <h2 className="text-balance text-3xl font-extrabold tracking-tight">Questions before you join?</h2>
-          <p className="mt-3 max-w-xl text-brand-100">
-            Talk to a real person on our team. We&apos;ll help you choose products for your audience and
-            explain exactly how ordering works.
+          <p className="font-mono text-xs font-medium uppercase tracking-[0.14em] text-brand-300">Talk to us</p>
+          <h2 className="mt-2 text-balance text-3xl font-display font-normal tracking-tight">Real people behind every order</h2>
+          <p className="mt-3 max-w-xl text-white/70">
+            Not sure which products suit your buyers, or how shipping abroad works? Message our team. We
+            answer before you join and stay with you after.
           </p>
         </div>
         <div className="flex flex-col gap-3 sm:flex-row md:flex-col">
@@ -127,20 +198,20 @@ export function ContactBlock() {
             href={whatsappLink("Hi Flip Baz! I'd like to know more about membership.")}
             target="_blank"
             rel="noopener noreferrer"
-            className={buttonClass({ variant: "accent", size: "lg", className: "w-full" })}
+            className={buttonClass({ variant: "light", size: "lg", className: "w-full" })}
           >
             <Icon name="whatsapp" className="h-5 w-5" />
             WhatsApp {whatsappDisplay()}
           </a>
           <Link
             href="/contact"
-            className="inline-flex h-12 w-full items-center justify-center rounded-xl border border-white/30 px-6 font-semibold text-white hover:bg-white/10"
+            className="inline-flex h-12 w-full items-center justify-center rounded-lg border border-white/30 px-6 font-medium text-white hover:bg-white/10"
           >
             Send us a message
           </Link>
         </div>
       </div>
-      <p className="relative mt-6 text-sm text-brand-200">Based in {siteConfig.city}</p>
+      <p className="relative mt-6 text-sm text-white/60">Office in {siteConfig.city} · Shipping worldwide</p>
     </div>
   );
 }

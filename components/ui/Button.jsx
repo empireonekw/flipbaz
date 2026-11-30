@@ -1,12 +1,18 @@
 import Link from "next/link";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
 
+/**
+ * Warm-paper buttons: the main action is solid ink (near-black on paper, paper
+ * on dark); `accent` is kept as an alias of primary so older call sites match.
+ */
 const variants = {
-  primary: "bg-brand-700 text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400",
-  accent: "bg-accent-500 text-white hover:bg-accent-600 dark:bg-accent-400 dark:text-accent-900 dark:hover:bg-accent-300",
-  outline: "border border-line bg-surface text-ink hover:bg-surface-2",
+  primary: "bg-ink text-page hover:bg-ink/85",
+  accent: "bg-ink text-page hover:bg-ink/85",
+  /** For buttons sitting on the always-dark ink bands. */
+  light: "bg-[#f5f3ee] text-[#1c1a16] hover:bg-white",
+  outline: "border border-line bg-surface text-ink hover:border-ink/25 hover:bg-surface-2",
   ghost: "text-ink hover:bg-surface-2",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };

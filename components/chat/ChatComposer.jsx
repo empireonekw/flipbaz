@@ -61,7 +61,7 @@ export default function ChatComposer({ onSend, onTyping, disabled = false, place
         type="submit"
         disabled={disabled || sending || !text.trim()}
         aria-label="Send message"
-        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-700 text-white hover:bg-brand-800 disabled:opacity-40 dark:bg-brand-500 dark:text-brand-950"
+        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-page hover:bg-ink/85 disabled:opacity-40"
       >
         <ShellIcon name="send" className="h-5 w-5" />
       </button>

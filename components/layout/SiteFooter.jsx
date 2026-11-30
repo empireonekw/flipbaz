@@ -39,8 +39,8 @@ export default function SiteFooter() {
         <div>
           <Logo />
           <p className="mt-4 max-w-xs text-sm text-muted">
-            Sialkot-made leather goods, sportswear and boxing gear, made to order and delivered to your
-            customers across Pakistan.
+            Products from trusted makers around the world, inspected and delivered to your customers
+            in Pakistan and abroad. You sell, we ship.
           </p>
           <a
             href={whatsappLink()}

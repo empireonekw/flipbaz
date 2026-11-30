@@ -24,7 +24,9 @@ async function NewOrder({ searchParams }) {
         <p className="mx-auto mt-2 max-w-md text-sm text-muted">
           {access.state === "PENDING"
             ? "Your membership payment is being reviewed. You can place orders as soon as it's approved."
-            : "Renew your membership to see prices and send us orders. Your past orders are still in your history."}
+            : access.state === "EXPIRED"
+              ? "Renew your membership to see prices and send us orders. Your past orders are still in your history."
+              : "Choose a membership plan to see wholesale prices and send us orders for your customers."}
         </p>
         <div className="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
           {access.state !== "PENDING" && (

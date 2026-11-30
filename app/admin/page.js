@@ -109,7 +109,7 @@ function Toolbar({ monthLabel }) {
         </Link>
         <Link
         href="/admin/products/new"
-        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-brand-700 px-3 text-[13px] font-medium text-white hover:bg-brand-800 dark:bg-brand-500 dark:text-brand-950 dark:hover:bg-brand-400"
+        className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3 text-[13px] font-medium text-page hover:bg-ink/85"
         >
         <ShellIcon name="plus" className="h-4 w-4" />
         Add product

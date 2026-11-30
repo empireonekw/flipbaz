@@ -15,6 +15,7 @@ import { canSellerCancel, getSellerOrder } from "@/lib/orders";
 import { getPaymentAccounts } from "@/lib/payments";
 import { formatDateTime, formatPKR } from "@/lib/format";
 import { PAYMENT_METHOD_LABELS } from "@/lib/models/constants";
+import { isInternational } from "@/lib/shipping";
 
 export const metadata = { title: "Order details" };
 
@@ -183,6 +184,13 @@ async function OrderDetail({ params, searchParams }) {
               {order.address}
               <br />
               {order.city}
+              {order.postalCode ? ` ${order.postalCode}` : ""}
+              {isInternational(order.country) && (
+                <>
+                  <br />
+                  <span className="font-semibold">{order.country}</span>
+                </>
+              )}
             </address>
             {order.notes && <p className="mt-3 text-sm text-muted">Notes: {order.notes}</p>}
           </section>

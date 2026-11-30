@@ -29,7 +29,7 @@ export default function InsightsCard({ insights }) {
       onPointerLeave={() => setPaused(false)}
       onFocus={() => setPaused(true)}
       onBlur={() => setPaused(false)}
-      className="relative flex min-h-64 flex-col overflow-hidden rounded-2xl bg-[#0c1311] p-5 text-white shadow-xs"
+      className="relative flex min-h-64 flex-col overflow-hidden rounded-2xl bg-[#1c1a16] p-5 text-white shadow-xs"
     >
       {/* Decorative glow + grid */}
       <div aria-hidden="true" className="pointer-events-none absolute -right-16 -top-10 h-64 w-64 rounded-full bg-brand-500/40 blur-3xl" />

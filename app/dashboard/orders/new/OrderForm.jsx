@@ -9,7 +9,8 @@ import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import PaymentProofFields from "@/components/dashboard/PaymentProofFields";
 import { formatPKR } from "@/lib/format";
-import { DEFAULT_SHIPPING_FEE, computeOrderTotals } from "@/lib/pricing";
+import { computeOrderTotals } from "@/lib/pricing";
+import { HOME_COUNTRY, SHIPPING_ZONES, isInternational, postcodeRequired, shippingFeeFor } from "@/lib/shipping";
 import { MARKETPLACES } from "@/lib/models/constants";
 
 let lineSeq = 0;
@@ -41,6 +42,9 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
     return [newLine(start)];
   });
   const idBase = useId();
+  // Destination drives the shipping fee, phone format and postcode rule.
+  const [country, setCountry] = useState(values.country || HOME_COUNTRY);
+  const abroad = isInternational(country);
   // Optional sale figures, kept in state only for the live profit preview.
   const [sale, setSale] = useState({ price: values.salePrice ?? "", fees: values.marketplaceFees ?? "" });
   const rupees = (v) => Number(String(v).replace(/[^\d]/g, "")) || 0;
@@ -61,7 +65,7 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
     .filter((l) => l.product);
   const totals = computeOrderTotals(
     priced.map((l) => ({ unitPrice: l.product.costPrice, qty: l.qty })),
-    DEFAULT_SHIPPING_FEE
+    shippingFeeFor(country)
   );
   const payload = JSON.stringify(lines.map(({ productId, qty, size, color }) => ({ productId, qty, size, color })));
 
@@ -196,8 +200,25 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
         <h2 id={`${idBase}-customer`} className="text-base font-semibold">
           2. Who are we delivering to?
         </h2>
-        <p className="mt-1 text-sm text-muted">Your customer&apos;s details. We ship directly to them.</p>
+        <p className="mt-1 text-sm text-muted">Your customer&apos;s details. We ship directly to them, in Pakistan or abroad.</p>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <Field
+            as="select"
+            label="Country"
+            name="country"
+            value={country}
+            onChange={(e) => setCountry(e.target.value)}
+            error={errors.country}
+            hint={`Shipping to ${country}: ${formatPKR(shippingFeeFor(country))} per order`}
+          >
+            {Object.entries(SHIPPING_ZONES).map(([key, z]) => (
+              <optgroup key={key} label={z.label}>
+                {z.countries.map((c) => (
+                  <option key={c}>{c}</option>
+                ))}
+              </optgroup>
+            ))}
+          </Field>
           <Field label="Customer name" name="customerName" autoComplete="off" required defaultValue={values.customerName} error={errors.customerName} />
           <Field
             label="Customer phone"
@@ -205,7 +226,8 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
             type="tel"
             inputMode="tel"
             autoComplete="off"
-            placeholder="0300 1234567"
+            placeholder={abroad ? "+ country code and number" : "0300 1234567"}
+            hint={abroad ? "Include the country code so the courier can reach them." : undefined}
             required
             defaultValue={values.customerPhone}
             error={errors.customerPhone}
@@ -217,11 +239,19 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
             rows={2}
             required
             className="sm:col-span-2"
-            placeholder="House, street, area"
+            placeholder={abroad ? "Flat / house, street, area, state or province" : "House, street, area"}
             defaultValue={values.address}
             error={errors.address}
           />
           <Field label="City" name="city" autoComplete="off" required defaultValue={values.city} error={errors.city} />
+          <Field
+            label={postcodeRequired(country) ? "Postcode / ZIP" : "Postcode / ZIP (optional)"}
+            name="postalCode"
+            autoComplete="off"
+            required={postcodeRequired(country)}
+            defaultValue={values.postalCode}
+            error={errors.postalCode}
+          />
           <Field as="select" label="Where did you sell it?" name="marketplace" defaultValue={values.marketplace || "Daraz"} error={errors.marketplace}>
             {MARKETPLACES.map((m) => (
               <option key={m}>{m}</option>
@@ -289,7 +319,7 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
             <dd className="font-medium">{formatPKR(totals.subtotal)}</dd>
           </div>
           <div className="flex justify-between">
-            <dt className="text-muted">Shipping to your customer</dt>
+            <dt className="text-muted">Shipping to {abroad ? country : "your customer"}</dt>
             <dd className="font-medium">{formatPKR(totals.shippingFee)}</dd>
           </div>
           <div className="flex justify-between border-t border-line pt-2 text-base">

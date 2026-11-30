@@ -27,12 +27,12 @@ export default function AdminMobileShell({ sidebar }) {
 
   return (
     <div className="lg:hidden">
-      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-white/10 bg-[#0f1714] px-4 text-white">
+      <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-rail px-4 text-ink">
         <Link href="/admin" aria-label="FlipBaz admin home" className="flex items-center gap-2">
-          <LogoImage tone="dark" className="h-7 w-auto" priority />
-          <span className="rounded-md bg-accent-500/20 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-accent-200">Admin</span>
+          <LogoImage tone="auto" className="h-7 w-auto" priority />
+          <span className="rounded-md bg-accent-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">Admin</span>
         </Link>
-        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10">
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5">
           <ShellIcon name="menu" className="h-6 w-6" />
         </button>
       </div>
@@ -41,11 +41,11 @@ export default function AdminMobileShell({ sidebar }) {
         <div className="fixed inset-0 z-50" role="dialog" aria-modal="true" aria-label="Admin menu">
           <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="absolute inset-0 bg-black/50" />
           <div
-            className="no-scrollbar absolute inset-y-0 left-0 flex w-[min(19rem,88vw)] flex-col overflow-y-auto bg-[#0f1714] px-3 pb-4 pt-3 text-white shadow-2xl"
+            className="no-scrollbar absolute inset-y-0 left-0 flex w-[min(19rem,88vw)] flex-col overflow-y-auto bg-rail px-3 pb-4 pt-3 text-ink shadow-2xl"
             onClick={(e) => e.target.closest("a") && setOpen(false)}
           >
             <div className="mb-3 flex justify-end">
-              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-white/10">
+              <button type="button" onClick={() => setOpen(false)} aria-label="Close menu" className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5">
                 <ShellIcon name="close" />
               </button>
             </div>

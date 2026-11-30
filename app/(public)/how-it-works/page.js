@@ -4,15 +4,15 @@ import Button from "@/components/ui/Button";
 
 export const metadata = {
   title: "How it works",
-  description: "Join, list our products on your store, send us your orders, and we make and deliver them to your customers.",
+  description: "Join, list our products on your store, send us your orders, and we prepare and deliver them to your customers anywhere."
 };
 
 const orderJourney = [
   { status: "Awaiting payment", body: "You place the order and upload proof of payment for the item and shipping." },
-  { status: "Confirmed", body: "We verify your payment and queue the order with the workshop." },
-  { status: "In production", body: "Skilled craftspeople in Sialkot cut, stitch and finish the item." },
-  { status: "Quality checked", body: "We inspect stitching, sizing and finish before anything leaves." },
-  { status: "Shipped", body: "The parcel goes to your customer by courier. You get the tracking number." },
+  { status: "Confirmed", body: "We verify your payment and line the order up with the right maker." },
+  { status: "In production", body: "The item is made or pulled from stock and prepared for your buyer." },
+  { status: "Quality checked", body: "We inspect finish, sizing and faults before anything leaves." },
+  { status: "Shipped", body: "The parcel goes to your customer by courier, local or international. You get the tracking number." },
   { status: "Delivered", body: "Your customer receives it. You keep the profit and the happy review." },
 ];
 
@@ -22,8 +22,8 @@ export default function HowItWorksPage() {
       <Section
         titleAs="h1"
         eyebrow="How it works"
-        title="You sell. We make, check and ship."
-        intro="Flip Baz connects your online store to Sialkot's workshops, so you can offer quality products without investing in stock."
+        title="You sell. We check, pack and ship."
+        intro="Flip Baz connects your online store to trusted makers around the world, so you can offer quality products without investing in stock."
       >
         <StepsList />
       </Section>

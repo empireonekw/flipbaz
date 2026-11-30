@@ -17,10 +17,10 @@ function NavItem({ item, pathname, onNavigate }) {
   if (item.soon) {
     return (
       <li>
-        <span aria-disabled="true" className={`${base} cursor-default text-white/40`}>
+        <span aria-disabled="true" className={`${base} cursor-default text-muted`}>
           <ShellIcon name={item.icon} className="h-[18px] w-[18px]" />
           {item.label}
-          <span className="ml-auto rounded-md bg-white/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/50">Soon</span>
+          <span className="ml-auto rounded-md bg-ink/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">Soon</span>
         </span>
       </li>
     );
@@ -31,9 +31,9 @@ function NavItem({ item, pathname, onNavigate }) {
         href={item.href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        className={`${base} ${active ? "bg-white/12 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]" : "text-white/70 hover:bg-white/6 hover:text-white"}`}
+        className={`${base} ${active ? "bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line)]" : "text-muted hover:bg-ink/5 hover:text-ink"}`}
       >
-        <ShellIcon name={item.icon} className={`${item.parent ? "h-4 w-4" : "h-[18px] w-[18px]"} ${active ? "text-brand-300" : ""}`} />
+        <ShellIcon name={item.icon} className={`${item.parent ? "h-4 w-4" : "h-[18px] w-[18px]"} ${active ? "text-brand-600 dark:text-brand-400" : ""}`} />
         {item.label}
       </Link>
     </li>
@@ -56,7 +56,7 @@ export default function SidebarNav({ onNavigate }) {
           ))}
         </ul>
       </nav>
-      <ul className="mt-4 space-y-0.5 border-t border-white/10 pt-3">
+      <ul className="mt-4 space-y-0.5 border-t border-line pt-3">
         {SELLER_NAV_BOTTOM.map((item) => (
           <NavItem key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
         ))}
@@ -76,7 +76,7 @@ export function SidebarNavFallback() {
           ))}
         </ul>
       </nav>
-      <ul className="mt-4 space-y-0.5 border-t border-white/10 pt-3">
+      <ul className="mt-4 space-y-0.5 border-t border-line pt-3">
         {SELLER_NAV_BOTTOM.map((item) => (
           <NavItem key={item.href} item={item} pathname={null} />
         ))}

@@ -17,7 +17,7 @@ import { checkLimit } from "@/lib/security/guard";
 const isUserError = (err) => err instanceof OrderError || err instanceof PaymentError || err instanceof UploadError;
 
 /** Text fields echoed back so the form keeps them after an error. */
-const TEXT_FIELDS = ["lines", "customerName", "customerPhone", "address", "city", "marketplace", "marketplaceOrderRef", "notes", "salePrice", "marketplaceFees", "method", "transactionId"];
+const TEXT_FIELDS = ["lines", "customerName", "customerPhone", "country", "address", "city", "postalCode", "marketplace", "marketplaceOrderRef", "notes", "salePrice", "marketplaceFees", "method", "transactionId"];
 
 /**
  * Place an order for an end customer, with payment proof.

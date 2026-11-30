@@ -10,6 +10,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { COURIERS, allowedNextStatuses, getOrder } from "@/lib/admin/orders";
 import { formatDateTime, formatPKR } from "@/lib/format";
 import { PAYMENT_METHOD_LABELS } from "@/lib/models/constants";
+import { isInternational } from "@/lib/shipping";
 
 export const metadata = { title: "Order · Admin" };
 
@@ -136,6 +137,13 @@ async function AdminOrder({ params }) {
               {order.address}
               <br />
               {order.city}
+              {order.postalCode ? ` ${order.postalCode}` : ""}
+              {isInternational(order.country) && (
+                <>
+                  <br />
+                  <span className="font-semibold">{order.country}</span>
+                </>
+              )}
             </address>
             {order.notes && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">Seller note: {order.notes}</p>}
           </section>

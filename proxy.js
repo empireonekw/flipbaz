@@ -89,7 +89,7 @@ function tooMany(request, retryAfterSec, blocked) {
   const headers = { "Retry-After": String(retryAfterSec), "Cache-Control": "no-store" };
   const wantsHtml = request.method === "GET" && (request.headers.get("accept") ?? "").includes("text/html") && !request.headers.has("rsc");
   if (wantsHtml) {
-    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Please slow down · Flip Baz</title><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#faf8f5;color:#1c1917"><main style="max-width:28rem;padding:2rem;text-align:center"><h1 style="font-size:1.5rem">Please slow down</h1><p>${message}</p></main></body></html>`;
+    const html = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Please slow down · Flip Baz</title><body style="font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f5f3ee;color:#1c1a16"><main style="max-width:28rem;padding:2rem;text-align:center"><h1 style="font-size:1.5rem">Please slow down</h1><p>${message}</p></main></body></html>`;
     return new NextResponse(html, { status: 429, headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
   }
   return NextResponse.json({ error: message }, { status: 429, headers });
