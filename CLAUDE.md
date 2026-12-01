@@ -34,6 +34,10 @@ original. Never copy their text or assets.
 - Real-time: Socket.IO on a custom server (`server.js` + `lib/socket-server.js`). `npm run dev` /
   `npm start` run it (plain `next dev` works but without live chat). Needs a long-running Node
   host (no serverless). Chat data: `lib/chat.js`; live pushes from app code: `lib/realtime.js`.
+- Admin → System health (`/admin/system`): `server.js` times every request via `lib/monitor/metrics.js`
+  (in memory, last 5 min, resets on restart; also keeps the last server errors/warnings). Areas and
+  map layout live in `lib/monitor/topology.js`; service checks + statuses in `lib/monitor/health.js`;
+  the page polls `/admin/system/data` (admin only, not counted as traffic) every 5 s.
 - Seller app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`); Home
   data in `lib/seller.js`; Updates feed = `Notification` model via `lib/notifications.js`.
 

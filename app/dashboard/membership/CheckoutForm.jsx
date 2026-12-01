@@ -3,6 +3,7 @@
 import { useActionState, useState } from "react";
 import { submitMembershipPaymentAction } from "./actions";
 import PaymentProofFields from "@/components/dashboard/PaymentProofFields";
+import Link from "next/link";
 import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
 import { formatPKR } from "@/lib/format";
@@ -92,6 +93,12 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId }) {
           Submit payment for review
         </SubmitButton>
       </div>
+      <p className="text-xs text-muted">
+        By paying you agree to our{" "}
+        <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-ink">Terms &amp; Conditions</Link>,{" "}
+        <Link href="/refund-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Refund &amp; Return Policy</Link> and{" "}
+        <Link href="/cancellation-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Cancellation Policy</Link>.
+      </p>
     </form>
   );
 }

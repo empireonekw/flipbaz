@@ -1,16 +1,96 @@
 import LegalPage from "@/components/marketing/LegalPage";
+import { siteConfig } from "@/lib/config";
 
-export const metadata = { title: "Privacy policy" };
-
-const sections = [
-  { heading: "What we collect", body: ["Your name, email, phone/WhatsApp number and city when you sign up; payment references and screenshots you upload; and the delivery details of your customers when you place an order."] },
-  { heading: "How we use it", body: ["To run your account, verify payments, make and deliver orders, and contact you about them. We use your customers' details only to deliver their parcels."] },
-  { heading: "Who we share it with", body: ["Courier companies receive the name, phone and address needed for delivery. We don't sell personal data, and we don't share it for advertising."] },
-  { heading: "How we protect it", body: ["Passwords are stored as one-way hashes. Sessions use secure, http-only cookies. Payment screenshots are visible only to you and our admin team."] },
-  { heading: "How long we keep it", body: ["We keep account and order records while your account is open and for as long as tax and accounting rules require afterwards."] },
-  { heading: "Your choices", body: ["You can update your profile from your dashboard, or ask us to correct or delete your data by contacting support."] },
-];
+export const metadata = {
+  title: "Privacy Policy",
+  description: "What personal information Flip Baz collects, why, who it is shared with, how payment details are protected, and your choices.",
+};
 
 export default function PrivacyPage() {
-  return <LegalPage title="Privacy policy" updated="25 November 2026" sections={sections} />;
+  const { legalName } = siteConfig.business;
+  const sections = [
+    {
+      heading: "Who is responsible",
+      body: [
+        `${legalName} ("Flip Baz", "we") is responsible for the personal information collected through this website. This policy explains what we collect, how we use it and the choices you have.`,
+      ],
+    },
+    {
+      heading: "Information we collect",
+      body: [
+        { list: [
+          "Account details: your name, email, phone and WhatsApp number, city, store name and the marketplaces you sell on.",
+          "Your customers' delivery details that you enter when placing an order: name, phone, address, city, postcode and country.",
+          "Payment records: amount, method, transaction ID and, for manual payments, the receipt screenshot you upload.",
+          "Messages you send us through the contact form, support chat or custom-request and service forms, including any photos you attach.",
+          "Technical data needed to run and protect the website, such as your IP address, browser type and the pages requested.",
+        ] },
+      ],
+    },
+    {
+      heading: "Card and bank details",
+      body: [
+        "Online payments are processed by PayFast, a licensed payment service provider in Pakistan. When you pay by card, bank account or wallet, you enter those details on PayFast's secure page. Flip Baz never sees or stores your full card number, CVV, PIN or online-banking password. We only receive the result of the payment (successful or not), the amount and a reference number.",
+      ],
+    },
+    {
+      heading: "How we use your information",
+      body: [
+        { list: [
+          "To create and manage your account and membership.",
+          "To process and deliver orders to your customers and keep you updated on their status.",
+          "To verify payments, issue refunds and keep financial records.",
+          "To answer your questions and provide support.",
+          "To keep the website secure, including rate limits and blocking misuse.",
+          "To meet legal, tax and accounting obligations.",
+        ] },
+        "We do not sell your personal information and we do not send marketing messages without your consent.",
+      ],
+    },
+    {
+      heading: "Who we share it with",
+      body: [
+        "We share information only when needed to provide the service:",
+        { list: [
+          "Courier and logistics partners receive the end customer's name, phone and address to deliver the parcel.",
+          "PayFast and banks or wallet providers receive what they need to process a payment or refund.",
+          "Hosting and database providers store data on our behalf under confidentiality obligations.",
+          "Authorities, when required by law or to protect our rights and users against fraud.",
+        ] },
+      ],
+    },
+    {
+      heading: "Cookies",
+      body: [
+        "We use one essential cookie to keep you signed in, and store your light or dark theme choice in your browser. We do not use advertising or tracking cookies.",
+      ],
+    },
+    {
+      heading: "How long we keep it",
+      body: [
+        "We keep account and order records while your account is active and for as long as needed for accounting, tax and dispute purposes (normally up to 6 years). Payment receipt screenshots are kept for the same period. You can ask us to delete your account; we will remove what we are not legally required to keep.",
+      ],
+    },
+    {
+      heading: "Security",
+      body: [
+        "Passwords are stored as one-way hashes, sessions use secure signed cookies, payment receipts are visible only to you and our admins, and the site is protected against automated abuse. No system is perfectly secure, so please use a strong password and keep it private.",
+      ],
+    },
+    {
+      heading: "Your choices and rights",
+      body: [
+        "You can view and update your details in your dashboard at any time. You may ask us for a copy of the personal information we hold about you, ask us to correct it, or ask us to delete your account, by contacting us using the details below.",
+      ],
+    },
+    {
+      heading: "Children",
+      body: ["Flip Baz is for adults running a business. We do not knowingly collect information from anyone under 18."],
+    },
+    {
+      heading: "Changes to this policy",
+      body: ["We may update this policy. The date at the top shows the latest version."],
+    },
+  ];
+  return <LegalPage title="Privacy Policy" updated="1 December 2026" intro="Your privacy matters to us. This policy explains how we handle your information and your customers' information." sections={sections} />;
 }

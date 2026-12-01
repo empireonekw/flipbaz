@@ -16,6 +16,7 @@ const columns = [
   {
     title: "Support",
     links: [
+      { href: "/about", label: "About us" },
       { href: "/help", label: "Help & FAQ" },
       { href: "/contact", label: "Contact us" },
       { href: "/login", label: "Member login" },
@@ -24,9 +25,11 @@ const columns = [
   {
     title: "Legal",
     links: [
-      { href: "/terms", label: "Terms of service" },
-      { href: "/privacy", label: "Privacy policy" },
-      { href: "/refund-policy", label: "Refund policy" },
+      { href: "/terms", label: "Terms & Conditions" },
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/refund-policy", label: "Refund & Return Policy" },
+      { href: "/shipping-policy", label: "Shipping & Delivery" },
+      { href: "/cancellation-policy", label: "Cancellation Policy" },
     ],
   },
 ];
@@ -67,9 +70,15 @@ export default function SiteFooter() {
         ))}
       </div>
       <div className="border-t border-line">
-        <p className="mx-auto max-w-6xl px-4 py-5 text-xs text-muted sm:px-6">
-          © <CurrentYear /> {siteConfig.name} · {siteConfig.city}
-        </p>
+        <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-5 text-xs text-muted sm:flex-row sm:items-center sm:justify-between sm:px-6">
+          <p>
+            © <CurrentYear /> {siteConfig.business.legalName} · {siteConfig.business.address} ·{" "}
+            <a href={`mailto:${siteConfig.supportEmail}`} className="hover:text-ink hover:underline">
+              {siteConfig.supportEmail}
+            </a>
+          </p>
+          <p>Prices in PKR · Secure online payments by PayFast · JazzCash · EasyPaisa · Bank transfer</p>
+        </div>
       </div>
     </footer>
   );

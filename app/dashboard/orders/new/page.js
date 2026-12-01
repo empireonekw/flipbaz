@@ -43,7 +43,7 @@ async function NewOrder({ searchParams }) {
   }
 
   const products = await getOrderableProducts(access);
-  return <OrderForm products={products} accounts={getPaymentAccounts()} initialProductSlug={one(sp.product)} />;
+  return <OrderForm products={products} accounts={getPaymentAccounts()} initialProductSlug={one(sp.product)} initialQty={Number(one(sp.qty)) || 1} />;
 }
 
 export default function NewOrderPage({ searchParams }) {

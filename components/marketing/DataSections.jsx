@@ -35,7 +35,13 @@ export async function CatalogPreview({ limit = 8 }) {
     logError("catalogpreview", err);
     return <Unavailable what="the catalog" />;
   }
-  if (!products.length) return <Unavailable what="products" />;
+  if (!products.length) {
+    return (
+      <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
+        New products are being added to the catalog. Check back soon.
+      </p>
+    );
+  }
   return (
     <>
       <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">

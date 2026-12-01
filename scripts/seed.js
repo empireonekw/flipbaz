@@ -225,6 +225,9 @@ async function main() {
         sizes: p.sizes,
         colors: p.colors,
         processingDays: p.processingDays,
+        material: p.material,
+        dimensions: p.dimensions,
+        weightKg: p.weightKg,
         active: true,
       };
     })
@@ -260,57 +263,62 @@ async function main() {
   membership.payment = membershipPayment._id;
   await membership.save();
 
-  console.log("• Creating a sample shipped order …");
-  const gloves = productDocs.find((p) => p.sku === "FB-BX-001");
-  const items = [
-    {
-      product: gloves._id,
-      title: gloves.title,
-      sku: gloves.sku,
-      image: gloves.images[0],
-      qty: 1,
-      variant: { size: "12 oz", color: "Red" },
-      unitPrice: gloves.costPrice,
-    },
-  ];
-  const totals = computeOrderTotals(items);
-  const placedAt = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
-  const order = await Order.create({
-    orderNumber: generateOrderNumber(placedAt),
-    seller: seller._id,
-    items,
-    customerName: "Bilal Ahmed",
-    customerPhone: "03211234567",
-    address: "House 12, Street 4, Gulberg III",
-    city: "Lahore",
-    marketplace: "Daraz",
-    marketplaceOrderRef: "DZ-889120",
-    ...totals,
-    status: "SHIPPED",
-    courier: "TCS",
-    trackingNumber: "TCS7700123456",
-    statusHistory: [
-      { status: "PENDING_PAYMENT", note: "Order placed", changedBy: seller._id, at: placedAt },
-      { status: "CONFIRMED", note: "Payment approved", changedBy: admin._id, at: new Date(placedAt.getTime() + 3600e3) },
-      { status: "IN_PRODUCTION", changedBy: admin._id, at: new Date(placedAt.getTime() + 86400e3) },
-      { status: "QC_PASSED", note: "Stitching and padding checked", changedBy: admin._id, at: new Date(placedAt.getTime() + 4 * 86400e3) },
-      { status: "SHIPPED", note: "Handed to TCS", changedBy: admin._id, at: new Date(placedAt.getTime() + 5 * 86400e3) },
-    ],
-    createdAt: placedAt,
-  });
-  const orderPayment = await Payment.create({
-    user: seller._id,
-    purpose: "ORDER",
-    amount: totals.total,
-    method: "EASYPAISA",
-    transactionId: "DEMO-EP-000002",
-    status: "APPROVED",
-    order: order._id,
-    reviewedBy: admin._id,
-    reviewedAt: new Date(placedAt.getTime() + 3600e3),
-  });
-  order.payment = orderPayment._id;
-  await order.save();
+  // The sample order needs a product to point at; skipped while the catalog is empty.
+  const gloves = productDocs.find((p) => p.sku === "FB-BX-001") ?? productDocs[0];
+  let orderCount = 0;
+  if (gloves) {
+    console.log("• Creating a sample shipped order …");
+    const items = [
+      {
+        product: gloves._id,
+        title: gloves.title,
+        sku: gloves.sku,
+        image: gloves.images[0],
+        qty: 1,
+        variant: { size: gloves.sizes?.[0], color: gloves.colors?.[0] },
+        unitPrice: gloves.costPrice,
+      },
+    ];
+    const totals = computeOrderTotals(items);
+    const placedAt = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
+    const order = await Order.create({
+      orderNumber: generateOrderNumber(placedAt),
+      seller: seller._id,
+      items,
+      customerName: "Bilal Ahmed",
+      customerPhone: "03211234567",
+      address: "House 12, Street 4, Gulberg III",
+      city: "Lahore",
+      marketplace: "Daraz",
+      marketplaceOrderRef: "DZ-889120",
+      ...totals,
+      status: "SHIPPED",
+      courier: "TCS",
+      trackingNumber: "TCS7700123456",
+      statusHistory: [
+        { status: "PENDING_PAYMENT", note: "Order placed", changedBy: seller._id, at: placedAt },
+        { status: "CONFIRMED", note: "Payment approved", changedBy: admin._id, at: new Date(placedAt.getTime() + 3600e3) },
+        { status: "IN_PRODUCTION", changedBy: admin._id, at: new Date(placedAt.getTime() + 86400e3) },
+        { status: "QC_PASSED", note: "Stitching and padding checked", changedBy: admin._id, at: new Date(placedAt.getTime() + 4 * 86400e3) },
+        { status: "SHIPPED", note: "Handed to TCS", changedBy: admin._id, at: new Date(placedAt.getTime() + 5 * 86400e3) },
+      ],
+      createdAt: placedAt,
+    });
+    const orderPayment = await Payment.create({
+      user: seller._id,
+      purpose: "ORDER",
+      amount: totals.total,
+      method: "EASYPAISA",
+      transactionId: "DEMO-EP-000002",
+      status: "APPROVED",
+      order: order._id,
+      reviewedBy: admin._id,
+      reviewedAt: new Date(placedAt.getTime() + 3600e3),
+    });
+    order.payment = orderPayment._id;
+    await order.save();
+    orderCount = 1;
+  }
 
   await ContactMessage.create({
     name: "Hamza Khan",
@@ -321,7 +329,7 @@ async function main() {
 
   console.log("\n✔ Seed complete");
   console.log(`  users: 2 (admin + demo seller)  plans: ${planDocs.length}`);
-  console.log(`  categories: ${categoryDocs.length}  products: ${productDocs.length}  orders: 1`);
+  console.log(`  categories: ${categoryDocs.length}  products: ${productDocs.length}  orders: ${orderCount}`);
   console.log("  Log in with ADMIN_EMAIL / DEMO_SELLER_EMAIL and the passwords in .env.local.");
 }
 

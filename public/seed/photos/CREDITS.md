@@ -42,3 +42,11 @@ files here and run `npm run seed:photos`).
 | half-finger-cycling-gloves-1.jpg | https://images.unsplash.com/photo-1645445470303-f96692cf1217 |
 | half-finger-cycling-gloves-2.jpg | https://images.unsplash.com/photo-1781464548704-bbaea4d420fc |
 | winter-motorbike-gloves-1.jpg | https://images.unsplash.com/photo-1792591965213-0df73aff658d |
+
+## Original illustrations (Flip Baz)
+
+The images for these products are original vector illustrations drawn for Flip Baz (no third-party
+photos): ivory-leather-zip-jacket, suede-fringe-western-jacket, the three hair-on-cowhide-belt
+items, distressed-leather-tricorn-hat, and the ten top / cowboy / outback hat items
+(`<slug>-1.jpg` full view, `<slug>-2.jpg` close-up). Replace them with real product photos when
+you have them.

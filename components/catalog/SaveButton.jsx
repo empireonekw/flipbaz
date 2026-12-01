@@ -13,9 +13,9 @@ const Bookmark = ({ filled, className }) => (
  * Save / unsave a product to My listings. Updates instantly (optimistic) and
  * rolls back with a short message if the server refuses.
  *
- * @param {{ productId: string, title: string, saved: boolean, variant?: "icon"|"button", className?: string }} props
+ * @param {{ productId: string, title: string, saved: boolean, variant?: "icon"|"button", className?: string, labels?: { on: string, off: string } }} props
  */
-export default function SaveButton({ productId, title, saved, variant = "icon", className = "" }) {
+export default function SaveButton({ productId, title, saved, variant = "icon", className = "", labels = { on: "Saved to My listings", off: "Save to My listings" } }) {
   const [optimistic, setOptimistic] = useOptimistic(saved);
   const [pending, startTransition] = useTransition();
   const [error, setError] = useState("");
@@ -45,7 +45,7 @@ export default function SaveButton({ productId, title, saved, variant = "icon", 
           }`}
         >
           <Bookmark filled={optimistic} className="h-4 w-4" />
-          {optimistic ? "Saved to My listings" : "Save to My listings"}
+          {optimistic ? labels.on : labels.off}
         </button>
         {error && (
           <span role="alert" className="mt-1 text-xs text-red-600 dark:text-red-400">

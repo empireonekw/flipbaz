@@ -3,6 +3,7 @@
 import { startTransition, useActionState, useId, useMemo, useState } from "react";
 import { useHydrated } from "@/components/ui/useHydrated";
 import Image from "next/image";
+import Link from "next/link";
 import { placeOrderAction } from "../actions";
 import Field, { inputClass } from "@/components/ui/Field";
 import Alert from "@/components/ui/Alert";
@@ -14,12 +15,12 @@ import { HOME_COUNTRY, SHIPPING_ZONES, isInternational, postcodeRequired, shippi
 import { MARKETPLACES } from "@/lib/models/constants";
 
 let lineSeq = 0;
-const newLine = (product) => ({
+const newLine = (product, qty = 1) => ({
   key: `l${++lineSeq}`,
   productId: product?._id ?? "",
   size: product?.sizes?.[0] ?? "",
   color: product?.colors?.[0] ?? "",
-  qty: 1,
+  qty: Math.max(1, Math.min(50, Math.floor(qty) || 1)),
 });
 
 /**
@@ -29,9 +30,9 @@ const newLine = (product) => ({
  * React 19 doesn't auto-reset the form after a failed attempt (the item lines
  * and selects are React state and must survive validation errors).
  *
- * @param {{ products: Object[], accounts: Object[], initialProductSlug?: string }} props
+ * @param {{ products: Object[], accounts: Object[], initialProductSlug?: string, initialQty?: number }} props
  */
-export default function OrderForm({ products, accounts, initialProductSlug }) {
+export default function OrderForm({ products, accounts, initialProductSlug, initialQty = 1 }) {
   const [state, formAction, isPending] = useActionState(placeOrderAction, {});
   const hydrated = useHydrated();
   const errors = state.errors ?? {};
@@ -39,7 +40,7 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
   const byId = useMemo(() => new Map(products.map((p) => [p._id, p])), [products]);
   const [lines, setLines] = useState(() => {
     const start = products.find((p) => p.slug === initialProductSlug);
-    return [newLine(start)];
+    return [newLine(start, start ? initialQty : 1)];
   });
   const idBase = useId();
   // Destination drives the shipping fee, phone format and postcode rule.
@@ -333,7 +334,15 @@ export default function OrderForm({ products, accounts, initialProductSlug }) {
       </section>
 
       <div className="flex flex-col-reverse gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">We&apos;ll confirm your payment, then start production.</p>
+        <p className="text-sm text-muted">
+          We&apos;ll confirm your payment, then start production.
+          <span className="mt-1 block text-xs">
+            By paying you agree to our{" "}
+            <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-ink">Terms</Link>,{" "}
+            <Link href="/refund-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Refund</Link> and{" "}
+            <Link href="/shipping-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Shipping</Link> policies.
+          </span>
+        </p>
         <button
           type="submit"
           disabled={!hydrated || isPending || priced.length === 0 || !accounts.length}

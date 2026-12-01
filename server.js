@@ -20,6 +20,10 @@ import { attachSocketServer } from "./lib/socket-server.js";
 import { CLIENT_IP_HEADER } from "./lib/security/config.js";
 import { resolveClientIp } from "./lib/security/ip.js";
 import { initBlockPersistence } from "./lib/security/persist.js";
+import { installLogCapture, trackRequest } from "./lib/monitor/metrics.js";
+
+// Admin → System health: keep recent server errors/warnings for the error log.
+installLogCapture();
 
 const dev = !process.argv.includes("--production") && process.env.NODE_ENV !== "production";
 // Like `next dev` / `next start`: make NODE_ENV match the mode when it isn't set,
@@ -42,6 +46,8 @@ httpServer.on("request", (req, res) => {
   delete req.headers[CLIENT_IP_HEADER];
   const ip = resolveClientIp(req);
   if (ip) req.headers[CLIENT_IP_HEADER] = ip;
+  // Times the request and counts it per site area for Admin → System health.
+  trackRequest(req, res);
   handle(req, res);
 });
 // Socket.IO wraps the listener above and takes only /socket.io/ traffic.

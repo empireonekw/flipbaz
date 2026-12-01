@@ -63,6 +63,9 @@ export default function ProductForm({ product, categories, maxImages }) {
           defaultValue={val("processingDays", p.processingDays ?? 3)}
           error={errors.processingDays}
         />
+        <Field label="Material (optional)" name="material" placeholder="e.g. Cowhide, genuine leather" defaultValue={val("material", p.material ?? "")} error={errors.material} />
+        <Field label="Weight, kg (optional)" name="weightKg" inputMode="decimal" placeholder="e.g. 2" defaultValue={val("weightKg", p.weightKg ?? "")} error={errors.weightKg} />
+        <Field label="Dimensions (optional)" name="dimensions" placeholder="e.g. 38 × 28 × 10 cm" defaultValue={val("dimensions", p.dimensions ?? "")} error={errors.dimensions} />
         <Field
           label="Cost price (what sellers pay), Rs"
           name="costPrice"

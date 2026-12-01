@@ -33,6 +33,9 @@ export const ADMIN_NAV = [
   },
   {
     title: "System",
-    items: [{ href: "/admin/security", label: "Security", icon: "shield" }],
+    items: [
+      { href: "/admin/system", label: "System health", icon: "analytics" },
+      { href: "/admin/security", label: "Security", icon: "shield" },
+    ],
   },
 ];

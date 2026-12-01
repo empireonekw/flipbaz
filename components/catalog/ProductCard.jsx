@@ -1,59 +1,62 @@
 import Link from "next/link";
-import ProductImage from "./ProductImage";
+import Image from "next/image";
 import PriceLock from "./PriceLock";
 import { formatPKR } from "@/lib/format";
 
 /**
- * Catalog card. Prices and profit render only when the server included them
- * (i.e. for members); everyone else sees a lock.
- * @param {{ product: Object, isMember?: boolean, state?: string, priority?: boolean }} props
+ * Catalog tile: a large photo on a white card, the title and the price per
+ * unit (what the seller pays us). The price only renders when the server
+ * included it, i.e. for members; everyone else sees a lock.
+ *
+ * @param {{ product: Object, isMember?: boolean, state?: string, priority?: boolean, href?: string, action?: React.ReactNode }} props
+ *   href    where the tile links (defaults to the public product page)
+ *   action  optional control pinned to the photo's top-right (e.g. the Save button)
  */
-export default function ProductCard({ product, isMember = false, state = "GUEST", priority = false }) {
-  const href = `/catalog/${product.slug}`;
+export default function ProductCard({ product, isMember = false, state = "GUEST", priority = false, href, action }) {
+  const url = href ?? `/catalog/${product.slug}`;
+  const src = product.images?.[0];
   return (
-    <article className="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface shadow-sm transition hover:shadow-md">
-      <Link href={href} className="block" tabIndex={-1} aria-hidden="true">
-        <ProductImage src={product.images?.[0]} alt="" priority={priority} className="transition group-hover:opacity-95" />
-      </Link>
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <h3 className="text-sm font-semibold leading-snug text-ink sm:text-base">
-          <Link href={href} className="hover:underline">
-            {product.title}
-          </Link>
-        </h3>
-        <div className="mt-auto">
-          {isMember && product.costPrice != null ? (
-            <dl className="space-y-1 text-sm">
-              <div className="flex items-baseline justify-between gap-2">
-                <dt className="text-muted">Your cost</dt>
-                <dd className="text-base font-bold text-ink">{formatPKR(product.costPrice)}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <dt className="text-muted">Sell at</dt>
-                <dd className="font-medium">{formatPKR(product.suggestedRetailPrice)}</dd>
-              </div>
-              <div className="flex items-baseline justify-between gap-2">
-                <dt className="text-muted">Est. profit</dt>
-                <dd className="font-semibold text-brand-700 dark:text-brand-400">{formatPKR(product.profit)}</dd>
-              </div>
-              <div className="pt-2">
-                <a
-                  href={`/api/listing-images/${product.slug}`}
-                  download
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 hover:underline dark:text-brand-400"
-                >
-                  <svg viewBox="0 0 20 20" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-                    <path strokeLinecap="round" strokeLinejoin="round" d="M10 3v10m0 0-4-4m4 4 4-4M4 16h12" />
-                  </svg>
-                  Download images
-                  <span className="sr-only"> for {product.title}</span>
-                </a>
-              </div>
-            </dl>
+    <article className="group relative flex flex-col">
+      <Link href={url} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden rounded-2xl border border-line bg-white p-3 transition-shadow group-hover:shadow-md dark:bg-surface">
+        <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#f6f5f2]">
+          {src ? (
+            <Image
+              src={src}
+              alt=""
+              fill
+              loading={priority ? "eager" : undefined}
+              sizes="(min-width: 1280px) 300px, (min-width: 768px) 30vw, 46vw"
+              className="object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            />
           ) : (
-            <PriceLock state={state} compact />
+            <span className="flex h-full items-center justify-center text-sm text-muted">No image</span>
           )}
-        </div>
+        </span>
+        <span
+          aria-hidden="true"
+          className="absolute bottom-5 right-5 flex h-9 w-9 items-center justify-center rounded-full bg-white text-ink opacity-0 shadow-md transition-opacity group-hover:opacity-100 dark:bg-surface"
+        >
+          <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M6 14 14 6M7.5 6H14v6.5" />
+          </svg>
+        </span>
+      </Link>
+      {action && <div className="absolute right-5 top-5">{action}</div>}
+
+      <h3 className="mt-3 line-clamp-2 min-h-[2.75em] text-[15px] leading-snug text-ink">
+        <Link href={url} className="underline-offset-2 hover:underline">
+          {product.title}
+        </Link>
+      </h3>
+      <div className="mt-2">
+        {isMember && product.costPrice != null ? (
+          <p>
+            <span className="text-lg font-semibold tabular-nums">{formatPKR(product.costPrice)}</span>
+            <span className="text-sm text-muted"> / unit</span>
+          </p>
+        ) : (
+          <PriceLock state={state} compact />
+        )}
       </div>
     </article>
   );

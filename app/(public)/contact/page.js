@@ -40,8 +40,12 @@ export default function ContactPage() {
             </dd>
           </div>
           <div>
-            <dt className="font-semibold">Workshop</dt>
-            <dd className="text-muted">{siteConfig.city}</dd>
+            <dt className="font-semibold">Office address</dt>
+            <dd className="text-muted">{siteConfig.business.address}</dd>
+          </div>
+          <div>
+            <dt className="font-semibold">Hours</dt>
+            <dd className="text-muted">{siteConfig.business.hours}</dd>
           </div>
         </dl>
       </div>
