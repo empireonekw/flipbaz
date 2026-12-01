@@ -14,7 +14,7 @@ export default function ContactPage() {
       <div>
         <h1 className="text-3xl font-display font-normal tracking-tight sm:text-4xl">Talk to us</h1>
         <p className="mt-3 text-muted">
-          Questions about membership, a product, or an order? Our team is in Sialkot, working Monday to
+          Questions about membership, a product, or an order? Our team is in Bahawalpur, working Monday to
           Saturday, 10am–7pm.
         </p>
         <a

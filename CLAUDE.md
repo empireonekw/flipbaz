@@ -4,7 +4,7 @@
 
 Flip Baz is a membership-based sourcing and fulfilment platform for online sellers in
 Pakistan. Products are sourced worldwide (leather goods, sportswear, fitness gear, accessories
-and more) and shipped to buyers in Pakistan and abroad. The office is in Sialkot.
+and more) and shipped to buyers in Pakistan and abroad. The office is in Bahawalpur.
 Sellers pay a monthly membership to see the catalog with prices, list our products on
 their own stores (Daraz, Shopify, Instagram/Facebook, eBay, Etsy, Amazon) without holding
 stock, and when they make a sale they place the order with us and pay for it. We make it,

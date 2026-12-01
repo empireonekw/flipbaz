@@ -30,7 +30,7 @@ export default function ShippingPolicyPage() {
     {
       heading: "Where we ship",
       body: [
-        "We ship from Sialkot, Pakistan, to every city in Pakistan and to customers abroad. Orders are delivered directly to the end customer whose details the member enters when placing the order.",
+        "We ship from Bahawalpur, Pakistan, to every city in Pakistan and to customers abroad. Orders are delivered directly to the end customer whose details the member enters when placing the order.",
       ],
     },
     {

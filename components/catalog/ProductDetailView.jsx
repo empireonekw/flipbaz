@@ -164,7 +164,7 @@ export default function ProductDetailView({ product, related, access, app = fals
                 <Row icon={ICON.wallet}>
                   Shipping: {formatPKR(DEFAULT_SHIPPING_FEE)} per order in Pakistan, from {formatPKR(abroadFrom)} abroad
                 </Row>
-                <Row icon={ICON.pin}>Sent from: Sialkot, Pakistan</Row>
+                <Row icon={ICON.pin}>Sent from: Bahawalpur, Pakistan</Row>
                 <Row icon={ICON.globe}>Ships to: Pakistan, {abroad.map(([, z]) => z.label).join(", ")}</Row>
               </ul>
               <p className="mt-4 text-sm text-muted">

@@ -108,7 +108,7 @@ export default function TermsPage() {
     {
       heading: "Governing law",
       body: [
-        "These Terms are governed by the laws of the Islamic Republic of Pakistan. Any dispute that cannot be settled by talking to us first will be subject to the courts at Sialkot, Pakistan.",
+        "These Terms are governed by the laws of the Islamic Republic of Pakistan. Any dispute that cannot be settled by talking to us first will be subject to the courts at Bahawalpur, Pakistan.",
       ],
     },
   ];

@@ -4,7 +4,7 @@ import { siteConfig, whatsappDisplay, whatsappLink } from "@/lib/config";
 
 export const metadata = {
   title: "About us",
-  description: "Flip Baz is a sourcing and fulfilment service from Sialkot, Pakistan: members sell our products online and we prepare, check and ship every order.",
+  description: "Flip Baz is a sourcing and fulfilment service from Bahawalpur, Pakistan: members sell our products online and we prepare, check and ship every order.",
 };
 
 const facts = [
@@ -26,7 +26,7 @@ export default function AboutPage() {
             photographing products and packing every parcel yourself. We built Flip Baz to take those jobs off sellers&apos; hands.
           </p>
           <p>
-            Our team in Sialkot works with workshops and suppliers we have vetted, keeps a catalog of products with photos and
+            Our team in Bahawalpur works with workshops and suppliers we have vetted, keeps a catalog of products with photos and
             ready-made listing text, and handles quality checks, packing and courier booking for every order. Members pay a simple
             membership fee to access the catalog and only pay for a product after their own customer has bought it.
           </p>
