@@ -10,10 +10,10 @@ import Button from "@/components/ui/Button";
 import { faqs } from "@/lib/content";
 
 /** Photo card used in the hero collage. */
-function HeroPhoto({ src, alt, className, sizes, eager = false, children }) {
+function HeroPhoto({ src, alt, className, sizes, eager = false, lcp = false, children }) {
   return (
     <div className={`absolute overflow-hidden rounded-[var(--radius-card)] border border-white/60 bg-surface shadow-xl dark:border-white/10 ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} loading={eager ? "eager" : undefined} className="object-cover" />
+      <Image src={src} alt={alt} fill sizes={sizes} loading={eager || lcp ? "eager" : undefined} fetchPriority={lcp ? "high" : undefined} className="object-cover" />
       {children}
     </div>
   );
@@ -27,7 +27,7 @@ function HeroCollage() {
       <HeroPhoto
         src="/seed/photos/classic-biker-leather-jacket-1.jpg"
         alt="Leather biker jacket"
-        eager
+        lcp
         sizes="(min-width: 1024px) 320px, 60vw"
         className="right-2 top-0 h-[78%] w-[62%] rotate-[2deg]"
       />

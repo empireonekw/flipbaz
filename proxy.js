@@ -30,7 +30,7 @@ export async function proxy(request) {
   const enforce = Boolean(ip) && !isExempt(ip);
   if (!ip && !warnedNoIp && process.env.NODE_ENV === "production") {
     warnedNoIp = true;
-    console.warn("[security] No client IP header: run the app with server.js (npm start), or IP rate limits and blocking are off.");
+    console.warn(`[security] No client IP header (first seen on ${pathname}): run the app with server.js (npm start), or IP rate limits and blocking are off.`);
   }
 
   if (enforce) {
