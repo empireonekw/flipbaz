@@ -5,7 +5,7 @@ import { useSearchParams } from "next/navigation";
 import ChatThread from "./ChatThread";
 import ChatComposer from "./ChatComposer";
 import ShellIcon from "@/components/dashboard/shell/icons";
-import { getSocket, request } from "@/lib/socket-client";
+import { ensureRole, getSocket, request } from "@/lib/socket-client";
 
 /**
  * Seller support chat: floating bubble + panel, live over Socket.IO.
@@ -44,6 +44,8 @@ export default function ChatWidget({ firstName }) {
       request("chat:unread").then((r) => !openRef.current && setUnread(r.unread)).catch(() => {});
     };
     const onDisconnect = () => setConnected(false);
+    // Read in another tab (or here): re-sync the badge.
+    const onUnreadChanged = () => request("chat:unread").then((r) => setUnread(openRef.current ? 0 : r.unread)).catch(() => {});
     const onMessage = (m) => {
       addMessage(m);
       if (m.role === "ADMIN") {
@@ -63,12 +65,14 @@ export default function ChatWidget({ firstName }) {
     socket.on("connect_error", () => setConnected(false));
     socket.on("chat:message", onMessage);
     socket.on("chat:typing", onTyping);
+    socket.on("chat:unread-changed", onUnreadChanged);
     if (socket.connected) onConnect();
     return () => {
       socket.off("connect", onConnect);
       socket.off("disconnect", onDisconnect);
       socket.off("chat:message", onMessage);
       socket.off("chat:typing", onTyping);
+      socket.off("chat:unread-changed", onUnreadChanged);
       clearTimeout(typingTimer.current);
     };
   }, [addMessage]);
@@ -111,6 +115,10 @@ export default function ChatWidget({ firstName }) {
 
   async function send(body) {
     setError("");
+    if (!(await ensureRole("SELLER"))) {
+      setError("This browser is signed in to a different account now. Reload the page to continue.");
+      throw new Error("wrong account");
+    }
     try {
       const r = await request("chat:send", { body });
       addMessage(r.message);
@@ -134,12 +142,17 @@ export default function ChatWidget({ firstName }) {
           className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] flex-col overflow-hidden rounded-t-3xl border border-line bg-page shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:h-[34rem] sm:w-[24rem] sm:rounded-3xl"
         >
           <div className="flex items-center justify-between gap-3 bg-[#1c1a16] px-4 py-3 text-white">
-            <div>
+            <div className="flex items-center gap-3">
+              <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
+                FB
+              </span>
+              <div>
               <p className="font-semibold">Flip Baz support</p>
               <p className="flex items-center gap-1.5 text-xs text-white/70">
                 <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-400" : "bg-white/40"}`} aria-hidden="true" />
                 {connected ? "Online · Mon–Sat, 10am–7pm" : "Connecting…"}
               </p>
+              </div>
             </div>
             <button type="button" onClick={() => setOpen(false)} aria-label="Close chat" className="inline-flex h-9 w-9 items-center justify-center rounded-lg hover:bg-white/10">
               <ShellIcon name="close" />

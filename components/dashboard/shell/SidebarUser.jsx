@@ -3,6 +3,7 @@ import { getCurrentUser } from "@/lib/auth/dal";
 import { connectDB } from "@/lib/db";
 import { unreadNotificationCount } from "@/lib/notifications";
 import { logoutAction } from "@/app/(auth)/actions";
+import SocketIdentity from "@/components/chat/SocketIdentity";
 import ThemeToggle from "@/components/layout/ThemeToggle";
 import ShellIcon from "./icons";
 
@@ -28,6 +29,7 @@ export default async function SidebarUser() {
 
   return (
     <div className="space-y-2 text-ink">
+      <SocketIdentity userId={user.id} />
       <div className="flex items-center gap-3 px-2">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white" aria-hidden="true">
           {initials(user.name)}

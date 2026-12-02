@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { LogoImage } from "@/components/ui/Logo";
 import ShellIcon from "@/components/dashboard/shell/icons";
+import useChatUnread from "@/components/chat/useChatUnread";
 
 /**
  * Phone/tablet top bar for the admin panel with a slide-in drawer. The drawer
@@ -13,6 +14,7 @@ import ShellIcon from "@/components/dashboard/shell/icons";
  */
 export default function AdminMobileShell({ sidebar }) {
   const [open, setOpen] = useState(false);
+  const chats = useChatUnread(0);
 
   useEffect(() => {
     if (!open) return;
@@ -32,8 +34,15 @@ export default function AdminMobileShell({ sidebar }) {
           <LogoImage tone="auto" className="h-7 w-auto" priority />
           <span className="rounded-md bg-accent-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">Admin</span>
         </Link>
-        <button type="button" onClick={() => setOpen(true)} aria-label="Open menu" aria-expanded={open} className="inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5">
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label={chats ? `Open menu, ${chats} unread chat ${chats === 1 ? "message" : "messages"}` : "Open menu"}
+          aria-expanded={open}
+          className="relative inline-flex h-10 w-10 items-center justify-center rounded-xl hover:bg-ink/5"
+        >
           <ShellIcon name="menu" className="h-6 w-6" />
+          {chats > 0 && <span aria-hidden="true" className="absolute right-1.5 top-1.5 h-2.5 w-2.5 rounded-full bg-accent-500 ring-2 ring-rail" />}
         </button>
       </div>
 

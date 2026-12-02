@@ -25,7 +25,7 @@ export const ADMIN_NAV = [
   {
     title: "Sellers",
     items: [
-      { href: "/admin/chats", label: "Chats", icon: "chat" },
+      { href: "/admin/chats", label: "Chats", icon: "chat", badge: "chats" },
       { href: "/admin/services", label: "Store management", icon: "services", badge: "services" },
       { href: "/admin/sessions", label: "Live sessions", icon: "video" },
       { href: "/admin/messages", label: "Messages", icon: "mail", badge: "messages" },

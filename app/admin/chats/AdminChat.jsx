@@ -5,7 +5,7 @@ import Link from "next/link";
 import ChatThread from "@/components/chat/ChatThread";
 import ChatComposer from "@/components/chat/ChatComposer";
 import { inputClass } from "@/components/ui/Field";
-import { getSocket, request } from "@/lib/socket-client";
+import { ensureRole, getSocket, request } from "@/lib/socket-client";
 
 const ago = (iso) => {
   if (!iso) return "";
@@ -29,6 +29,8 @@ export default function AdminChat({ initial }) {
   const [connected, setConnected] = useState(false);
   const [q, setQ] = useState("");
   const [error, setError] = useState("");
+  // False when this browser is now signed in as someone other than an admin.
+  const [isAdminSession, setIsAdminSession] = useState(true);
   const activeRef = useRef(null);
   const timers = useRef({});
 
@@ -46,7 +48,10 @@ export default function AdminChat({ initial }) {
 
   useEffect(() => {
     const socket = getSocket();
-    const onConnect = () => setConnected(true);
+    const onConnect = () => {
+      setConnected(true);
+      ensureRole("ADMIN").then(setIsAdminSession);
+    };
     const onDisconnect = () => setConnected(false);
     const onMessage = (m) => {
       if (m.conversation === activeRef.current) {
@@ -104,6 +109,10 @@ export default function AdminChat({ initial }) {
 
   async function send(body) {
     setError("");
+    if (!(await ensureRole("ADMIN"))) {
+      setIsAdminSession(false);
+      throw new Error("Not signed in as admin");
+    }
     try {
       const r = await request("chat:send", { conversationId: activeId, body });
       setMessages((list) => (list.some((x) => x._id === r.message._id) ? list : [...list, r.message]));
@@ -126,7 +135,7 @@ export default function AdminChat({ initial }) {
   const active = convs.find((c) => c._id === activeId);
 
   return (
-    <div className="grid h-[calc(100dvh-14rem)] min-h-[28rem] grid-cols-1 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface md:grid-cols-[20rem_1fr]">
+    <div className="grid h-[calc(100dvh-14rem)] min-h-[28rem] grid-cols-1 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
       <aside className={`flex min-h-0 flex-col border-line md:border-r ${activeId ? "hidden md:flex" : "flex"}`}>
         <form onSubmit={search} method="post" className="border-b border-line p-3" role="search">
           <label htmlFor="chat-search" className="sr-only">
@@ -151,11 +160,11 @@ export default function AdminChat({ initial }) {
                   className={`block w-full px-4 py-3 text-left hover:bg-surface-2 ${c._id === activeId ? "bg-surface-2" : ""}`}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className={`truncate text-sm ${c.adminUnread ? "font-semibold" : "font-semibold"}`}>{c.seller?.name ?? "Seller"}</span>
+                    <span className={`truncate text-sm ${c.adminUnread ? "font-bold text-ink" : "font-medium"}`}>{c.seller?.name ?? "Seller"}</span>
                     <span className="shrink-0 text-xs text-muted">{ago(c.lastMessage?.at)}</span>
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">
-                    <span className="truncate text-xs text-muted">
+                    <span className={`truncate text-xs ${c.adminUnread ? "font-medium text-ink" : "text-muted"}`}>
                       {typing[c._id] ?? `${c.lastMessage?.role === "ADMIN" ? "You: " : ""}${c.lastMessage?.body ?? ""}`}
                     </span>
                     {c.adminUnread > 0 && (
@@ -169,7 +178,7 @@ export default function AdminChat({ initial }) {
         )}
       </aside>
 
-      <section className={`min-h-0 flex-col ${activeId ? "flex" : "hidden md:flex"}`} aria-label="Conversation">
+      <section className={`min-h-0 min-w-0 flex-col ${activeId ? "flex" : "hidden md:flex"}`} aria-label="Conversation">
         {active ? (
           <>
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
@@ -189,6 +198,12 @@ export default function AdminChat({ initial }) {
                 </Link>
               )}
             </div>
+            {!isAdminSession && (
+              <p role="alert" className="border-b border-line bg-accent-50 px-4 py-2.5 text-sm text-accent-900 dark:bg-accent-900/30 dark:text-accent-100">
+                This browser is now signed in as a seller, so replies here would be sent as that seller. Log in as admin again (use a
+                private window to test the seller side).
+              </p>
+            )}
             <ChatThread messages={messages} mine="ADMIN" typing={typing[active._id]} hasMore={hasMore} onLoadOlder={loadOlder} />
             {error && (
               <p role="alert" className="border-t border-line bg-red-50 px-4 py-2 text-xs text-red-700 dark:bg-red-950/40 dark:text-red-200">
@@ -199,7 +214,7 @@ export default function AdminChat({ initial }) {
               key={active._id}
               onSend={send}
               onTyping={() => getSocket().emit("chat:typing", { conversationId: active._id })}
-              disabled={!connected}
+              disabled={!connected || !isAdminSession}
               placeholder={`Reply to ${active.seller?.name?.split(" ")[0] ?? "seller"}…`}
             />
           </>

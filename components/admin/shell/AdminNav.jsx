@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ShellIcon from "@/components/dashboard/shell/icons";
 import { ADMIN_NAV } from "./nav";
+import useChatUnread from "@/components/chat/useChatUnread";
 
 /**
  * Grouped admin links. Pure (pathname comes in), so it also serves as the
@@ -50,8 +51,9 @@ export function AdminNavList({ pathname, badges = {}, onNavigate }) {
   );
 }
 
-/** Live version: reads the pathname for the active item. */
+/** Live version: reads the pathname for the active item; the Chats count updates in real time. */
 export default function AdminNav({ badges, onNavigate }) {
   const pathname = usePathname();
-  return <AdminNavList pathname={pathname} badges={badges} onNavigate={onNavigate} />;
+  const chats = useChatUnread(badges?.chats ?? 0);
+  return <AdminNavList pathname={pathname} badges={{ ...badges, chats }} onNavigate={onNavigate} />;
 }

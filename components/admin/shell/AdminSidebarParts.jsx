@@ -6,6 +6,7 @@ import ThemeToggle from "@/components/layout/ThemeToggle";
 import ShellIcon from "@/components/dashboard/shell/icons";
 import { formatPKR } from "@/lib/format";
 import AdminNav from "./AdminNav";
+import SocketIdentity from "@/components/chat/SocketIdentity";
 
 const TZ = "Asia/Karachi";
 
@@ -28,6 +29,7 @@ export async function AdminWelcome() {
     .join("");
   return (
     <div className="rounded-2xl border border-line bg-surface p-4">
+      <SocketIdentity userId={user.id} />
       <div className="flex items-center justify-between">
         <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white" aria-hidden="true">
           {initials}

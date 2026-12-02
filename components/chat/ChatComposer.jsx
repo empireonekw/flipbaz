@@ -13,19 +13,22 @@ const MAX = 2000;
  */
 export default function ChatComposer({ onSend, onTyping, disabled = false, placeholder = "Write a message…", autoFocus = false }) {
   const [text, setText] = useState("");
-  const [sending, setSending] = useState(false);
   const lastTyping = useRef(0);
 
+  /**
+   * Clear the box at once so the next message can be typed (and sent) while
+   * this one is on its way. If sending fails, put the text back unless the
+   * user has already started typing something else.
+   */
   async function submit(e) {
     e?.preventDefault();
     const body = text.trim();
-    if (!body || sending || disabled) return;
-    setSending(true);
+    if (!body || disabled) return;
+    setText("");
     try {
       await onSend(body);
-      setText("");
-    } finally {
-      setSending(false);
+    } catch {
+      setText((current) => (current ? current : body));
     }
   }
 
@@ -59,7 +62,7 @@ export default function ChatComposer({ onSend, onTyping, disabled = false, place
       />
       <button
         type="submit"
-        disabled={disabled || sending || !text.trim()}
+        disabled={disabled || !text.trim()}
         aria-label="Send message"
         className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-ink text-page hover:bg-ink/85 disabled:opacity-40"
       >
