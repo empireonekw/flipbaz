@@ -39,9 +39,12 @@ umask 077
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 
-# .env.local values may be quoted: MONGODB_URI="mongodb+srv://…"
-CUR_URI=$(grep -m1 '^MONGODB_URI=' "$ENV_FILE" | cut -d= -f2- | tr -d '\r' | sed -E 's/^"(.*)"$/\1/; s/^'"'"'(.*)'"'"'$/\1/')
+# .env.local values may be quoted (MONGODB_URI="mongodb+srv://…"), possibly with spaces around or only an opening
+# quote after a paste: strip all of that, whatever the mix.
+CUR_URI=$(grep -m1 '^MONGODB_URI=' "$ENV_FILE" | cut -d= -f2- | tr -d '\r' |
+  sed -E "s/^[[:space:]]*[\"']?//; s/[\"']?[[:space:]]*$//")
 [ -n "$CUR_URI" ] || die "MONGODB_URI is missing in $ENV_FILE."
+case "$CUR_URI" in mongodb://* | mongodb+srv://*) ;; *) die "MONGODB_URI in $ENV_FILE doesn't start with mongodb:// or mongodb+srv://." ;; esac
 case "$CUR_URI" in *@127.0.0.1:27017/*)
   say "Already done"
   echo "Flip Baz already uses this server's MongoDB."
