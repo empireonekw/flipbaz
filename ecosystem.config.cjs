@@ -1,14 +1,26 @@
 /**
  * PM2 config for flipbuz.com on 13.140.168.178 (next to sellpify.com and the rankkw sites).
  *
- * Its own app name and port (127.0.0.1:4820), so it never touches the other sites on the server. The public reaches
+ * Its own app name and port (127.0.0.1, PORT in .env.local, picked by setup.sh), so it never touches the other sites on the server. The public reaches
  * it through nginx (scripts/server/setup.sh), which also passes the WebSocket upgrades on /socket.io/ (live chat).
  *
  *   pm2 logs flipbuz            # live logs
  *
  * Deploys: bash scripts/deploy.sh
  */
-const PORT = Number(process.env.PORT) || 4820;
+const fs = require("fs");
+const path = require("path");
+
+// The port is chosen once by scripts/server/setup.sh (the first free one from 4820) and kept in .env.local as PORT.
+function portFromEnvFile() {
+  try {
+    const line = fs.readFileSync(path.join(__dirname, ".env.local"), "utf8").match(/^PORT=["']?(\d+)/m);
+    return line ? Number(line[1]) : 0;
+  } catch {
+    return 0;
+  }
+}
+const PORT = Number(process.env.PORT) || portFromEnvFile() || 4820;
 
 module.exports = {
   apps: [

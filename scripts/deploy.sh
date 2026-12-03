@@ -10,7 +10,8 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 APP=flipbuz
-PORT=${PORT:-4820}
+# The port setup.sh picked, kept in .env.local (PORT="…").
+PORT=${PORT:-$(grep -m1 '^PORT=' .env.local 2>/dev/null | grep -o '[0-9]\+' || echo 4820)}
 CHECK="http://127.0.0.1:${PORT}/"
 
 echo "==> Pulling latest code"

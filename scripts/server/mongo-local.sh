@@ -19,7 +19,7 @@ set -euo pipefail
 main() {
 
 APP=flipbuz
-PORT=${PORT:-4820}
+PORT=${PORT:-$(grep -m1 '^PORT=' "$(cd "$(dirname "$0")/../.." && pwd)/.env.local" 2>/dev/null | grep -o '[0-9]\+' || echo 4820)}
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV_FILE="$APP_DIR/.env.local"
 SERVER_CREDS=/root/.mongodb-sellpify # admin login of this server's MongoDB

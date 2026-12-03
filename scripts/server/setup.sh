@@ -9,7 +9,7 @@
 # 1. Checks Node.js + PM2 (already installed for the other sites).
 # 2. Settings: sets the live site address and the proxy setting in .env.local.
 # 3. Database: moves it from MongoDB Atlas to this server's MongoDB (scripts/server/mongo-local.sh).
-# 4. Builds and starts the site as PM2 app `flipbuz` on 127.0.0.1:4820, started on boot.
+# 4. Builds and starts the site as PM2 app `flipbuz` on 127.0.0.1 (first free port from 4820), started on boot.
 # 5. Puts nginx in front for flipbuz.com (Cloudflare connects on port 443, SSL/TLS mode "Full").
 # Other sites on this server are left untouched.
 set -euo pipefail
@@ -18,7 +18,6 @@ main() {
 
 APP=flipbuz
 DOMAIN=${DOMAIN:-flipbuz.com}
-PORT=4820
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV_FILE="$APP_DIR/.env.local"
 
@@ -49,8 +48,18 @@ set_env NEXT_PUBLIC_SITE_URL "https://$DOMAIN"
 # Cloudflare -> nginx -> app: nginx passes the real visitor IP (from Cloudflare's header) as the last X-Forwarded-For
 # entry, which Flip Baz's rate limits and IP blocks use.
 set_env TRUST_PROXY_HOPS "1"
+# Port: the one already chosen (re-runs), else the first free one from 4820 (other sites on this server use ports too).
+# Kept in .env.local, where PM2 (ecosystem.config.cjs) and scripts/deploy.sh read it.
+PORT=$(grep -m1 '^PORT=' "$ENV_FILE" | grep -o '[0-9]\+' || true)
+if [ -z "$PORT" ]; then
+  for candidate in $(seq 4820 10 4990); do
+    if ! ss -ltnH "sport = :$candidate" 2>/dev/null | grep -q .; then PORT=$candidate; break; fi
+  done
+  [ -n "$PORT" ] || die "No free port between 4820 and 4990."
+  set_env PORT "$PORT"
+fi
 chmod 600 "$ENV_FILE"
-echo "OK   site address https://$DOMAIN, real visitor IPs behind nginx"
+echo "OK   site address https://$DOMAIN, real visitor IPs behind nginx, port $PORT"
 
 # ---------------------------------------------------------------- 3. database
 say "3/6 Database"
