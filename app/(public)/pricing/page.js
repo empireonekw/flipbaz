@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import Section from "@/components/marketing/Section";
 import FaqList from "@/components/marketing/FaqList";
@@ -25,7 +26,15 @@ export default function PricingPage() {
           <PricingPlans />
         </Suspense>
         <p className="mt-8 text-center text-sm text-muted">
-          Pay by JazzCash, EasyPaisa or bank transfer. Your membership starts the moment we confirm payment.
+          All prices in Pakistani rupees (PKR). Each plan is a one-time payment with no automatic renewal. Pay by JazzCash, EasyPaisa or bank
+          transfer; card payments through PayFast are coming soon. Your membership starts the moment we confirm payment.
+        </p>
+        <p className="mt-3 text-center text-sm text-muted">
+          Have your own products to sell?{" "}
+          <Link href="/signup?type=seller" className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
+            Join as a seller
+          </Link>
+          : listing is free for now, after a quick CNIC verification.
         </p>
       </Section>
       <Section tone="tint" title="Included with every plan">

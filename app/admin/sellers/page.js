@@ -12,6 +12,14 @@ import { setSellerActiveAction } from "./actions";
 
 export const metadata = { title: "Sellers · Admin" };
 
+/** Verification badge per status. */
+const VERIFY = {
+  SELFIE_NEEDED: { label: "Selfie not taken yet", cls: "bg-surface-2 text-muted" },
+  PENDING: { label: "Verification to review", cls: "bg-accent-100 text-accent-800 dark:bg-accent-900/40 dark:text-accent-200" },
+  APPROVED: { label: "Verified", cls: "bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300" },
+  REJECTED: { label: "Rejected, waiting for new photos", cls: "bg-red-100 text-red-800 dark:bg-red-950/50 dark:text-red-200" },
+};
+
 async function Sellers({ searchParams }) {
   await requireAdmin();
   const sp = await searchParams;
@@ -39,8 +47,12 @@ async function Sellers({ searchParams }) {
           {items.map((s) => (
             <li key={s._id} className={`flex flex-wrap items-center gap-3 p-4 ${s.isActive === false ? "bg-surface-2/50" : ""}`}>
               <div className="min-w-0 flex-1">
-                <p className="font-semibold">
+                <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
                   {s.storeName || s.name}
+                  {(() => {
+                    const b = VERIFY[s.sellerVerification?.status ?? "SELFIE_NEEDED"];
+                    return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${b.cls}`}>{b.label}</span>;
+                  })()}
                   {s.isActive === false && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950/50 dark:text-red-200">Disabled</span>}
                 </p>
                 <p className="truncate text-xs text-muted">
@@ -48,6 +60,12 @@ async function Sellers({ searchParams }) {
                   {s.city ? ` · ${s.city}` : ""} · joined {formatDate(s.createdAt)}
                 </p>
               </div>
+              <Link
+                href={`/admin/sellers/${s._id}`}
+                className={s.sellerVerification?.status === "PENDING" ? buttonClass({ size: "sm" }) : "text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400"}
+              >
+                {s.sellerVerification?.status === "PENDING" ? "Review" : "Details"}
+              </Link>
               <Link href={`/admin/products?seller=${s._id}`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
                 {s.products} {s.products === 1 ? "product" : "products"} ({s.liveProducts} live)
               </Link>
