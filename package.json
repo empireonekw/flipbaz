@@ -10,6 +10,7 @@
     "lint": "eslint",
     "seed": "node --env-file-if-exists=.env.local scripts/seed.js",
     "seed:photos": "node --env-file-if-exists=.env.local scripts/seed-photos.js",
+    "seed:accounts": "node --env-file-if-exists=.env.local scripts/seed-accounts.js",
     "security:unblock": "node --env-file-if-exists=.env.local scripts/security-unblock.js"
   },
   "dependencies": {

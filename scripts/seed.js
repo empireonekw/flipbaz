@@ -10,6 +10,9 @@
  *   MONGODB_URI, MONGODB_DB (optional), ADMIN_EMAIL, ADMIN_PASSWORD,
  *   DEMO_SELLER_EMAIL, DEMO_SELLER_PASSWORD (optional demo seller login)
  *
+ * Also creates the permanent accounts in seed-accounts.js (official admin and
+ * the owner's seller login), which do not depend on .env.local.
+ *
  * Product pictures: demo photos from /public/seed/photos when present (see
  * seed-photos.js), otherwise SVG placeholders written to /public/seed.
  */
@@ -21,6 +24,7 @@ import mongoose from "mongoose";
 import { connectDB, disconnectDB, DB_NAME } from "../lib/db.js";
 import { findForeignCollections } from "./seed-guard.js";
 import { loadSeedPhotos } from "./seed-photos.js";
+import { ensurePermanentAccounts } from "./seed-accounts.js";
 import { hashPassword } from "../lib/auth/password.js";
 import { slugify } from "../lib/format.js";
 import { computeOrderTotals } from "../lib/pricing.js";
@@ -248,6 +252,9 @@ async function main() {
     endsAt: addMonths(startsAt, quarterly.months),
     status: "ACTIVE",
   });
+  console.log("• Permanent accounts (seed-accounts.js) …");
+  await ensurePermanentAccounts({ User, Plan, Membership, addMonths }, (m) => console.log(m));
+
   const membershipPayment = await Payment.create({
     user: seller._id,
     purpose: "MEMBERSHIP",
