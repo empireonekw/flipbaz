@@ -26,7 +26,9 @@ async function SecurityPanel() {
           <div className="flex justify-between gap-4">
             <dt className="text-muted">Accounts per IP before block</dt>
             <dd className="font-semibold">
-              {IP_MAX_ACCOUNTS} in {minutes(IP_ACCOUNT_WINDOW_MS)} min (block on #{IP_MAX_ACCOUNTS + 1})
+              {IP_MAX_ACCOUNTS === 0
+                ? "Off (unlimited)"
+                : `${IP_MAX_ACCOUNTS} in ${minutes(IP_ACCOUNT_WINDOW_MS)} min (block on #${IP_MAX_ACCOUNTS + 1})`}
             </dd>
           </div>
           <div className="flex justify-between gap-4">

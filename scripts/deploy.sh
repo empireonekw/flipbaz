@@ -77,6 +77,10 @@ for i in $(seq 1 18); do
 done
 if [ "$ok" = 1 ]; then
   echo "OK   flipbaz answers on $CHECK. Previous build kept in .next-old."
+  # Make sure the permanent logins (scripts/seed-accounts.js) exist in THIS server's
+  # database. Only creates/repairs those accounts; never clears anything.
+  echo "==> Permanent accounts"
+  npm run --silent seed:accounts || echo "!! Could not update the permanent accounts (the site itself is fine). Run: npm run seed:accounts"
 else
   echo "!! The new build did not answer in 90 s. Rolling back to the previous build."
   pm2 logs "$APP" --err --lines 20 --nostream 2>/dev/null | tail -20 || true
