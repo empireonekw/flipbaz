@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import ShellIcon from "./icons";
-import { SELLER_NAV, SELLER_NAV_BOTTOM } from "./nav";
+import { NAVS } from "./nav";
 
 /** @param {{ item: Object, pathname: string | null, onNavigate?: () => void }} props */
 function NavItem({ item, pathname, onNavigate }) {
@@ -43,21 +43,22 @@ function NavItem({ item, pathname, onNavigate }) {
 /**
  * Sidebar link lists. Reads the pathname for the active state, so the layout
  * renders it inside <Suspense> with `pathname={null}` as the fallback.
- * @param {{ onNavigate?: () => void }} props
+ * @param {{ onNavigate?: () => void, area?: "buyer"|"seller" }} props
  */
-export default function SidebarNav({ onNavigate }) {
+export default function SidebarNav({ onNavigate, area = "buyer" }) {
   const pathname = usePathname();
+  const nav = NAVS[area];
   return (
     <div className="flex flex-1 flex-col">
-      <nav aria-label="Seller" className="flex-1">
+      <nav aria-label={nav.label} className="flex-1">
         <ul className="space-y-0.5">
-          {SELLER_NAV.map((item) => (
+          {nav.main.map((item) => (
             <NavItem key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
           ))}
         </ul>
       </nav>
       <ul className="mt-4 space-y-0.5 border-t border-line pt-3">
-        {SELLER_NAV_BOTTOM.map((item) => (
+        {nav.bottom.map((item) => (
           <NavItem key={item.href} item={item} pathname={pathname} onNavigate={onNavigate} />
         ))}
       </ul>
@@ -65,19 +66,23 @@ export default function SidebarNav({ onNavigate }) {
   );
 }
 
-/** Static fallback (no active highlight) while the pathname is unknown. */
-export function SidebarNavFallback() {
+/**
+ * Static fallback (no active highlight) while the pathname is unknown.
+ * @param {{ area?: "buyer"|"seller" }} props
+ */
+export function SidebarNavFallback({ area = "buyer" }) {
+  const nav = NAVS[area];
   return (
     <div className="flex flex-1 flex-col">
-      <nav aria-label="Seller" className="flex-1">
+      <nav aria-label={nav.label} className="flex-1">
         <ul className="space-y-0.5">
-          {SELLER_NAV.map((item) => (
+          {nav.main.map((item) => (
             <NavItem key={item.href} item={item} pathname={null} />
           ))}
         </ul>
       </nav>
       <ul className="mt-4 space-y-0.5 border-t border-line pt-3">
-        {SELLER_NAV_BOTTOM.map((item) => (
+        {nav.bottom.map((item) => (
           <NavItem key={item.href} item={item} pathname={null} />
         ))}
       </ul>

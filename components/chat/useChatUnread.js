@@ -5,7 +5,7 @@ import { getSocket, request } from "@/lib/socket-client";
 
 /**
  * Live count of unread support-chat messages for the signed-in user: the
- * admin total across all sellers, or a seller's own unread replies.
+ * admin total across all buyers, or a buyer's own unread replies.
  *
  * Re-fetches when a message arrives, when any open screen reads a chat
  * ("chat:unread-changed") and on reconnect, so badges in every tab agree.

@@ -56,7 +56,7 @@ async function Sessions() {
 export default function AdminSessionsPage() {
   return (
     <>
-      <AdminHeader title="Live sessions" description="Training calls and Q&As shown on sellers' Home page with a countdown." />
+      <AdminHeader title="Live sessions" description="Training calls and Q&As shown on buyers' Home page with a countdown." />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Sessions />
       </Suspense>

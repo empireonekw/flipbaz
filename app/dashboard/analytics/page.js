@@ -4,8 +4,8 @@ import Image from "next/image";
 import SpendChart from "@/components/dashboard/analytics/SpendChart";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
-import { requireSeller } from "@/lib/auth/dal";
-import { getSellerAnalytics } from "@/lib/analytics";
+import { requireBuyer } from "@/lib/auth/dal";
+import { getBuyerAnalytics } from "@/lib/analytics";
 import { formatDate, formatPKR } from "@/lib/format";
 
 export const metadata = { title: "Analytics" };
@@ -115,8 +115,8 @@ function Profit({ profit }) {
 }
 
 async function Analytics() {
-  const seller = await requireSeller("/dashboard/analytics");
-  const a = await getSellerAnalytics(seller.id);
+  const buyer = await requireBuyer("/dashboard/analytics");
+  const a = await getBuyerAnalytics(buyer.id);
 
   return (
     <>
@@ -187,7 +187,7 @@ async function Analytics() {
   );
 }
 
-/** Seller analytics: spend, order habits, top products and profit. */
+/** Buyer analytics: spend, order habits, top products and profit. */
 export default function AnalyticsPage() {
   return (
     <>

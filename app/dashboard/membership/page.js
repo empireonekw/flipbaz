@@ -4,7 +4,7 @@ import CheckoutForm from "./CheckoutForm";
 import MembershipStatusCard from "@/components/dashboard/MembershipStatusCard";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import Alert from "@/components/ui/Alert";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getMemberAccess } from "@/lib/membership";
 import { getActivePlans } from "@/lib/catalog";
 import { getPaymentAccounts, getPendingMembership } from "@/lib/payments";
@@ -17,9 +17,9 @@ export const metadata = { title: "Membership" };
 const one = (v) => (Array.isArray(v) ? v[0] : v);
 
 async function MembershipContent({ searchParams }) {
-  const seller = await requireSeller("/dashboard/membership");
+  const buyer = await requireBuyer("/dashboard/membership");
   const sp = await searchParams;
-  const [access, pendingRaw, plans] = await Promise.all([getMemberAccess(), getPendingMembership(seller.id), getActivePlans()]);
+  const [access, pendingRaw, plans] = await Promise.all([getMemberAccess(), getPendingMembership(buyer.id), getActivePlans()]);
   const pending = serialize(pendingRaw);
   const accounts = getPaymentAccounts();
   const awaitingReview = pending?.payment?.status === "PENDING";

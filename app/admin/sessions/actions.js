@@ -16,7 +16,7 @@ export async function createSessionAction(_prev, formData) {
   await createSession(parsed.data);
   revalidatePath("/admin/sessions");
   revalidatePath("/dashboard");
-  return { ok: "Session scheduled. It now shows on every seller's Home." };
+  return { ok: "Session scheduled. It now shows on every buyer's Home." };
 }
 
 /** Add, change or remove a finished session's recording link. */

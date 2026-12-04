@@ -2,9 +2,9 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getMemberAccess } from "@/lib/membership";
-import { OrderError, cancelSellerOrder, createOrderWithPayment, setOrderSale } from "@/lib/orders";
+import { OrderError, cancelBuyerOrder, createOrderWithPayment, setOrderSale } from "@/lib/orders";
 import { PaymentError, submitOrderPayment } from "@/lib/payments";
 import { UploadError } from "@/lib/storage";
 import { orderPaymentSchema, orderSaleSchema, placeOrderSchema } from "@/lib/validators/order";
@@ -21,12 +21,12 @@ const TEXT_FIELDS = ["lines", "customerName", "customerPhone", "country", "addre
 
 /**
  * Place an order for an end customer, with payment proof.
- * Only sellers with a live membership may order (checked here, server-side).
+ * Only buyers with a live membership may order (checked here, server-side).
  * @param {Object} _prev
  * @param {FormData} formData
  */
 export async function placeOrderAction(_prev, formData) {
-  const seller = await requireSeller("/dashboard/orders/new");
+  const buyer = await requireBuyer("/dashboard/orders/new");
   const access = await getMemberAccess();
   if (!access.isMember) {
     return { message: "You need an active membership to place orders. Please renew first." };
@@ -36,14 +36,14 @@ export async function placeOrderAction(_prev, formData) {
   const parsed = placeOrderSchema.safeParse({ ...values, screenshot: formData.get("screenshot") });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
-  const limited = checkLimit("order", seller.id, LIMITS.orderPlace);
+  const limited = checkLimit("order", buyer.id, LIMITS.orderPlace);
   if (limited) return { ...limited, values };
 
   const { lines, method, transactionId, screenshot, ...customer } = parsed.data;
   let result;
   try {
     result = await createOrderWithPayment({
-      sellerId: seller.id,
+      buyerId: buyer.id,
       lines,
       customer,
       payment: { method, transactionId, screenshot },
@@ -65,7 +65,7 @@ export async function placeOrderAction(_prev, formData) {
  * @param {FormData} formData
  */
 export async function submitOrderPaymentAction(_prev, formData) {
-  const seller = await requireSeller("/dashboard/orders");
+  const buyer = await requireBuyer("/dashboard/orders");
   const values = {
     orderId: String(formData.get("orderId") ?? ""),
     method: String(formData.get("method") ?? ""),
@@ -74,11 +74,11 @@ export async function submitOrderPaymentAction(_prev, formData) {
   const parsed = orderPaymentSchema.safeParse({ ...values, screenshot: formData.get("screenshot") });
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
 
-  const limited = checkLimit("payment", seller.id, LIMITS.paymentSubmit);
+  const limited = checkLimit("payment", buyer.id, LIMITS.paymentSubmit);
   if (limited) return { ...limited, values };
 
   try {
-    await submitOrderPayment({ userId: seller.id, ...parsed.data });
+    await submitOrderPayment({ userId: buyer.id, ...parsed.data });
   } catch (err) {
     if (isUserError(err)) return { message: err.message, values };
     logError("order-payment", err);
@@ -94,11 +94,11 @@ export async function submitOrderPaymentAction(_prev, formData) {
  * @param {FormData} formData
  */
 export async function cancelOrderAction(_prev, formData) {
-  const seller = await requireSeller("/dashboard/orders");
+  const buyer = await requireBuyer("/dashboard/orders");
   const orderId = String(formData.get("orderId") ?? "");
   if (!/^[a-f0-9]{24}$/i.test(orderId)) return { message: "Order not found." };
   try {
-    await cancelSellerOrder(seller.id, orderId);
+    await cancelBuyerOrder(buyer.id, orderId);
   } catch (err) {
     if (isUserError(err)) return { message: err.message };
     logError("cancel-order", err);
@@ -109,13 +109,13 @@ export async function cancelOrderAction(_prev, formData) {
 }
 
 /**
- * Save what the seller's customer paid and the marketplace fees on an order
+ * Save what the buyer's customer paid and the marketplace fees on an order
  * (for their profit analytics). Empty fields clear the value.
  * @param {Object} _prev
  * @param {FormData} formData  orderId, salePrice, marketplaceFees
  */
 export async function updateOrderSaleAction(_prev, formData) {
-  const seller = await requireSeller("/dashboard/orders");
+  const buyer = await requireBuyer("/dashboard/orders");
   const values = {
     orderId: String(formData.get("orderId") ?? ""),
     salePrice: String(formData.get("salePrice") ?? "").slice(0, 20),
@@ -124,11 +124,11 @@ export async function updateOrderSaleAction(_prev, formData) {
   const parsed = orderSaleSchema.safeParse(values);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values, at: Date.now() };
 
-  const limited = checkLimit("order-sale", seller.id, LIMITS.profileUpdate);
+  const limited = checkLimit("order-sale", buyer.id, LIMITS.profileUpdate);
   if (limited) return { ...limited, values, at: Date.now() };
 
   try {
-    await setOrderSale(seller.id, parsed.data.orderId, parsed.data);
+    await setOrderSale(buyer.id, parsed.data.orderId, parsed.data);
   } catch (err) {
     if (err instanceof OrderError) return { message: err.message, values, at: Date.now() };
     logError("order-sale", err);

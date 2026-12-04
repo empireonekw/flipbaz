@@ -1,5 +1,5 @@
 /**
- * Line icons for the seller app shell (original drawings, 24×24, currentColor).
+ * Line icons for the buyer app shell (original drawings, 24×24, currentColor).
  */
 const paths = {
   home: "M4 11.5 12 5l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-8.5Z",

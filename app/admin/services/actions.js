@@ -11,7 +11,7 @@ import { GENERIC_ERROR, logError } from "@/lib/security/log";
 const ECHO = ["status", "meetingAt", "meetingUrl", "meetingNote", "quoteAmount", "quoteDetails", "note"];
 
 /**
- * Update a store-management application and notify the seller.
+ * Update a store-management application and notify the buyer.
  * @param {Object} _prev
  * @param {FormData} formData
  */
@@ -31,5 +31,5 @@ export async function updateServiceAction(_prev, formData) {
   }
   revalidatePath("/admin/services");
   revalidatePath("/dashboard/services");
-  return { ok: "Saved and the seller was notified.", at };
+  return { ok: "Saved and the buyer was notified.", at };
 }

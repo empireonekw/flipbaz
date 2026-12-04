@@ -3,8 +3,8 @@
  *
  * These logins always exist, whatever .env.local says:
  *   - the official admin account
- *   - a seller account for the owner, with a long complimentary membership
- *     (every seller feature unlocked: prices, ordering, downloads, services…)
+ *   - a buyer account for the owner, with a long complimentary membership
+ *     (every buyer feature unlocked: prices, ordering, downloads, services…)
  *
  * Only bcrypt HASHES are stored here, never the passwords themselves, so the
  * passwords can't be read from the code or git history. To change a password,
@@ -16,17 +16,17 @@
  */
 import { pathToFileURL } from "node:url";
 
-/** Years of complimentary membership for permanent seller accounts. */
+/** Years of complimentary membership for permanent buyer accounts. */
 const COMPLIMENTARY_YEARS = 10;
 
 /**
  * @typedef {Object} PermanentAccount
  * @property {string} email
  * @property {string} name
- * @property {"ADMIN"|"SELLER"} role
+ * @property {"ADMIN"|"BUYER"} role
  * @property {string} passwordHash  bcrypt (cost 12)
  * @property {string} [city]
- * @property {boolean} [complimentaryMembership]  sellers only: keep an ACTIVE membership
+ * @property {boolean} [complimentaryMembership]  buyers only: keep an ACTIVE membership
  */
 
 /** @type {PermanentAccount[]} */
@@ -49,7 +49,7 @@ export const PERMANENT_ACCOUNTS = [
   {
     email: "faizan24@gmail.com",
     name: "Faizan",
-    role: "SELLER",
+    role: "BUYER",
     passwordHash: "$2b$12$SfztdYHRbQdy5nz1.GSm..WFtQUTnsYpaY2nETKFPQ2stTiYDJ0fy",
     city: "Bahawalpur",
     complimentaryMembership: true,
@@ -58,7 +58,7 @@ export const PERMANENT_ACCOUNTS = [
 
 /**
  * Create the permanent accounts, or bring existing ones back in line (role,
- * password, active), and make sure permanent sellers have a live membership.
+ * password, active), and make sure permanent buyers have a live membership.
  * Never deletes anything.
  *
  * @param {{ User: import("mongoose").Model, Plan: import("mongoose").Model, Membership: import("mongoose").Model, addMonths: (d: Date, m: number) => Date }} models
@@ -86,7 +86,7 @@ export async function ensurePermanentAccounts({ User, Plan, Membership, addMonth
       log(`  = ${acc.role.toLowerCase()} ${email} ${changes.length ? `updated (${changes.join(", ")})` : "already up to date"}`);
     }
 
-    if (acc.role === "SELLER" && acc.complimentaryMembership) {
+    if (acc.role === "BUYER" && acc.complimentaryMembership) {
       const live = await Membership.findOne({ user: user._id, status: "ACTIVE", endsAt: { $gt: addMonths(now, 12) } }).lean();
       if (live) {
         log(`    membership active until ${live.endsAt.toISOString().slice(0, 10)}`);

@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import RequestForm from "./RequestForm";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { listCategories } from "@/lib/catalog";
 
 export const metadata = { title: "New custom request" };
 
 async function Form() {
-  await requireSeller("/dashboard/catalog/requests/new");
+  await requireBuyer("/dashboard/catalog/requests/new");
   const categories = await listCategories();
   return <RequestForm categories={categories.map((c) => ({ _id: c._id, name: c.name }))} />;
 }

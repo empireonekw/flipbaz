@@ -5,12 +5,14 @@ import { LogoImage } from "@/components/ui/Logo";
 import Link from "next/link";
 import ShellIcon from "./icons";
 import SidebarNav, { SidebarNavFallback } from "./SidebarNav";
+import { NAVS } from "./nav";
 
 /**
  * Phone/tablet top bar with a slide-in drawer holding the same sidebar.
- * @param {{ userSlot: React.ReactNode }} props  server-rendered user card
+ * @param {{ userSlot: React.ReactNode, area?: "buyer"|"seller" }} props  userSlot: server-rendered user card
  */
-export default function MobileShell({ userSlot }) {
+export default function MobileShell({ userSlot, area = "buyer" }) {
+  const nav = NAVS[area];
   const [open, setOpen] = useState(false);
 
   useEffect(() => {
@@ -27,7 +29,7 @@ export default function MobileShell({ userSlot }) {
   return (
     <div className="lg:hidden">
       <div className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-rail px-4 text-ink">
-        <Link href="/dashboard" aria-label="FlipBaz seller home" className="flex items-center">
+        <Link href={nav.home} aria-label={`FlipBaz ${nav.label.toLowerCase()} home`} className="flex items-center">
           <LogoImage tone="auto" className="h-7 w-auto" priority />
         </Link>
         <button
@@ -52,8 +54,8 @@ export default function MobileShell({ userSlot }) {
               </button>
             </div>
             <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
-              <Suspense fallback={<SidebarNavFallback />}>
-                <SidebarNav onNavigate={() => setOpen(false)} />
+              <Suspense fallback={<SidebarNavFallback area={area} />}>
+                <SidebarNav area={area} onNavigate={() => setOpen(false)} />
               </Suspense>
             </div>
             <div className="mt-3 border-t border-line pt-3" onClick={(e) => e.target.closest("a") && setOpen(false)}>

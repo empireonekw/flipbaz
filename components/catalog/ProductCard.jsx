@@ -5,7 +5,7 @@ import { formatPKR } from "@/lib/format";
 
 /**
  * Catalog tile: a large photo on a white card, the title and the price per
- * unit (what the seller pays us). The price only renders when the server
+ * unit (what the buyer pays us). The price only renders when the server
  * included it, i.e. for members; everyone else sees a lock.
  *
  * @param {{ product: Object, isMember?: boolean, state?: string, priority?: boolean, href?: string, action?: React.ReactNode }} props

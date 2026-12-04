@@ -1,11 +1,11 @@
 /**
- * Seller sidebar navigation. `soon: true` items are planned pages shown as
+ * Buyer sidebar navigation. `soon: true` items are planned pages shown as
  * disabled until they're built. `not` lists sub-paths that shouldn't light
  * up the item. `parent` marks a sub-item, shown indented and only while the
  * parent section is open.
  * @type {{ href: string, label: string, icon: string, exact?: boolean, soon?: boolean, not?: string[], parent?: string }[]}
  */
-export const SELLER_NAV = [
+export const BUYER_NAV = [
   { href: "/dashboard", label: "Home", icon: "home", exact: true },
   { href: "/dashboard/orders", label: "Orders", icon: "orders", not: ["/dashboard/orders/new"] },
   { href: "/dashboard/orders/new", label: "New order", icon: "plus", exact: true },
@@ -19,4 +19,20 @@ export const SELLER_NAV = [
   { href: "/dashboard/guidance", label: "Guidance", icon: "guidance" },
 ];
 
-export const SELLER_NAV_BOTTOM = [{ href: "/dashboard/profile", label: "Settings", icon: "settings" }];
+export const BUYER_NAV_BOTTOM = [{ href: "/dashboard/profile", label: "Settings", icon: "settings" }];
+
+/** SELLER sidebar (accounts that list their own products), same item format. */
+export const SELLER_NAV = [
+  { href: "/seller", label: "Home", icon: "home", exact: true },
+  { href: "/seller/orders", label: "Orders", icon: "orders" },
+  { href: "/seller/products", label: "My products", icon: "box", not: ["/seller/products/new"] },
+  { href: "/seller/products/new", label: "Add product", icon: "plus", exact: true },
+];
+
+export const SELLER_NAV_BOTTOM = [{ href: "/seller/profile", label: "Settings", icon: "settings" }];
+
+/** Nav lists per area, for SidebarNav / MobileShell. */
+export const NAVS = {
+  buyer: { main: BUYER_NAV, bottom: BUYER_NAV_BOTTOM, label: "Buyer", home: "/dashboard" },
+  seller: { main: SELLER_NAV, bottom: SELLER_NAV_BOTTOM, label: "Seller", home: "/seller" },
+};

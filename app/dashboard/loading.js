@@ -1,4 +1,4 @@
-/** Suspense fallback for the seller area while the session and data load. */
+/** Suspense fallback for the buyer area while the session and data load. */
 export default function Loading() {
   return (
     <div className="space-y-4" aria-busy="true" aria-label="Loading">

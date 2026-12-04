@@ -8,10 +8,10 @@
  *
  * Reads from .env.local (loaded by `node --env-file-if-exists`):
  *   MONGODB_URI, MONGODB_DB (optional), ADMIN_EMAIL, ADMIN_PASSWORD,
- *   DEMO_SELLER_EMAIL, DEMO_SELLER_PASSWORD (optional demo seller login)
+ *   DEMO_SELLER_EMAIL, DEMO_SELLER_PASSWORD (optional demo buyer login)
  *
  * Also creates the permanent accounts in seed-accounts.js (official admin and
- * the owner's seller login), which do not depend on .env.local.
+ * the owner's buyer login), which do not depend on .env.local.
  *
  * Product pictures: demo photos from /public/seed/photos when present (see
  * seed-photos.js), otherwise SVG placeholders written to /public/seed.
@@ -147,9 +147,9 @@ async function main() {
     console.error("✖ ADMIN_PASSWORD must be at least 8 characters.");
     process.exit(1);
   }
-  const sellerEmail = (process.env.DEMO_SELLER_EMAIL || "seller@flipbaz.test").toLowerCase();
-  const sellerPassword = process.env.DEMO_SELLER_PASSWORD;
-  if (!sellerPassword || sellerPassword.length < 8) {
+  const buyerEmail = (process.env.DEMO_SELLER_EMAIL || "buyer@flipbaz.test").toLowerCase();
+  const buyerPassword = process.env.DEMO_SELLER_PASSWORD;
+  if (!buyerPassword || buyerPassword.length < 8) {
     console.error("✖ DEMO_SELLER_PASSWORD must be set (8+ characters) in .env.local.");
     process.exit(1);
   }
@@ -179,7 +179,7 @@ async function main() {
   await Promise.all(OWNED_MODELS.map((M) => M.createIndexes()));
 
   console.log("• Creating users …");
-  const [admin, seller] = await User.create([
+  const [admin, buyer] = await User.create([
     {
       name: "Flip Baz Admin",
       email: adminEmail,
@@ -188,10 +188,10 @@ async function main() {
       city: "Sialkot",
     },
     {
-      name: "Ayesha Demo Seller",
-      email: sellerEmail,
-      passwordHash: await hashPassword(sellerPassword),
-      role: "SELLER",
+      name: "Ayesha Demo Buyer",
+      email: buyerEmail,
+      passwordHash: await hashPassword(buyerPassword),
+      role: "BUYER",
       phone: "03001234567",
       whatsapp: "03001234567",
       city: "Lahore",
@@ -237,11 +237,11 @@ async function main() {
     })
   );
 
-  console.log("• Giving the demo seller an active membership …");
+  console.log("• Giving the demo buyer an active membership …");
   const quarterly = planDocs.find((p) => p.months === 3);
   const startsAt = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
   const membership = await Membership.create({
-    user: seller._id,
+    user: buyer._id,
     plan: quarterly._id,
     planSnapshot: {
       name: quarterly.name,
@@ -256,7 +256,7 @@ async function main() {
   await ensurePermanentAccounts({ User, Plan, Membership, addMonths }, (m) => console.log(m));
 
   const membershipPayment = await Payment.create({
-    user: seller._id,
+    user: buyer._id,
     purpose: "MEMBERSHIP",
     amount: quarterly.totalPrice,
     method: "JAZZCASH",
@@ -290,7 +290,7 @@ async function main() {
     const placedAt = new Date(Date.now() - 6 * 24 * 60 * 60 * 1000);
     const order = await Order.create({
       orderNumber: generateOrderNumber(placedAt),
-      seller: seller._id,
+      buyer: buyer._id,
       items,
       customerName: "Bilal Ahmed",
       customerPhone: "03211234567",
@@ -303,7 +303,7 @@ async function main() {
       courier: "TCS",
       trackingNumber: "TCS7700123456",
       statusHistory: [
-        { status: "PENDING_PAYMENT", note: "Order placed", changedBy: seller._id, at: placedAt },
+        { status: "PENDING_PAYMENT", note: "Order placed", changedBy: buyer._id, at: placedAt },
         { status: "CONFIRMED", note: "Payment approved", changedBy: admin._id, at: new Date(placedAt.getTime() + 3600e3) },
         { status: "IN_PRODUCTION", changedBy: admin._id, at: new Date(placedAt.getTime() + 86400e3) },
         { status: "QC_PASSED", note: "Stitching and padding checked", changedBy: admin._id, at: new Date(placedAt.getTime() + 4 * 86400e3) },
@@ -312,7 +312,7 @@ async function main() {
       createdAt: placedAt,
     });
     const orderPayment = await Payment.create({
-      user: seller._id,
+      user: buyer._id,
       purpose: "ORDER",
       amount: totals.total,
       method: "EASYPAISA",
@@ -335,7 +335,7 @@ async function main() {
   });
 
   console.log("\n✔ Seed complete");
-  console.log(`  users: 2 (admin + demo seller)  plans: ${planDocs.length}`);
+  console.log(`  users: 2 (admin + demo buyer)  plans: ${planDocs.length}`);
   console.log(`  categories: ${categoryDocs.length}  products: ${productDocs.length}  orders: ${orderCount}`);
   console.log("  Log in with ADMIN_EMAIL / DEMO_SELLER_EMAIL and the passwords in .env.local.");
 }

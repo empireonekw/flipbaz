@@ -21,7 +21,7 @@ function Row({ id, label, hint, error, children }) {
 
 /**
  * Admin controls for one application: status, Google Meet meeting, quote,
- * note to the seller. Fields for the meeting/quote show for the statuses that
+ * note to the buyer. Fields for the meeting/quote show for the statuses that
  * need them. Re-mounts after each save (key = state.at) so selects show the
  * saved or echoed values.
  *
@@ -93,12 +93,12 @@ function Inner({ app, state, formAction }) {
         </fieldset>
       )}
 
-      <Row id={`no-${id}`} label="Note to the seller" hint={status === "DECLINED" ? "(required)" : "(optional)"} error={e.note}>
+      <Row id={`no-${id}`} label="Note to the buyer" hint={status === "DECLINED" ? "(required)" : "(optional)"} error={e.note}>
         <textarea id={`no-${id}`} name="note" rows={2} maxLength={500} defaultValue={v.note} className={inputClass} />
       </Row>
 
       <SubmitButton size="md" pendingText="Saving…">
-        Save &amp; notify seller
+        Save &amp; notify buyer
       </SubmitButton>
     </form>
   );

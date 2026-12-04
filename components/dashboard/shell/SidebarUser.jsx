@@ -20,8 +20,9 @@ const initials = (name = "") =>
  * Signed-in user card at the bottom of the sidebar: avatar, name, updates
  * bell with unread count, theme toggle and logout. Reads the session, so it
  * renders inside <Suspense>.
+ * @param {{ updatesHref?: string }} props  where the bell goes (each area has its own Updates page)
  */
-export default async function SidebarUser() {
+export default async function SidebarUser({ updatesHref = "/dashboard/updates" }) {
   const user = await getCurrentUser();
   if (!user) return null;
   await connectDB();
@@ -41,7 +42,7 @@ export default async function SidebarUser() {
       </div>
       <div className="flex items-center gap-1 px-1">
       <Link
-        href="/dashboard/updates"
+        href={updatesHref}
         className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink"
         aria-label={unread ? `Updates, ${unread} unread` : "Updates"}
       >

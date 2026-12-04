@@ -56,7 +56,7 @@ const ICON = {
 };
 
 /**
- * Members' product page, shared by the public /catalog/[slug] and the seller
+ * Members' product page, shared by the public /catalog/[slug] and the buyer
  * app's /dashboard/catalog/[slug]: gallery on the left; price per unit,
  * quantity and the order box on the right; then item details and delivery.
  * Non-members never get here (they see LockedProduct).
@@ -65,13 +65,13 @@ const ICON = {
  * @param {Object} props.product        member product (from lib/catalog)
  * @param {Object[]} props.related
  * @param {import("@/lib/membership").MemberAccess} props.access
- * @param {boolean} [props.app]         inside the seller app
- * @param {Set<string>} [props.saved]   seller's saved product ids (app only)
+ * @param {boolean} [props.app]         inside the buyer app
+ * @param {Set<string>} [props.saved]   buyer's saved product ids (app only)
  */
 export default function ProductDetailView({ product, related, access, app = false, saved }) {
   const base = app ? "/dashboard/catalog" : "/catalog";
-  const mode = access.isAdmin ? "admin" : app ? "seller" : "public";
-  const sellerView = mode === "seller";
+  const mode = access.isAdmin ? "admin" : app ? "buyer" : "public";
+  const buyerView = mode === "buyer";
   const abroad = Object.entries(SHIPPING_ZONES).filter(([k]) => k !== "PK");
   const abroadFrom = Math.min(...abroad.map(([, z]) => z.fee));
   const days = product.processingDays ?? 3;
@@ -164,7 +164,14 @@ export default function ProductDetailView({ product, related, access, app = fals
                 <Row icon={ICON.wallet}>
                   Shipping: {formatPKR(DEFAULT_SHIPPING_FEE)} per order in Pakistan, from {formatPKR(abroadFrom)} abroad
                 </Row>
-                <Row icon={ICON.pin}>Sent from: Bahawalpur, Pakistan</Row>
+                {product.seller?.storeName ? (
+                  <Row icon={ICON.pin}>
+                    Sold and shipped by <strong className="font-semibold">{product.seller.storeName}</strong>
+                    {product.seller.city ? `, ${product.seller.city}` : ""}
+                  </Row>
+                ) : (
+                  <Row icon={ICON.pin}>Sent from: Bahawalpur, Pakistan</Row>
+                )}
                 <Row icon={ICON.globe}>Ships to: Pakistan, {abroad.map(([, z]) => z.label).join(", ")}</Row>
               </ul>
               <p className="mt-4 text-sm text-muted">
@@ -185,7 +192,7 @@ export default function ProductDetailView({ product, related, access, app = fals
           </h2>
           <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-4">
             {related.map((p) =>
-              sellerView ? (
+              buyerView ? (
                 <SellerProductCard key={p._id} product={p} isMember={access.isMember} state={access.state} saved={saved?.has(p._id) ?? false} />
               ) : (
                 <ProductCard key={p._id} product={p} isMember={access.isMember} state={access.state} />

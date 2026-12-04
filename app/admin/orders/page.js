@@ -86,7 +86,7 @@ async function OrdersList({ searchParams }) {
               type="search"
               defaultValue={q}
               maxLength={60}
-              placeholder="Search order, seller, buyer, city, tracking or product"
+              placeholder="Search order, buyer, customer, city, tracking or product"
               className="h-10 w-full rounded-lg border border-line bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
             />
           </div>
@@ -95,7 +95,7 @@ async function OrdersList({ searchParams }) {
         {items.length === 0 ? (
           <div className="px-6 py-14 text-center">
             <p className="font-medium">{counts.ALL ? "No orders here" : "No orders yet"}</p>
-            <p className="mt-1 text-sm text-muted">{q ? "Try a different search." : counts.ALL ? "Nothing with this status right now." : "Orders sellers place will show up here."}</p>
+            <p className="mt-1 text-sm text-muted">{q ? "Try a different search." : counts.ALL ? "Nothing with this status right now." : "Orders buyers place will show up here."}</p>
           </div>
         ) : (
           <>
@@ -105,7 +105,7 @@ async function OrdersList({ searchParams }) {
                 <thead className="bg-surface-2/60 text-muted">
                   <tr>
                     <th scope="col" className="px-4 py-2.5 font-medium">Order</th>
-                    <th scope="col" className="px-3 py-2.5 font-medium">Seller</th>
+                    <th scope="col" className="px-3 py-2.5 font-medium">Buyer</th>
                     <th scope="col" className="px-3 py-2.5 font-medium">Product</th>
                     <th scope="col" className="px-3 py-2.5 font-medium">Ship to</th>
                     <th scope="col" className="px-3 py-2.5 text-right font-medium">Total</th>
@@ -125,7 +125,8 @@ async function OrdersList({ searchParams }) {
                           <span className="block text-xs text-muted">{shortDate(o.createdAt)}</span>
                         </td>
                         <td className="max-w-[10rem] px-3 py-3">
-                          <span className="line-clamp-1">{o.seller?.storeName || o.seller?.name || "—"}</span>
+                          <span className="line-clamp-1">{o.buyer?.storeName || o.buyer?.name || "—"}</span>
+                          {o.seller && <span className="line-clamp-1 text-xs text-muted">Ships: {o.seller.storeName || o.seller.name}</span>}
                         </td>
                         <td className="px-3 py-3">
                           <span className="flex min-w-0 items-center gap-3">
@@ -175,7 +176,7 @@ async function OrdersList({ searchParams }) {
                       <span className="mt-0.5 block truncate text-sm">{productText(o)}</span>
                       <span className="mt-1 flex items-center justify-between gap-2">
                         <span className="truncate text-xs text-muted">
-                          {o.seller?.storeName || o.seller?.name} → {o.customerName}, {placeLabel(o)} · {shortDate(o.createdAt)}
+                          {o.buyer?.storeName || o.buyer?.name} → {o.customerName}, {placeLabel(o)} · {shortDate(o.createdAt)}
                         </span>
                         <OrderStatusBadge status={o.status} />
                       </span>

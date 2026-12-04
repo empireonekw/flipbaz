@@ -35,7 +35,7 @@ import { GENERIC_ERROR, logError } from "@/lib/security/log";
 const DUMMY_HASH = "$2b$12$5RDECdp5w6.QE41PvXRnzup8mFpcVnf96hk6Jh76jrB48NRHF3oVe";
 
 /** Only these fields are echoed back to the signup form after an error. */
-const SIGNUP_ECHO = ["name", "email", "phone", "whatsapp", "city", "terms"];
+const SIGNUP_ECHO = ["name", "email", "phone", "whatsapp", "city", "terms", "accountType", "storeName"];
 
 /**
  * Log in with email + password.
@@ -92,7 +92,7 @@ export async function loginAction(_prev, formData) {
 }
 
 /**
- * Create a seller account and sign them in. Limited per IP, and each new
+ * Create a BUYER or SELLER account (the form's "account type") and sign them in. Limited per IP, and each new
  * account counts toward the IP's cross-account threshold.
  * @param {FormState} _prev
  * @param {FormData} formData
@@ -112,7 +112,8 @@ export async function signupAction(_prev, formData) {
   const limited = checkLimit("signup-ip", ip, LIMITS.signupPerIp);
   if (limited) return { ...limited, values };
 
-  const { name, email, phone, whatsapp, city, password } = parsed.data;
+  const { name, email, phone, whatsapp, city, password, accountType, storeName } = parsed.data;
+  const isSeller = accountType === "SELLER";
   let user;
   try {
     await connectDB();
@@ -126,7 +127,8 @@ export async function signupAction(_prev, formData) {
       whatsapp: whatsapp || phone,
       city,
       passwordHash: await hashPassword(password),
-      role: "SELLER",
+      role: isSeller ? "SELLER" : "BUYER",
+      ...(isSeller ? { storeName, sellerSince: new Date() } : {}),
     });
   } catch (err) {
     if (err?.code === 11000) return { errors: { email: "An account with this email already exists." }, values };
@@ -139,7 +141,10 @@ export async function signupAction(_prev, formData) {
   if (abuse) return { ...abuse, values };
 
   await createSession(user);
-  redirect(safeNextPath(raw.next) ?? "/dashboard");
+  const next = safeNextPath(raw.next);
+  // A ?next= from the buyer area (e.g. a product page) means nothing to a seller.
+  if (isSeller) redirect(next?.startsWith("/seller") ? next : "/seller?welcome=1");
+  redirect(next ?? "/dashboard");
 }
 
 /** Sign out and go back to the home page. */

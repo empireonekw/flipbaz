@@ -55,7 +55,9 @@ export async function proxy(request) {
     if (session?.role !== "ADMIN") return notFound(request);
   }
 
-  if (pathname === "/dashboard" || pathname.startsWith("/dashboard/")) {
+  // Buyers use /dashboard, sellers /seller. Anyone else is sent to their own home.
+  const area = pathname === "/dashboard" || pathname.startsWith("/dashboard/") ? "BUYER" : pathname === "/seller" || pathname.startsWith("/seller/") ? "SELLER" : null;
+  if (area) {
     if (!session) {
       const url = new URL("/login", request.url);
       url.searchParams.set("next", pathname + search);
@@ -63,14 +65,20 @@ export async function proxy(request) {
       if (token) res.cookies.delete(SESSION_COOKIE);
       return res;
     }
-    if (session.role === "ADMIN") return NextResponse.redirect(new URL("/admin", request.url));
+    if (session.role !== area) return NextResponse.redirect(new URL(homeFor(session.role), request.url));
   }
 
   if ((pathname === "/login" || pathname === "/signup") && session) {
-    return NextResponse.redirect(new URL(session.role === "ADMIN" ? "/admin" : "/dashboard", request.url));
+    return NextResponse.redirect(new URL(homeFor(session.role), request.url));
   }
 
   return NextResponse.next();
+}
+
+/** Home page for a role (same as homeForRole in lib/auth/dal.js, which proxy can't import). */
+function homeFor(role) {
+  if (role === "ADMIN") return "/admin";
+  return role === "SELLER" ? "/seller" : "/dashboard";
 }
 
 /** Render the normal 404 page without revealing that the path exists. */

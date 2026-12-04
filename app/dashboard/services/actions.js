@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { ServiceError, submitApplication, withdrawApplication } from "@/lib/services";
 import { serviceApplicationSchema } from "@/lib/validators/service";
 import { fieldErrors, formToObject } from "@/lib/validators/common";
@@ -21,7 +21,7 @@ const ECHO = ["firstName", "lastName", "email", "phone", "country", "method", "e
  * @param {FormData} formData
  */
 export async function applyForServiceAction(_prev, formData) {
-  const seller = await requireSeller("/dashboard/services/apply");
+  const buyer = await requireBuyer("/dashboard/services/apply");
   const raw = formToObject(formData);
   const values = Object.fromEntries(ECHO.map((k) => [k, String(raw[k] ?? "").slice(0, 1000)]));
   const picked = formData
@@ -42,11 +42,11 @@ export async function applyForServiceAction(_prev, formData) {
     return { errors, values: echo };
   }
 
-  const limited = checkLimit("service-apply", seller.id, LIMITS.serviceApply);
+  const limited = checkLimit("service-apply", buyer.id, LIMITS.serviceApply);
   if (limited) return { ...limited, values: echo };
 
   try {
-    await submitApplication(seller.id, parsed.data);
+    await submitApplication(buyer.id, parsed.data);
   } catch (err) {
     if (err instanceof ServiceError) return { message: err.message, values: echo };
     logError("service-apply", err);
@@ -63,9 +63,9 @@ export async function applyForServiceAction(_prev, formData) {
  * @param {FormData} formData  { id }
  */
 export async function withdrawServiceAction(_prev, formData) {
-  const seller = await requireSeller("/dashboard/services");
+  const buyer = await requireBuyer("/dashboard/services");
   try {
-    await withdrawApplication(seller.id, String(formData.get("id") ?? ""));
+    await withdrawApplication(buyer.id, String(formData.get("id") ?? ""));
   } catch (err) {
     if (err instanceof ServiceError) return { error: err.message };
     logError("service-withdraw", err);

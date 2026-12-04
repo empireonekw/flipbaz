@@ -18,7 +18,7 @@ export default function LoginPage() {
       <p className="mt-8 text-center text-sm text-muted">
         New to Flip Baz?{" "}
         <Link href="/signup" className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
-          Create a seller account
+          Create an account
         </Link>
       </p>
     </>

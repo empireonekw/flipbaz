@@ -22,7 +22,10 @@ original. Never copy their text or assets.
   connection across hot reloads / serverless invocations.
 - `.gitignore` must include `.env*.local`.
 - Auth: email + password (bcrypt), httpOnly cookie session holding a JWT signed with `jose`.
-  Roles: `SELLER`, `ADMIN`.
+  Roles: `BUYER` (members: membership, catalog with prices, orders for their own customers, `/dashboard`),
+  `SELLER` (lists their own products, free for now, and ships the orders for them, `/seller`), `ADMIN`.
+  Sign-up asks "Buyer or Seller". Members were called sellers before; `npm run migrate:buyers`
+  (run by `scripts/deploy.sh`) converts old data (role SELLER → BUYER, field `seller` → `buyer`).
 - Validation: zod. Mutations via Server Actions or route handlers.
 - JSDoc on key functions and models.
 - Image uploads go through ONE storage helper (`lib/storage.js`): saved to `storage/uploads`
@@ -38,21 +41,25 @@ original. Never copy their text or assets.
   (in memory, last 5 min, resets on restart; also keeps the last server errors/warnings). Areas and
   map layout live in `lib/monitor/topology.js`; service checks + statuses in `lib/monitor/health.js`;
   the page polls `/admin/system/data` (admin only, not counted as traffic) every 5 s.
-- Seller app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`); Home
-  data in `lib/seller.js`; Updates feed = `Notification` model via `lib/notifications.js`.
+- Buyer app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`); Home
+  data in `lib/buyer.js`; Updates feed = `Notification` model via `lib/notifications.js`.
+- Seller app (`app/seller/`, same shell with `area="seller"`): data in `lib/seller.js`. A seller's
+  products have `Product.seller`; they go live immediately. An order holds products of ONE shipper
+  (Flip Baz or one seller, `Order.seller`); after the admin approves the buyer's payment the seller
+  is notified and moves it forward to SHIPPED/DELIVERED (no cancelling). Admin → Sellers lists them.
 
 ## Models (timestamps: true on all)
-- User: name, email (unique, indexed), phone, whatsapp, city, passwordHash, role
+- User: name, email (unique, indexed), phone, whatsapp, city, passwordHash, role, storeName, sellerSince
 - Plan: name, months (1/3/6/12), pricePerMonth, totalPrice, isRecommended, active
 - Membership: user, plan, startsAt, endsAt, status (PENDING/ACTIVE/EXPIRED)
 - Payment: user, purpose (MEMBERSHIP/ORDER), amount, method (JAZZCASH/EASYPAISA/BANK_TRANSFER),
   transactionId, screenshotUrl, status (PENDING/APPROVED/REJECTED), adminNote
   (+ membership/order back-refs)
 - Category: name, slug (unique), image
-- Product: title, slug (unique), description, category, images[], sku, costPrice (what the
-  seller pays us), suggestedRetailPrice, sizes[], colors[], processingDays, active.
+- Product: seller (null = Flip Baz), title, slug (unique), description, category, images[], sku, costPrice (what the
+  buyer pays), suggestedRetailPrice, sizes[], colors[], processingDays, active.
   Text index on title/description. Profit estimate = suggestedRetailPrice − costPrice − shipping
-- Order: seller, items[] (product, title snapshot, qty, variant, unitPrice), customerName,
+- Order: buyer (the member who placed it), seller (SELLER who ships it, null = Flip Baz), items[] (product, title snapshot, qty, variant, unitPrice), customerName,
   customerPhone, address, city, marketplace, marketplaceOrderRef, shippingFee, total, payment,
   status (PENDING_PAYMENT → CONFIRMED → IN_PRODUCTION → QC_PASSED → SHIPPED → DELIVERED, or
   CANCELLED), courier, trackingNumber, notes, statusHistory[] (status, note, changedBy, at)

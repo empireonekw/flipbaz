@@ -145,26 +145,45 @@ async function AdminOrder({ params }) {
                 </>
               )}
             </address>
-            {order.notes && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">Seller note: {order.notes}</p>}
+            {order.notes && <p className="mt-3 rounded-xl bg-surface-2 p-3 text-sm">Note from the buyer: {order.notes}</p>}
           </section>
 
-          <section aria-labelledby="seller-heading" className={adminCard}>
-            <h2 id="seller-heading" className="text-base font-semibold">
-              Seller
+          <section aria-labelledby="buyer-heading" className={adminCard}>
+            <h2 id="buyer-heading" className="text-base font-semibold">
+              Buyer
+            </h2>
+            {order.buyer ? (
+              <p className="mt-2 text-sm">
+                <Link href={`/admin/members/${order.buyer._id}`} className="font-semibold text-brand-700 hover:underline dark:text-brand-400">
+                  {order.buyer.name}
+                </Link>
+                <br />
+                {order.buyer.email}
+                <br />
+                {order.buyer.phone}
+                {order.buyer.city ? `, ${order.buyer.city}` : ""}
+              </p>
+            ) : (
+              <p className="mt-2 text-sm text-muted">Buyer account removed.</p>
+            )}
+          </section>
+
+          <section aria-labelledby="shipper-heading" className={adminCard}>
+            <h2 id="shipper-heading" className="text-base font-semibold">
+              Ships from
             </h2>
             {order.seller ? (
               <p className="mt-2 text-sm">
-                <Link href={`/admin/members/${order.seller._id}`} className="font-semibold text-brand-700 hover:underline dark:text-brand-400">
-                  {order.seller.name}
-                </Link>
+                <Link href={`/admin/products?seller=${order.seller._id}`} className="font-semibold text-brand-700 hover:underline dark:text-brand-400">
+                  {order.seller.storeName || order.seller.name}
+                </Link>{" "}
+                <span className="text-muted">(seller ships it)</span>
                 <br />
-                {order.seller.email}
-                <br />
-                {order.seller.phone}
+                {order.seller.name} · {order.seller.phone}
                 {order.seller.city ? `, ${order.seller.city}` : ""}
               </p>
             ) : (
-              <p className="mt-2 text-sm text-muted">Seller account removed.</p>
+              <p className="mt-2 text-sm text-muted">Flip Baz (our own product).</p>
             )}
           </section>
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import ProductDetailView from "@/components/catalog/ProductDetailView";
 import { LockedProduct } from "@/components/catalog/LockedCatalog";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { getSavedProductIds } from "@/lib/listings";
 import { getMemberAccess } from "@/lib/membership";
@@ -17,19 +17,19 @@ export async function generateMetadata({ params }) {
 
 async function Detail({ params }) {
   const { slug } = await params;
-  const seller = await requireSeller(`/dashboard/catalog/${encodeURIComponent(slug)}`);
+  const buyer = await requireBuyer(`/dashboard/catalog/${encodeURIComponent(slug)}`);
   const access = await getMemberAccess();
   const product = await getProductBySlug(slug, { isMember: access.isMember });
   if (!product) notFound();
   if (!access.isMember) return <LockedProduct app product={product} access={access} backHref="/dashboard/catalog" />;
   const [related, saved] = await Promise.all([
     getRelatedProducts(product.category?._id, product._id, { isMember: access.isMember }),
-    getSavedProductIds(seller.id),
+    getSavedProductIds(buyer.id),
   ]);
   return <ProductDetailView app product={product} related={related} access={access} saved={saved} />;
 }
 
-/** A catalog product inside the seller app (same data and gating as /catalog/[slug]). */
+/** A catalog product inside the buyer app (same data and gating as /catalog/[slug]). */
 export default function DashboardProductPage({ params }) {
   return (
     <>

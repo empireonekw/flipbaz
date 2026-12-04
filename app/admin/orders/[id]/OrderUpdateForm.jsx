@@ -15,10 +15,11 @@ const defaultNext = (nextStatuses, current) => nextStatuses.find((s) => s !== "C
  * Move an order forward and record courier + tracking.
  * Submits via startTransition (not <form action>) so React doesn't auto-reset
  * the controlled status <select> out of sync with state.
- * @param {{ order: { _id: string, status: string, courier?: string, trackingNumber?: string }, nextStatuses: string[], couriers: string[] }} props
+ * Also used by SELLER accounts for their own orders: pass their `action`.
+ * @param {{ order: { _id: string, status: string, courier?: string, trackingNumber?: string }, nextStatuses: string[], couriers: string[], action?: Function }} props
  */
-export default function OrderUpdateForm({ order, nextStatuses, couriers }) {
-  const [state, formAction, isPending] = useActionState(updateOrderAction, {});
+export default function OrderUpdateForm({ order, nextStatuses, couriers, action = updateOrderAction }) {
+  const [state, formAction, isPending] = useActionState(action, {});
   const hydrated = useHydrated();
   const errors = state.errors ?? {};
   const listId = useId();
@@ -94,7 +95,7 @@ export default function OrderUpdateForm({ order, nextStatuses, couriers }) {
       <Field
         key={`note-${order.status}`}
         as="textarea"
-        label="Note (shown to the seller in the timeline)"
+        label="Note (shown to the buyer in the timeline)"
         name="note"
         rows={2}
         maxLength={500}

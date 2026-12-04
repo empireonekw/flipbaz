@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import StatementFilters from "./StatementFilters";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { balanceSide, getLedger } from "@/lib/ledger";
 import { formatDate, formatPKR } from "@/lib/format";
 
@@ -31,12 +31,12 @@ function Balance({ amount, big = false }) {
 const Dash = () => <span className="text-muted">—</span>;
 
 async function Ledger({ searchParams }) {
-  const seller = await requireSeller("/dashboard/finances");
+  const buyer = await requireBuyer("/dashboard/finances");
   const sp = await searchParams;
   let from = DAY.test(one(sp.from) ?? "") ? one(sp.from) : undefined;
   let to = DAY.test(one(sp.to) ?? "") ? one(sp.to) : undefined;
   if (from && to && from > to) [from, to] = [to, from];
-  const ledger = await getLedger(seller.id, { from, to });
+  const ledger = await getLedger(buyer.id, { from, to });
 
   return (
     <>
@@ -179,7 +179,7 @@ async function Ledger({ searchParams }) {
   );
 }
 
-/** Seller account ledger: balance, totals and a running statement. */
+/** Buyer account ledger: balance, totals and a running statement. */
 export default function FinancesPage({ searchParams }) {
   return (
     <>

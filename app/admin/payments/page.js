@@ -72,7 +72,7 @@ async function PaymentsQueue({ searchParams }) {
                   <p className="mt-2 text-2xl font-semibold">{formatPKR(p.amount)}</p>
                   <dl className="mt-3 grid grid-cols-1 gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
                     <div>
-                      <dt className="text-muted">Seller</dt>
+                      <dt className="text-muted">Buyer</dt>
                       <dd className="font-medium">
                         {p.user?.name} · {p.user?.email}
                       </dd>
@@ -110,7 +110,7 @@ async function PaymentsQueue({ searchParams }) {
                 {p.screenshotUrl && (
                   <a href={p.screenshotUrl} target="_blank" rel="noopener noreferrer" className="block w-full md:w-48" title="Open full screenshot">
                     {/* eslint-disable-next-line @next/next/no-img-element -- private upload; the optimiser can't forward the admin's cookie */}
-                    <img src={p.screenshotUrl} alt={`Payment screenshot from ${p.user?.name ?? "seller"}`} className="max-h-64 w-full rounded-xl border border-line object-contain" />
+                    <img src={p.screenshotUrl} alt={`Payment screenshot from ${p.user?.name ?? "buyer"}`} className="max-h-64 w-full rounded-xl border border-line object-contain" />
                     <span className="mt-1 block text-center text-xs text-muted">Open full size</span>
                   </a>
                 )}

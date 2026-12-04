@@ -20,12 +20,12 @@ function cell(v) {
 
 /**
  * GET /dashboard/finances/export?from=YYYY-MM-DD&to=YYYY-MM-DD
- * The signed-in seller's statement as CSV (oldest first), same range and
+ * The signed-in buyer's statement as CSV (oldest first), same range and
  * running balances as the Finances page.
  */
 export async function GET(request) {
   const user = await getCurrentUser();
-  if (!user || user.role !== "SELLER") return new Response("Not found", { status: 404 });
+  if (!user || user.role !== "BUYER") return new Response("Not found", { status: 404 });
 
   const limited = checkLimit("ledger-export", user.id, LIMITS.listingDownload);
   if (limited) return new Response(limited.error, { status: 429 });

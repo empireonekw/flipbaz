@@ -56,14 +56,14 @@ export default function AdminChat({ initial }) {
     const onMessage = (m) => {
       if (m.conversation === activeRef.current) {
         setMessages((list) => (list.some((x) => x._id === m._id) ? list : [...list, m]));
-        if (m.role === "SELLER") request("chat:read", { conversationId: m.conversation }).catch(() => {});
+        if (m.role === "BUYER") request("chat:read", { conversationId: m.conversation }).catch(() => {});
       }
       setTyping((t) => ({ ...t, [m.conversation]: null }));
     };
     const onConv = (c) => upsertConv(c);
     const onTyping = (t) => {
-      if (t.role !== "SELLER") return;
-      setTyping((all) => ({ ...all, [t.conversationId]: `${t.name ?? "Seller"} is typing…` }));
+      if (t.role !== "BUYER") return;
+      setTyping((all) => ({ ...all, [t.conversationId]: `${t.name ?? "Buyer"} is typing…` }));
       clearTimeout(timers.current[t.conversationId]);
       timers.current[t.conversationId] = setTimeout(() => setTyping((all) => ({ ...all, [t.conversationId]: null })), 3500);
     };
@@ -141,7 +141,7 @@ export default function AdminChat({ initial }) {
           <label htmlFor="chat-search" className="sr-only">
             Search conversations
           </label>
-          <input id="chat-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search sellers…" className={inputClass} />
+          <input id="chat-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search buyers…" className={inputClass} />
         </form>
         <p className="flex items-center gap-1.5 px-4 py-2 text-xs text-muted">
           <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500" : "bg-stone-400"}`} aria-hidden="true" />
@@ -160,7 +160,7 @@ export default function AdminChat({ initial }) {
                   className={`block w-full px-4 py-3 text-left hover:bg-surface-2 ${c._id === activeId ? "bg-surface-2" : ""}`}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className={`truncate text-sm ${c.adminUnread ? "font-bold text-ink" : "font-medium"}`}>{c.seller?.name ?? "Seller"}</span>
+                    <span className={`truncate text-sm ${c.adminUnread ? "font-bold text-ink" : "font-medium"}`}>{c.buyer?.name ?? "Buyer"}</span>
                     <span className="shrink-0 text-xs text-muted">{ago(c.lastMessage?.at)}</span>
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -186,22 +186,22 @@ export default function AdminChat({ initial }) {
                 ←
               </button>
               <div className="min-w-0">
-                <p className="truncate font-semibold">{active.seller?.name}</p>
+                <p className="truncate font-semibold">{active.buyer?.name}</p>
                 <p className="truncate text-xs text-muted">
-                  {active.seller?.email}
-                  {active.seller?.storeName ? ` · ${active.seller.storeName}` : ""}
+                  {active.buyer?.email}
+                  {active.buyer?.storeName ? ` · ${active.buyer.storeName}` : ""}
                 </p>
               </div>
-              {active.seller?._id && (
-                <Link href={`/admin/members/${active.seller._id}`} className="ml-auto shrink-0 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
+              {active.buyer?._id && (
+                <Link href={`/admin/members/${active.buyer._id}`} className="ml-auto shrink-0 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
                   Profile
                 </Link>
               )}
             </div>
             {!isAdminSession && (
               <p role="alert" className="border-b border-line bg-accent-50 px-4 py-2.5 text-sm text-accent-900 dark:bg-accent-900/30 dark:text-accent-100">
-                This browser is now signed in as a seller, so replies here would be sent as that seller. Log in as admin again (use a
-                private window to test the seller side).
+                This browser is now signed in as a buyer, so replies here would be sent as that buyer. Log in as admin again (use a
+                private window to test the buyer side).
               </p>
             )}
             <ChatThread messages={messages} mine="ADMIN" typing={typing[active._id]} hasMore={hasMore} onLoadOlder={loadOlder} />
@@ -215,7 +215,7 @@ export default function AdminChat({ initial }) {
               onSend={send}
               onTyping={() => getSocket().emit("chat:typing", { conversationId: active._id })}
               disabled={!connected || !isAdminSession}
-              placeholder={`Reply to ${active.seller?.name?.split(" ")[0] ?? "seller"}…`}
+              placeholder={`Reply to ${active.buyer?.name?.split(" ")[0] ?? "buyer"}…`}
             />
           </>
         ) : (

@@ -4,7 +4,7 @@ import SessionBanner from "@/components/dashboard/home/SessionBanner";
 import FaqBrowser from "@/components/dashboard/guidance/FaqBrowser";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getGuidanceSessions } from "@/lib/guidance";
 import { getMemberAccess } from "@/lib/membership";
 
@@ -80,7 +80,7 @@ function VideoCard({ s, isMember }) {
 }
 
 async function Sessions() {
-  await requireSeller("/dashboard/guidance");
+  await requireBuyer("/dashboard/guidance");
   const [access, { next, past }] = await Promise.all([getMemberAccess(), getGuidanceSessions()]);
   return (
     <>
@@ -167,7 +167,7 @@ async function TabbedContent({ searchParams }) {
   );
 }
 
-/** Seller Guidance: live sessions, recordings and marketplace FAQs. */
+/** Buyer Guidance: live sessions, recordings and marketplace FAQs. */
 export default function GuidancePage({ searchParams }) {
   return (
     <>

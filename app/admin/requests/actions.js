@@ -9,8 +9,8 @@ import { fieldErrors, formToObject } from "@/lib/validators/common";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
 
 /**
- * Update a seller's custom request (status, reply, linked product) and
- * notify the seller.
+ * Update a buyer's custom request (status, reply, linked product) and
+ * notify the buyer.
  * @param {Object} _prev
  * @param {FormData} formData
  */
@@ -34,5 +34,5 @@ export async function replyRequestAction(_prev, formData) {
   }
   revalidatePath("/admin/requests");
   revalidatePath("/admin");
-  return { ok: "Saved and the seller was notified.", at };
+  return { ok: "Saved and the buyer was notified.", at };
 }

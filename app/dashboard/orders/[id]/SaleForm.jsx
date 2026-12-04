@@ -10,7 +10,7 @@ const rupees = (v) => Number(String(v ?? "").replace(/[^\d]/g, "")) || 0;
 
 /**
  * "Your sale" card on an order: what the customer paid and the marketplace
- * fees, with the resulting profit. Feeds the seller's Analytics.
+ * fees, with the resulting profit. Feeds the buyer's Analytics.
  *
  * @param {{ orderId: string, orderTotal: number, salePrice?: number, marketplaceFees?: number }} props
  */

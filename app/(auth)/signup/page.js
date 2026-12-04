@@ -2,15 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import SignupForm from "./SignupForm";
 
-export const metadata = { title: "Create your seller account" };
+export const metadata = { title: "Create your account" };
 
 export default function SignupPage() {
   return (
     <>
-      <h1 className="text-3xl font-display font-normal tracking-tight">Start selling with Flip Baz</h1>
-      <p className="mt-2 text-muted">
-        Create your account, pick a membership plan, and unlock wholesale prices on the full catalog.
-      </p>
+      <h1 className="text-3xl font-display font-normal tracking-tight">Create your Flip Baz account</h1>
+      <p className="mt-2 text-muted">Buy from our catalog for your own stores, or list your own products for our buyers.</p>
       <div className="mt-8">
         <Suspense fallback={<div className="h-[36rem] animate-pulse rounded-2xl bg-surface-2" />}>
           <SignupForm />

@@ -2,13 +2,13 @@ import { Suspense } from "react";
 import Link from "next/link";
 import ApplyForm from "./ApplyForm";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getOpenApplication } from "@/lib/services";
 
 export const metadata = { title: "Apply for store management" };
 
 async function Apply() {
-  const user = await requireSeller("/dashboard/services/apply");
+  const user = await requireBuyer("/dashboard/services/apply");
   const open = await getOpenApplication(user.id);
   if (open) {
     return (

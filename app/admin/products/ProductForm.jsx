@@ -14,10 +14,13 @@ import { formatPKR } from "@/lib/format";
  * Create / edit a product. Submits via startTransition so a validation error
  * doesn't wipe chosen photos or edits (React 19 resets <form action> forms).
  *
- * @param {{ product?: Object, categories: {_id: string, name: string}[], maxImages: number }} props
+ * Also used by SELLER accounts for their own products: pass their `action`
+ * and `seller` (no slug field, SKU optional, seller wording).
+ *
+ * @param {{ product?: Object, categories: {_id: string, name: string}[], maxImages: number, action?: Function, seller?: boolean }} props
  */
-export default function ProductForm({ product, categories, maxImages }) {
-  const [state, formAction, isPending] = useActionState(saveProductAction, {});
+export default function ProductForm({ product, categories, maxImages, action = saveProductAction, seller = false }) {
+  const [state, formAction, isPending] = useActionState(action, {});
   const hydrated = useHydrated();
   const errors = state.errors ?? {};
   const v = state.values ?? {};
@@ -43,8 +46,14 @@ export default function ProductForm({ product, categories, maxImages }) {
 
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field label="Title" name="title" required defaultValue={val("title", p.title)} error={errors.title} className="sm:col-span-2" />
-        <Field label="SKU" name="sku" required defaultValue={val("sku", p.sku)} placeholder="FB-LG-010" error={errors.sku} />
-        <Field label="URL slug" name="slug" defaultValue={val("slug", p.slug)} hint="Leave empty to generate from the title" error={errors.slug} />
+        {seller ? (
+          <Field label="SKU (optional)" name="sku" defaultValue={val("sku", p.sku)} placeholder="Your own product code" hint="Leave empty and we'll make one" error={errors.sku} />
+        ) : (
+          <>
+            <Field label="SKU" name="sku" required defaultValue={val("sku", p.sku)} placeholder="FB-LG-010" error={errors.sku} />
+            <Field label="URL slug" name="slug" defaultValue={val("slug", p.slug)} hint="Leave empty to generate from the title" error={errors.slug} />
+          </>
+        )}
         <Field as="select" label="Category" name="category" required defaultValue={val("category", p.category ?? "")} error={errors.category}>
           <option value="">Choose…</option>
           {categories.map((c) => (
@@ -54,7 +63,7 @@ export default function ProductForm({ product, categories, maxImages }) {
           ))}
         </Field>
         <Field
-          label="Processing days"
+          label={seller ? "Days to dispatch" : "Processing days"}
           name="processingDays"
           type="number"
           min={0}
@@ -67,7 +76,7 @@ export default function ProductForm({ product, categories, maxImages }) {
         <Field label="Weight, kg (optional)" name="weightKg" inputMode="decimal" placeholder="e.g. 2" defaultValue={val("weightKg", p.weightKg ?? "")} error={errors.weightKg} />
         <Field label="Dimensions (optional)" name="dimensions" placeholder="e.g. 38 × 28 × 10 cm" defaultValue={val("dimensions", p.dimensions ?? "")} error={errors.dimensions} />
         <Field
-          label="Cost price (what sellers pay), Rs"
+          label={seller ? "Your price (what buyers pay), Rs" : "Cost price (what buyers pay), Rs"}
           name="costPrice"
           type="number"
           min={0}
@@ -126,12 +135,12 @@ export default function ProductForm({ product, categories, maxImages }) {
           defaultChecked={v.active !== undefined ? v.active === "on" : p.active ?? true}
           className="h-5 w-5 rounded accent-brand-700"
         />
-        Visible in the catalog
+        {seller ? "Show it to buyers in the catalog" : "Visible in the catalog"}
       </label>
 
       <div className="flex gap-3 border-t border-line pt-5">
         <button type="submit" disabled={!hydrated || isPending} className={buttonClass({ size: "lg" })}>
-          {isPending ? "Saving…" : p._id ? "Save changes" : "Create product"}
+          {isPending ? "Saving…" : p._id ? "Save changes" : seller ? "Add product" : "Create product"}
         </button>
       </div>
     </form>

@@ -44,13 +44,13 @@ async function Queue({ searchParams }) {
                     <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold">{PRODUCT_REQUEST_STATUS_LABELS[r.status]}</span>
                   </div>
                   <p className="mt-0.5 text-sm text-muted">
-                    {r.seller ? (
-                      <Link href={`/admin/members/${r.seller._id}`} className="underline">
-                        {r.seller.name}
-                        {r.seller.storeName ? ` (${r.seller.storeName})` : ""}
+                    {r.buyer ? (
+                      <Link href={`/admin/members/${r.buyer._id}`} className="underline">
+                        {r.buyer.name}
+                        {r.buyer.storeName ? ` (${r.buyer.storeName})` : ""}
                       </Link>
                     ) : (
-                      "Deleted seller"
+                      "Deleted buyer"
                     )}{" "}
                     · {formatDateTime(r.createdAt)}
                   </p>
@@ -87,12 +87,12 @@ async function Queue({ searchParams }) {
                     </p>
                   )}
                   {(r.images?.length > 0 || r.image) && (
-                    <ul className="mt-3 flex flex-wrap gap-2" aria-label="Seller's photos">
+                    <ul className="mt-3 flex flex-wrap gap-2" aria-label="Buyer's photos">
                       {(r.images?.length ? r.images : [r.image]).map((src, i) => (
                         <li key={src}>
                           <a href={src} target="_blank" rel="noopener noreferrer" className="block overflow-hidden rounded-lg border border-line hover:opacity-90">
                             {/* eslint-disable-next-line @next/next/no-img-element */}
-                            <img src={src} alt={`Seller's photo ${i + 1}`} className="h-20 w-20 object-cover" />
+                            <img src={src} alt={`Buyer's photo ${i + 1}`} className="h-20 w-20 object-cover" />
                           </a>
                         </li>
                       ))}
@@ -113,7 +113,7 @@ async function Queue({ searchParams }) {
 export default function AdminRequestsPage({ searchParams }) {
   return (
     <>
-      <AdminHeader title="Custom requests" description="Items sellers want that aren't in the catalog. Reply, and link the product once you add it." />
+      <AdminHeader title="Custom requests" description="Items buyers want that aren't in the catalog. Reply, and link the product once you add it." />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Queue searchParams={searchParams} />
       </Suspense>

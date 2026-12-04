@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { ListingError, setProductSaved } from "@/lib/listings";
 import { RequestError, createProductRequest } from "@/lib/requests";
 import { UploadError } from "@/lib/storage";
@@ -21,11 +21,11 @@ const REQUEST_ECHO = ["title", "details", "categoryId", "variants", "shipping", 
  * @returns {Promise<{ ok?: true, saved?: boolean, error?: string }>}
  */
 export async function setSavedAction({ productId, save }) {
-  const seller = await requireSeller("/dashboard/catalog");
-  const limited = checkLimit("listing-save", seller.id, LIMITS.listingSave);
+  const buyer = await requireBuyer("/dashboard/catalog");
+  const limited = checkLimit("listing-save", buyer.id, LIMITS.listingSave);
   if (limited) return { error: limited.error };
   try {
-    await setProductSaved(seller.id, String(productId ?? ""), Boolean(save));
+    await setProductSaved(buyer.id, String(productId ?? ""), Boolean(save));
   } catch (err) {
     if (err instanceof ListingError) return { error: err.message };
     logError("listing-save", err);
@@ -37,12 +37,12 @@ export async function setSavedAction({ productId, save }) {
 
 /**
  * Send us a request for an item that isn't in the catalog. On success the
- * seller lands on their requests list.
+ * buyer lands on their requests list.
  * @param {Object} _prev
  * @param {FormData} formData  title, details, categoryId, variants, shipping, shipTo, referenceUrl, notes, photos[]
  */
 export async function createRequestAction(_prev, formData) {
-  const seller = await requireSeller("/dashboard/catalog/requests/new");
+  const buyer = await requireBuyer("/dashboard/catalog/requests/new");
   const raw = formToObject(formData);
   const values = Object.fromEntries(REQUEST_ECHO.map((k) => [k, String(raw[k] ?? "").slice(0, 1000)]));
   const at = Date.now(); // lets the form re-mount with the echoed values
@@ -55,11 +55,11 @@ export async function createRequestAction(_prev, formData) {
   };
   if (!parsed.success || !photos.length) return { errors, values, at };
 
-  const limited = checkLimit("product-request", seller.id, LIMITS.productRequest);
+  const limited = checkLimit("product-request", buyer.id, LIMITS.productRequest);
   if (limited) return { ...limited, values, at };
 
   try {
-    await createProductRequest(seller.id, parsed.data, photos);
+    await createProductRequest(buyer.id, parsed.data, photos);
   } catch (err) {
     if (err instanceof RequestError || err instanceof UploadError) return { message: err.message, values, at };
     logError("product-request", err);
