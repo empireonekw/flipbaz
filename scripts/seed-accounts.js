@@ -39,6 +39,14 @@ export const PERMANENT_ACCOUNTS = [
     city: "Bahawalpur",
   },
   {
+    // Same password as the official admin account.
+    email: "letsrank69@gmail.com",
+    name: "Flip Baz Admin",
+    role: "ADMIN",
+    passwordHash: "$2b$12$2t2v8Cq6OV7WY6j39S2Fuek/MwyDpdGtMrpycT4ABCITOK7ZOCHOW",
+    city: "Bahawalpur",
+  },
+  {
     email: "faizan24@gmail.com",
     name: "Faizan",
     role: "SELLER",
