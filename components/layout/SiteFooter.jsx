@@ -39,12 +39,10 @@ const columns = [
   },
 ];
 
-const PAYMENT_METHODS = ["PayFast", "JazzCash", "EasyPaisa", "Bank Transfer"];
-
 /**
  * Public site footer: a flat call-to-action strip, a 12-column link grid
  * (brand + contact, Platform, Support, Legal) and a bottom bar with the
- * business address and accepted payment methods. Business details come from
+ * business address. Business details come from
  * siteConfig so they always match the policy pages and the PayFast application.
  * Flat by design: crisp borders, no gradients.
  */
@@ -124,16 +122,6 @@ export default function SiteFooter() {
           <p className="leading-relaxed">
             © <CurrentYear /> {business.legalName} · {business.address}
           </p>
-          <div className="flex flex-wrap items-center gap-2">
-            <span>Prices in PKR · Secure payments:</span>
-            <ul className="flex flex-wrap gap-1.5" aria-label="Accepted payment methods">
-              {PAYMENT_METHODS.map((m) => (
-                <li key={m} className="rounded border border-line bg-surface-2/70 px-2.5 py-1 text-xs font-medium text-ink/80">
-                  {m}
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
       </div>
     </footer>
