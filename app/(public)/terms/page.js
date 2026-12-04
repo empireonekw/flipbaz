@@ -71,13 +71,24 @@ export default function TermsPage() {
       ],
     },
     {
-      heading: "Your responsibilities as a seller",
+      heading: "Your responsibilities as a buyer reselling our products",
       body: [
         { list: [
           "You set your own selling price and are the seller to your customer. You are responsible for your store, your customer service and for following the rules of any marketplace you sell on (Daraz, Shopify, Etsy, eBay, Amazon, social media and others).",
           "Describe products honestly, including where they ship from and their delivery times.",
           "Comply with the laws that apply to you, including tax and consumer-protection laws.",
           "Do not use Flip Baz for unlawful, fraudulent or abusive purposes, and do not try to copy, scrape or resell our catalog data or interfere with the website's security.",
+        ] },
+      ],
+    },
+    {
+      heading: "Seller accounts (listing your own products)",
+      body: [
+        { list: [
+          "A seller account lets you list your own products on Flip Baz for our buyers. Listing is free for now; we will give you notice before any fee is introduced.",
+          "Before you can list, you must verify your identity with your own valid CNIC (front and back photos) and a live selfie. We may approve or decline a verification and ask for new photos. Using someone else's CNIC is not allowed.",
+          "You are responsible for your products: they must be genuine, legal to sell, described honestly and match their photos. You ship each paid order to the customer within the dispatch time you set and add the courier and tracking number.",
+          "Flip Baz may hide products or suspend a seller account that breaks these terms, receives repeated complaints or fails to ship paid orders.",
         ] },
       ],
     },

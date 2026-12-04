@@ -1,13 +1,13 @@
 import { connectDB } from "@/lib/db";
-import { Payment, ProductRequest } from "@/lib/models";
+import { Payment, ProductRequest, User } from "@/lib/models";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { PRIVATE_FOLDERS, readUpload } from "@/lib/storage";
 
 /**
  * GET /uploads/[folder]/[name]
  * Serves files saved by lib/storage.js. Product and category images are
- * public; payment screenshots and custom-request photos are visible only to
- * the buyer who uploaded them and to admins.
+ * public; payment screenshots, custom-request photos and seller ID photos
+ * (CNIC + selfie) are visible only to the account that uploaded them and to admins.
  */
 export async function GET(_request, { params }) {
   const { folder, name } = await params;
@@ -23,7 +23,12 @@ export async function GET(_request, { params }) {
           ? await Payment.exists({ user: user.id, screenshotUrl: url })
           : folder === "requests"
             ? await ProductRequest.exists({ buyer: user.id, $or: [{ images: url }, { image: url }] })
-            : null;
+            : folder === "kyc"
+              ? await User.exists({
+                  _id: user.id,
+                  $or: [{ "sellerVerification.cnicFront": url }, { "sellerVerification.cnicBack": url }, { "sellerVerification.selfie": url }],
+                })
+              : null;
       if (!owns) return new Response("Not found", { status: 404 });
     }
   }

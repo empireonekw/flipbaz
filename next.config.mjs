@@ -31,7 +31,11 @@ const nextConfig = {
     serverActions: { bodySizeLimit: "6mb" },
   },
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      // The seller's live selfie needs the camera, on this page only (the later entry wins).
+      { source: "/seller/verify", headers: [{ key: "Permissions-Policy", value: "camera=(self), microphone=(), geolocation=(), payment=(), usb=()" }] },
+    ];
   },
   turbopack: {
     rules: {
