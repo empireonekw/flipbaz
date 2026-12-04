@@ -11,9 +11,10 @@ const card = "rounded-[var(--radius-card)] border border-line bg-surface p-5 sha
 
 /**
  * Contact details form.
- * @param {{ user: { name: string, email: string, phone: string, whatsapp: string, city: string, storeName?: string, sellingPlatforms?: string[] } }} props
+ * `seller`: SELLER accounts (shop name required, no "where do you sell").
+ * @param {{ user: { name: string, email: string, phone: string, whatsapp: string, city: string, storeName?: string, sellingPlatforms?: string[] }, seller?: boolean }} props
  */
-export function ProfileForm({ user }) {
+export function ProfileForm({ user, seller = false }) {
   const [state, formAction] = useActionState(updateProfileAction, {});
   const errors = state.errors ?? {};
   const v = state.values ?? user;
@@ -32,7 +33,12 @@ export function ProfileForm({ user }) {
         <Field label="WhatsApp" name="whatsapp" type="tel" inputMode="tel" defaultValue={v.whatsapp} placeholder="Same as mobile" error={errors.whatsapp} />
       </div>
       <Field label="City" name="city" autoComplete="address-level2" required defaultValue={v.city} error={errors.city} />
-      <Field label="Store name" name="storeName" defaultValue={v.storeName} placeholder="e.g. Lahore Fight Gear" hint="The brand your buyers see" error={errors.storeName} />
+      {seller ? (
+        <Field label="Shop or business name" name="storeName" required defaultValue={v.storeName} hint="Shown to buyers on your products" error={errors.storeName} />
+      ) : (
+        <Field label="Store name" name="storeName" defaultValue={v.storeName} placeholder="e.g. Lahore Fight Gear" hint="The brand your customers see" error={errors.storeName} />
+      )}
+      {!seller && (
       <fieldset>
         <legend className="mb-2 text-sm font-medium">Where do you sell?</legend>
         <div className="flex flex-wrap gap-2">
@@ -48,6 +54,7 @@ export function ProfileForm({ user }) {
         </div>
         {errors.sellingPlatforms && <p className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">{errors.sellingPlatforms}</p>}
       </fieldset>
+      )}
       <SubmitButton size="md" pendingText="Saving…">
         Save details
       </SubmitButton>

@@ -22,7 +22,7 @@ async function ProductsTable({ searchParams }) {
   const category = one(sp.category) ?? "";
   const status = ["active", "inactive"].includes(one(sp.status)) ? one(sp.status) : undefined;
   const [{ items, page, pages, total }, categories] = await Promise.all([
-    listProducts({ q, category, status, page: one(sp.page) }),
+    listProducts({ q, category, status, seller: one(sp.seller), page: one(sp.page) }),
     listCategoriesWithCounts(),
   ]);
 
@@ -102,6 +102,7 @@ async function ProductsTable({ searchParams }) {
                         <span className="font-semibold">{p.title}</span>
                         <span className="block text-xs text-muted">
                           {p.sku} · {p.images?.length ?? 0} photos
+                          {p.seller ? ` · by ${p.seller.storeName || p.seller.name}` : ""}
                         </span>
                       </span>
                     </Link>
@@ -131,7 +132,7 @@ export default function AdminProductsPage({ searchParams }) {
     <>
       <AdminHeader
         title="Products"
-        description="Everything sellers can list. Hidden products leave the catalog but stay in past orders."
+        description="Everything buyers can list. Hidden products leave the catalog but stay in past orders."
         action={
           <Link href="/admin/products/new" className={buttonClass({ variant: "accent" })}>
             + New product

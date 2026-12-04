@@ -12,7 +12,7 @@ const badge = {
 const label = { ACTIVE: "Active", PENDING: "Pending approval", EXPIRED: "Expired", NONE: "No membership" };
 
 /**
- * Membership summary for the seller dashboard.
+ * Membership summary for the buyer dashboard.
  * @param {{ access: import("@/lib/membership").MemberAccess, pending: { membership: Object, payment: Object|null } | null, showActions?: boolean }} props
  */
 export default function MembershipStatusCard({ access, pending, showActions = true }) {

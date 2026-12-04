@@ -5,7 +5,7 @@ import SellerCatalogFilters from "@/components/catalog/SellerCatalogFilters";
 import LockedCatalog from "@/components/catalog/LockedCatalog";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { countActiveProducts, getPreviewProducts, listCategories, listProducts, SORTS } from "@/lib/catalog";
 import { getSavedProductIds } from "@/lib/listings";
 import { getMemberAccess } from "@/lib/membership";
@@ -24,7 +24,7 @@ function pageHref(params) {
 const pagerLink = "inline-flex h-9 items-center rounded-lg border border-line bg-surface px-4 text-sm font-medium hover:bg-surface-2";
 
 async function Results({ searchParams }) {
-  const seller = await requireSeller(BASE);
+  const buyer = await requireBuyer(BASE);
   const sp = await searchParams;
   const current = { q: one(sp.q)?.slice(0, 80), category: one(sp.category), sort: one(sp.sort), page: Number(one(sp.page)) || 1 };
 
@@ -36,7 +36,7 @@ async function Results({ searchParams }) {
   const [categories, result, saved] = await Promise.all([
     listCategories(),
     listProducts(current, { isMember: access.isMember }),
-    getSavedProductIds(seller.id),
+    getSavedProductIds(buyer.id),
   ]);
   const sorts = Object.entries(SORTS)
     .filter(([, s]) => !s.memberOnly || access.isMember)
@@ -95,7 +95,7 @@ async function Results({ searchParams }) {
   );
 }
 
-/** The catalog inside the seller app: Flip Baz products sellers can list and order. */
+/** The catalog inside the buyer app: Flip Baz products buyers can list and order. */
 export default function DashboardCatalogPage({ searchParams }) {
   return (
     <>

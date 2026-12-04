@@ -8,7 +8,7 @@ import SubmitButton from "@/components/ui/SubmitButton";
 
 /**
  * Approve / reject controls for one pending payment. A note is optional for
- * approval and required for rejection (the seller sees it).
+ * approval and required for rejection (the buyer sees it).
  * @param {{ paymentId: string }} props
  */
 export default function ReviewForm({ paymentId }) {
@@ -21,7 +21,7 @@ export default function ReviewForm({ paymentId }) {
       <input type="hidden" name="paymentId" value={paymentId} />
       <div>
         <label htmlFor={`note-${paymentId}`} className="mb-1 block text-sm font-medium">
-          Note to seller <span className="font-normal text-muted">(required to reject)</span>
+          Note to buyer <span className="font-normal text-muted">(required to reject)</span>
         </label>
         <textarea id={`note-${paymentId}`} name="note" rows={2} maxLength={500} className={inputClass} />
       </div>

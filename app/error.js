@@ -2,13 +2,29 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { unstable_isUnrecognizedActionError as isStaleAction } from "next/navigation";
+
+const RELOAD_KEY = "flipbaz:stale-action-reload";
 
 /**
  * Route-level error boundary: a calm message with a retry, instead of a
  * blank screen. Details stay in the server logs.
+ *
+ * After a deploy, a tab that was opened before it still holds the old build's
+ * Server Action ids ("Server Action … was not found on the server"). A fresh
+ * page load fixes that, so we reload once by ourselves (at most every 30 s, so
+ * a real server problem can't cause a reload loop).
  */
 export default function Error({ error, reset }) {
   useEffect(() => {
+    if (isStaleAction(error)) {
+      const last = Number(sessionStorage.getItem(RELOAD_KEY) || 0);
+      if (Date.now() - last > 30_000) {
+        sessionStorage.setItem(RELOAD_KEY, String(Date.now()));
+        window.location.reload();
+        return;
+      }
+    }
     console.error(error);
   }, [error]);
 

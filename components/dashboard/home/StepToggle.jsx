@@ -5,7 +5,7 @@ import { setLaunchStepAction } from "@/app/dashboard/actions";
 import SubmitButton from "@/components/ui/SubmitButton";
 
 /**
- * "Mark as done" for launch steps only the seller can confirm.
+ * "Mark as done" for launch steps only the buyer can confirm.
  * @param {{ step: string }} props
  */
 export default function StepToggle({ step }) {

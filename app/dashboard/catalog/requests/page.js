@@ -3,8 +3,8 @@ import Link from "next/link";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
 import Alert from "@/components/ui/Alert";
-import { requireSeller } from "@/lib/auth/dal";
-import { listSellerRequests } from "@/lib/requests";
+import { requireBuyer } from "@/lib/auth/dal";
+import { listBuyerRequests } from "@/lib/requests";
 import { PRODUCT_REQUEST_STATUS_LABELS, REQUEST_SHIPPING_LABELS } from "@/lib/models/constants";
 import { formatDate } from "@/lib/format";
 
@@ -21,8 +21,8 @@ const newButton =
   "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85";
 
 async function RequestList({ searchParams }) {
-  const seller = await requireSeller("/dashboard/catalog/requests");
-  const [items, sp] = await Promise.all([listSellerRequests(seller.id), searchParams]);
+  const buyer = await requireBuyer("/dashboard/catalog/requests");
+  const [items, sp] = await Promise.all([listBuyerRequests(buyer.id), searchParams]);
   const sent = sp?.sent === "1";
 
   return (
@@ -39,7 +39,7 @@ async function RequestList({ searchParams }) {
           </span>
           <p className="mt-3 font-medium">No requests yet</p>
           <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-            Buyers asking for something we don&apos;t list? Send us a photo and our sourcing team will check if we can get it.
+            Customers asking for something we don&apos;t list? Send us a photo and our sourcing team will check if we can get it.
           </p>
           <Link href="/dashboard/catalog/requests/new" className={`${newButton} mt-4`}>
             Request an item
@@ -107,7 +107,7 @@ async function RequestList({ searchParams }) {
   );
 }
 
-/** The seller's custom requests and our replies. */
+/** The buyer's custom requests and our replies. */
 export default function CustomRequestsPage({ searchParams }) {
   return (
     <>

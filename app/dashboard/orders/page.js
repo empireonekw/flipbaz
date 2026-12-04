@@ -5,8 +5,8 @@ import Form from "next/form";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
-import { requireSeller } from "@/lib/auth/dal";
-import { ORDER_TABS, listSellerOrders, tabForStatus } from "@/lib/orders";
+import { requireBuyer } from "@/lib/auth/dal";
+import { ORDER_TABS, listBuyerOrders, tabForStatus } from "@/lib/orders";
 import { formatDate, formatPKR } from "@/lib/format";
 import { placeLabel } from "@/lib/shipping";
 
@@ -65,12 +65,12 @@ const productText = (o) => {
 };
 
 async function OrdersList({ searchParams }) {
-  const seller = await requireSeller("/dashboard/orders");
+  const buyer = await requireBuyer("/dashboard/orders");
   const sp = await searchParams;
   const rawTab = one(sp.tab) ?? tabForStatus(one(sp.status));
   const tab = TAB_IDS.includes(rawTab) ? rawTab : "all";
   const q = String(one(sp.q) ?? "").slice(0, 60);
-  const { items, total, page, pages, counts } = await listSellerOrders(seller.id, { tab, q, page: one(sp.page) });
+  const { items, total, page, pages, counts } = await listBuyerOrders(buyer.id, { tab, q, page: one(sp.page) });
 
   return (
     <>
@@ -108,7 +108,7 @@ async function OrdersList({ searchParams }) {
               type="search"
               defaultValue={q}
               maxLength={60}
-              placeholder="Search order, tracking, buyer or product"
+              placeholder="Search order, tracking, customer or product"
               className="h-10 w-full rounded-lg border border-line bg-surface pl-10 pr-4 text-sm text-ink placeholder:text-muted/80 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/15"
             />
           </div>
@@ -118,7 +118,7 @@ async function OrdersList({ searchParams }) {
           <div className="px-6 py-14 text-center">
             <p className="font-medium">{counts.all ? "No orders here" : "No orders yet"}</p>
             <p className="mt-1 text-sm text-muted">
-              {counts.all ? (q ? "Try a different search." : "Nothing in this tab right now.") : "When a buyer orders from your store, place it with us here."}
+              {counts.all ? (q ? "Try a different search." : "Nothing in this tab right now.") : "When a customer orders from your store, place it with us here."}
             </p>
             {!counts.all && (
               <Link href="/dashboard/orders/new" className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85">

@@ -5,10 +5,10 @@ import { AdminHeader, EmptyState, FilterTabs, Pagination, one, withQuery } from 
 import { buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
-import { MEMBER_STATES, listSellers } from "@/lib/admin/members";
+import { MEMBER_STATES, listBuyers } from "@/lib/admin/members";
 import { formatDate } from "@/lib/format";
 
-export const metadata = { title: "Members · Admin" };
+export const metadata = { title: "Buyers · Admin" };
 
 const stateLabel = { ACTIVE: "Active", PENDING: "Pending", EXPIRED: "Expired", NONE: "No plan" };
 const stateCls = {
@@ -23,14 +23,14 @@ async function Members({ searchParams }) {
   const sp = await searchParams;
   const q = one(sp.q) ?? "";
   const state = MEMBER_STATES.includes(one(sp.state)) ? one(sp.state) : undefined;
-  const { items, total, page, pages } = await listSellers({ q, state, page: one(sp.page) });
+  const { items, total, page, pages } = await listBuyers({ q, state, page: one(sp.page) });
 
   return (
     <>
       <Form action="/admin/members" role="search" className="mb-4 flex gap-2 sm:max-w-lg">
         {state && <input type="hidden" name="state" value={state} />}
         <label htmlFor="am-q" className="sr-only">
-          Search sellers
+          Search buyers
         </label>
         <input id="am-q" name="q" type="search" defaultValue={q} placeholder="Name, email, phone or city" className={inputClass} />
         <button type="submit" className={buttonClass({ variant: "outline" })}>
@@ -45,11 +45,11 @@ async function Members({ searchParams }) {
           active: s === state,
         }))}
       />
-      <p className="mt-3 text-sm text-muted">{total} sellers</p>
+      <p className="mt-3 text-sm text-muted">{total} buyers</p>
 
       {items.length === 0 ? (
         <div className="mt-3">
-          <EmptyState>No sellers found.</EmptyState>
+          <EmptyState>No buyers found.</EmptyState>
         </div>
       ) : (
         <div className="mt-3 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
@@ -57,7 +57,7 @@ async function Members({ searchParams }) {
             <thead className="border-b border-line bg-surface-2/60 text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
-                  Seller
+                  Buyer
                 </th>
                 <th scope="col" className="px-4 py-3 font-semibold">
                   Phone / city
@@ -107,7 +107,7 @@ async function Members({ searchParams }) {
 export default function AdminMembersPage({ searchParams }) {
   return (
     <>
-      <AdminHeader title="Members" description="Sellers, their memberships and orders." />
+      <AdminHeader title="Buyers" description="Members who buy from us: their memberships and orders." />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Members searchParams={searchParams} />
       </Suspense>

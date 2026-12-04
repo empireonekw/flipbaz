@@ -4,7 +4,7 @@ import { getMemberAccess } from "@/lib/membership";
 import { getPendingMembership } from "@/lib/payments";
 
 /**
- * Site-wide notice in the seller area about membership state: pending
+ * Site-wide notice in the buyer area about membership state: pending
  * review, rejected proof, expired, none yet, or ending soon. Renders nothing
  * when all is well.
  */

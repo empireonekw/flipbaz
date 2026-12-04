@@ -6,7 +6,7 @@ import { buttonClass } from "@/components/ui/Button";
 /**
  * Copies ready-made listing text to the clipboard (members only; the parent
  * decides whether to render it).
- * @param {{ text: string, compact?: boolean }} props  compact = small pill (seller tables)
+ * @param {{ text: string, compact?: boolean }} props  compact = small pill (buyer tables)
  */
 export default function CopyListingButton({ text, compact = false }) {
   const [status, setStatus] = useState("idle");

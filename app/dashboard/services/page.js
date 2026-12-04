@@ -4,8 +4,8 @@ import WithdrawButton from "./WithdrawButton";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
 import Alert from "@/components/ui/Alert";
-import { requireSeller } from "@/lib/auth/dal";
-import { listSellerApplications } from "@/lib/services";
+import { requireBuyer } from "@/lib/auth/dal";
+import { listBuyerApplications } from "@/lib/services";
 import {
   MANAGED_PLATFORMS,
   MANAGED_PLATFORM_LABELS,
@@ -154,8 +154,8 @@ function Application({ a }) {
 }
 
 async function Applications({ searchParams }) {
-  const seller = await requireSeller("/dashboard/services");
-  const [items, sp] = await Promise.all([listSellerApplications(seller.id), searchParams]);
+  const buyer = await requireBuyer("/dashboard/services");
+  const [items, sp] = await Promise.all([listBuyerApplications(buyer.id), searchParams]);
   const hasOpen = items.some((a) => SERVICE_OPEN_STATUSES.includes(a.status));
 
   return (
@@ -203,7 +203,7 @@ async function Applications({ searchParams }) {
   );
 }
 
-/** Services: we run the seller's marketplace stores for a monthly fee. */
+/** Services: we run the buyer's marketplace stores for a monthly fee. */
 export default function ServicesPage({ searchParams }) {
   const steps = [
     { t: "Apply", d: "Three short steps: you, your stores, review." },

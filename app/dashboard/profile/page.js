@@ -1,17 +1,17 @@
 import { Suspense } from "react";
 import { PasswordForm, ProfileForm } from "./ProfileForms";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models";
 
 export const metadata = { title: "Profile" };
 
 async function Profile() {
-  const seller = await requireSeller("/dashboard/profile");
+  const buyer = await requireBuyer("/dashboard/profile");
   await connectDB();
-  const extra = await User.findById(seller.id).select("storeName sellingPlatforms").lean();
-  const user = { ...seller, storeName: extra?.storeName ?? "", sellingPlatforms: extra?.sellingPlatforms ?? [] };
+  const extra = await User.findById(buyer.id).select("storeName sellingPlatforms").lean();
+  const user = { ...buyer, storeName: extra?.storeName ?? "", sellingPlatforms: extra?.sellingPlatforms ?? [] };
   return (
     <div className="grid grid-cols-1 gap-5 lg:grid-cols-2">
       <ProfileForm

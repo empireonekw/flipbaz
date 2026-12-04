@@ -29,7 +29,7 @@ const SERVICE_Y = { sockets: AREA_TOP, mongodb: AREA_TOP + AREA_STEP * 2, storag
 
 /** Every box with its position. */
 const NODES = [
-  { id: "visitors", label: "Visitors", icon: "users", x: COL.visitors, y: MID_Y, about: "Everyone opening the site: guests, sellers and admins." },
+  { id: "visitors", label: "Visitors", icon: "users", x: COL.visitors, y: MID_Y, about: "Everyone opening the site: guests, buyers and admins." },
   { id: "server", label: "Node server", icon: "trend", x: COL.server, y: MID_Y, about: "server.js: runs Next.js and Socket.IO on one port." },
   { id: "gateway", label: "proxy.js", icon: "filter", x: COL.gateway, y: MID_Y, about: "Checks every request: blocked IPs, rate limits, who may open /admin and /dashboard." },
   ...AREAS.map((a, i) => ({ id: a.id, label: a.label, icon: a.icon, x: COL.areas, y: AREA_TOP + i * AREA_STEP, about: a.about, area: true })),

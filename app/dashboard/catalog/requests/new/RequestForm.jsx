@@ -141,7 +141,7 @@ export default function RequestForm({ categories }) {
           <div className="relative">
             <select id="rq-shipTo" name="shipTo" required defaultValue={v.shipTo} className={select} {...aria("shipTo")}>
               <option value="" disabled>
-                Where are your buyers?
+                Where are your customers?
               </option>
               {SHIP_TO_COUNTRIES.map((c) => (
                 <option key={c} value={c}>

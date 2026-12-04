@@ -49,12 +49,12 @@ export default function ReplyForm({ request }) {
       </div>
       <div>
         <label htmlFor={`reply-${id}`} className="mb-1 block text-sm font-medium">
-          Reply to seller
+          Reply to buyer
         </label>
         <textarea id={`reply-${id}`} name="adminReply" rows={2} maxLength={500} defaultValue={v.adminReply} className={inputClass} />
       </div>
       <SubmitButton size="md" pendingText="Saving…">
-        Save &amp; notify seller
+        Save &amp; notify buyer
       </SubmitButton>
     </form>
   );

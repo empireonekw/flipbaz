@@ -5,9 +5,9 @@ import SessionBanner from "@/components/dashboard/home/SessionBanner";
 import StepToggle from "@/components/dashboard/home/StepToggle";
 import ShellIcon from "@/components/dashboard/shell/icons";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getMemberAccess } from "@/lib/membership";
-import { getSellerHome } from "@/lib/seller";
+import { getBuyerHome } from "@/lib/buyer";
 import { whatsappLink } from "@/lib/config";
 import { formatDate, formatPKR } from "@/lib/format";
 
@@ -193,7 +193,7 @@ function OrderFlow({ flow, balance }) {
     { label: "Awaiting payment", sub: "Upload payment proof", n: flow.awaitingPayment, icon: "cash", href: "/dashboard/orders?tab=action" },
     { label: "Payment review", sub: "We're verifying", n: flow.paymentReview, icon: "review", href: "/dashboard/orders?tab=review" },
     { label: "In production", sub: "Being made & checked", n: flow.inProduction, icon: "factory", href: "/dashboard/orders?tab=production" },
-    { label: "Shipped", sub: "On the way to buyers", n: flow.shipped, icon: "truck", href: "/dashboard/orders?tab=shipping" },
+    { label: "Shipped", sub: "On the way to customers", n: flow.shipped, icon: "truck", href: "/dashboard/orders?tab=shipping" },
   ];
   return (
     <section aria-labelledby="flow-heading" className={card}>
@@ -249,7 +249,7 @@ function RecentOrders({ orders }) {
       </div>
       {orders.length === 0 ? (
         <p className="px-5 pb-6 pt-3 text-sm text-muted sm:px-6">
-          No orders yet. When a buyer orders from your store,{" "}
+          No orders yet. When a customer orders from your store,{" "}
           <Link href="/dashboard/orders/new" className="font-semibold text-brand-700 underline dark:text-brand-400">
             place it here
           </Link>
@@ -321,9 +321,9 @@ function RecentOrders({ orders }) {
 }
 
 async function Home() {
-  const user = await requireSeller();
+  const user = await requireBuyer();
   const access = await getMemberAccess();
-  const data = await getSellerHome(user.id, access);
+  const data = await getBuyerHome(user.id, access);
 
   return (
     <div className="space-y-5">

@@ -7,7 +7,7 @@ import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
 
 /**
- * Add time to a seller's membership (extends the current one, or starts one
+ * Add time to a buyer's membership (extends the current one, or starts one
  * from today if they have none).
  * @param {{ userId: string, hasLive: boolean }} props
  */

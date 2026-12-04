@@ -3,7 +3,7 @@ import Link from "next/link";
 import { markUpdatesReadAction } from "../actions";
 import InlineAction from "@/components/admin/InlineAction";
 import ShellIcon from "@/components/dashboard/shell/icons";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { connectDB } from "@/lib/db";
 import { listNotifications, unreadNotificationCount } from "@/lib/notifications";
 import { serialize } from "@/lib/serialize";
@@ -12,9 +12,9 @@ import { formatDateTime } from "@/lib/format";
 export const metadata = { title: "Updates" };
 
 async function UpdatesList() {
-  const seller = await requireSeller("/dashboard/updates");
+  const buyer = await requireBuyer("/dashboard/updates");
   await connectDB();
-  const [items, unread] = await Promise.all([listNotifications(seller.id, 100), unreadNotificationCount(seller.id)]);
+  const [items, unread] = await Promise.all([listNotifications(buyer.id, 100), unreadNotificationCount(buyer.id)]);
   const list = serialize(items);
 
   return (

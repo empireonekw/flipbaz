@@ -66,7 +66,7 @@ async function SecurityPanel() {
         <h2 id="blocks-heading" className="text-base font-semibold">
           Blocked IPs ({blocks.length})
         </h2>
-        <p className="mt-1 text-sm text-muted">Many mobile users in Pakistan share an IP. Unblock if a real seller is caught.</p>
+        <p className="mt-1 text-sm text-muted">Many mobile users in Pakistan share an IP. Unblock if a real buyer is caught.</p>
         {blocks.length === 0 ? (
           <div className="mt-4">
             <EmptyState>No IPs are blocked right now.</EmptyState>

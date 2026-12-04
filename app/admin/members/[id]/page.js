@@ -7,7 +7,7 @@ import { AdminHeader, adminCard } from "@/components/admin/AdminUI";
 import InlineAction from "@/components/admin/InlineAction";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import { requireAdmin } from "@/lib/auth/dal";
-import { getSellerDetail } from "@/lib/admin/members";
+import { getBuyerDetail } from "@/lib/admin/members";
 import { formatDate, formatDateTime, formatPKR } from "@/lib/format";
 import { PAYMENT_METHOD_LABELS } from "@/lib/models/constants";
 import { whatsappLinkTo } from "@/lib/config";
@@ -19,7 +19,7 @@ const payCls = { PENDING: "text-accent-700 dark:text-accent-300", APPROVED: "tex
 async function Member({ params }) {
   await requireAdmin();
   const { id } = await params;
-  const d = await getSellerDetail(id);
+  const d = await getBuyerDetail(id);
   if (!d) notFound();
   const { user, memberships, payments, orders, orderCount, live } = d;
   const wa = user.whatsapp || user.phone;
@@ -39,7 +39,7 @@ async function Member({ params }) {
       />
       {user.isActive === false && (
         <p role="status" className="mb-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-900 dark:border-red-900/60 dark:bg-red-950/40 dark:text-red-100">
-          This account is disabled. The seller can&apos;t log in.
+          This account is disabled. The buyer can&apos;t log in.
         </p>
       )}
 

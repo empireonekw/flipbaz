@@ -3,7 +3,7 @@ import Link from "next/link";
 import OrderForm from "./OrderForm";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import { buttonClass } from "@/components/ui/Button";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getMemberAccess } from "@/lib/membership";
 import { getOrderableProducts } from "@/lib/catalog";
 import { getPaymentAccounts } from "@/lib/payments";
@@ -13,7 +13,7 @@ export const metadata = { title: "New order" };
 const one = (v) => (Array.isArray(v) ? v[0] : v);
 
 async function NewOrder({ searchParams }) {
-  await requireSeller("/dashboard/orders/new");
+  await requireBuyer("/dashboard/orders/new");
   const sp = await searchParams;
   const access = await getMemberAccess();
 

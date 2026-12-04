@@ -28,12 +28,12 @@ function Avatar({ m }) {
 }
 
 /**
- * Conversation view shared by the seller widget and the admin inbox, laid out
+ * Conversation view shared by the buyer widget and the admin inbox, laid out
  * like a messaging app: your messages on the right (teal), the other side's on
  * the left with their avatar and name. Consecutive messages from the same
  * person within a few minutes are grouped. Text only, never HTML.
  *
- * @param {{ messages: Object[], mine: "SELLER"|"ADMIN", typing?: string | null, empty?: React.ReactNode, onLoadOlder?: () => void, hasMore?: boolean }} props
+ * @param {{ messages: Object[], mine: "BUYER"|"ADMIN", typing?: string | null, empty?: React.ReactNode, onLoadOlder?: () => void, hasMore?: boolean }} props
  */
 export default function ChatThread({ messages, mine, typing, empty, onLoadOlder, hasMore }) {
   const endRef = useRef(null);

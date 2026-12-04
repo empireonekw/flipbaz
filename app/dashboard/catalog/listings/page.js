@@ -5,7 +5,7 @@ import CopyListingButton from "@/components/catalog/CopyListingButton";
 import SaveButton from "@/components/catalog/SaveButton";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import ShellIcon from "@/components/dashboard/shell/icons";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { getSavedProducts } from "@/lib/listings";
 import { getMemberAccess } from "@/lib/membership";
 import { buildListingText } from "@/lib/listing";
@@ -43,9 +43,9 @@ function MemberActions({ p }) {
 }
 
 async function Listings() {
-  const seller = await requireSeller("/dashboard/catalog/listings");
+  const buyer = await requireBuyer("/dashboard/catalog/listings");
   const access = await getMemberAccess();
-  const items = await getSavedProducts(seller.id, { isMember: access.isMember });
+  const items = await getSavedProducts(buyer.id, { isMember: access.isMember });
 
   if (!items.length) {
     return (
@@ -160,7 +160,7 @@ async function Listings() {
   );
 }
 
-/** Products the seller has saved to sell on their own store. */
+/** Products the buyer has saved to sell on their own store. */
 export default function MyListingsPage() {
   return (
     <>

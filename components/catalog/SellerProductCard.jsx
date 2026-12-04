@@ -2,7 +2,7 @@ import ProductCard from "./ProductCard";
 import SaveButton from "./SaveButton";
 
 /**
- * Catalog tile inside the seller app: the shared ProductCard, linking to the
+ * Catalog tile inside the buyer app: the shared ProductCard, linking to the
  * in-app product page, with the "Save to My listings" control on the photo.
  *
  * @param {{ product: Object, isMember: boolean, state: string, saved: boolean, priority?: boolean }} props

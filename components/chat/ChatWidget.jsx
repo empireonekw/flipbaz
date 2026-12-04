@@ -8,7 +8,7 @@ import ShellIcon from "@/components/dashboard/shell/icons";
 import { ensureRole, getSocket, request } from "@/lib/socket-client";
 
 /**
- * Seller support chat: floating bubble + panel, live over Socket.IO.
+ * Buyer support chat: floating bubble + panel, live over Socket.IO.
  * Opens automatically when the URL has ?chat=open (used by "Support replied"
  * updates).
  * @param {{ firstName: string }} props
@@ -115,7 +115,7 @@ export default function ChatWidget({ firstName }) {
 
   async function send(body) {
     setError("");
-    if (!(await ensureRole("SELLER"))) {
+    if (!(await ensureRole("BUYER"))) {
       setError("This browser is signed in to a different account now. Reload the page to continue.");
       throw new Error("wrong account");
     }
@@ -161,7 +161,7 @@ export default function ChatWidget({ firstName }) {
 
           <ChatThread
             messages={messages}
-            mine="SELLER"
+            mine="BUYER"
             typing={typing}
             hasMore={hasMore}
             onLoadOlder={loadOlder}

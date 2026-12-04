@@ -86,10 +86,10 @@ function buildInsights(s, month) {
     list.push({
       text: `${s.openRequests} custom ${s.openRequests === 1 ? "request" : "requests"} and ${s.newApplications} store-management ${s.newApplications === 1 ? "application" : "applications"} need a reply.`,
       href: s.openRequests ? "/admin/requests" : "/admin/services",
-      cta: "Reply to sellers",
+      cta: "Reply to buyers",
     });
   }
-  if (s.newSellersThisMonth) list.push({ text: `${s.newSellersThisMonth} new ${s.newSellersThisMonth === 1 ? "seller" : "sellers"} joined in ${month}.`, href: "/admin/members", cta: "See members" });
+  if (s.newBuyersThisMonth) list.push({ text: `${s.newBuyersThisMonth} new ${s.newBuyersThisMonth === 1 ? "buyer" : "buyers"} joined in ${month}.`, href: "/admin/members", cta: "See members" });
   if (s.unreadMessages) list.push({ text: `${s.unreadMessages} unread ${s.unreadMessages === 1 ? "message" : "messages"} from the contact form.`, href: "/admin/messages?filter=unread", cta: "Read messages" });
   return list;
 }
@@ -129,7 +129,7 @@ async function Overview() {
     { key: "pay", label: "Awaiting payment", value: o.PENDING_PAYMENT, href: "/admin/orders?status=PENDING_PAYMENT", hint: "Waiting for payment proof or review" },
     { key: "make", label: "Being made", value: making, href: "/admin/orders?status=IN_PRODUCTION", hint: "Confirmed, in production or quality checked" },
     { key: "ship", label: "Shipped", value: o.SHIPPED, href: "/admin/orders?status=SHIPPED", hint: "With the courier" },
-    { key: "done", label: "Delivered", value: o.DELIVERED, href: "/admin/orders?status=DELIVERED", hint: "Received by the buyer" },
+    { key: "done", label: "Delivered", value: o.DELIVERED, href: "/admin/orders?status=DELIVERED", hint: "Received by the customer" },
   ];
   const open = o.PENDING_PAYMENT + making + o.SHIPPED;
 
@@ -166,7 +166,7 @@ async function Overview() {
           <CardHead id="ful-heading" title="Fulfilment" href="/admin/orders" label="Open orders" />
           <p className="mt-3 text-3xl font-semibold tabular-nums tracking-tight">{s.activeMembers}</p>
           <p className="mt-1 text-xs text-muted">
-            active members · {s.newSellersThisMonth} new in {month}
+            active members · {s.newBuyersThisMonth} new in {month}
           </p>
           <p className="mt-4 text-sm font-medium">{month} orders shipped</p>
           <div className="mt-2">
@@ -193,7 +193,7 @@ async function Overview() {
                       <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-surface-2 text-xs font-semibold" aria-hidden="true">
                         {initials(p.user?.name)}
                       </span>
-                      <span className="truncate font-medium">{p.user?.name ?? "Seller"}</span>
+                      <span className="truncate font-medium">{p.user?.name ?? "Buyer"}</span>
                     </span>
                     <span className="hidden text-muted sm:block">
                       {p.purpose === "MEMBERSHIP" ? "Membership" : "Order"} · {PAYMENT_METHOD_LABELS[p.method]}

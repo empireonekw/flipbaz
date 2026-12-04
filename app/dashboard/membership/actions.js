@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
-import { requireSeller } from "@/lib/auth/dal";
+import { requireBuyer } from "@/lib/auth/dal";
 import { PaymentError, submitMembershipPayment } from "@/lib/payments";
 import { UploadError } from "@/lib/storage";
 import { membershipPaymentSchema } from "@/lib/validators/payment";
@@ -12,13 +12,13 @@ import { checkLimit } from "@/lib/security/guard";
 import { logError } from "@/lib/security/log";
 
 /**
- * Seller submits proof of payment for a membership plan.
+ * Buyer submits proof of payment for a membership plan.
  * @param {Object} _prev
  * @param {FormData} formData
  * @returns {Promise<{ errors?: Record<string,string>, message?: string, values?: Record<string,string> }>}
  */
 export async function submitMembershipPaymentAction(_prev, formData) {
-  const user = await requireSeller("/dashboard/membership");
+  const user = await requireBuyer("/dashboard/membership");
 
   const values = {
     planId: String(formData.get("planId") ?? ""),

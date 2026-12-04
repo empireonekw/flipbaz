@@ -16,7 +16,7 @@ function refresh(userId) {
   revalidatePath(`/admin/members/${userId}`);
 }
 
-/** Add days or months to a seller's membership. */
+/** Add days or months to a buyer's membership. */
 export async function extendMembershipAction(_prev, formData) {
   const admin = await requireAdmin();
   const parsed = extendMembershipSchema.safeParse(formToObject(formData));
@@ -32,11 +32,11 @@ export async function extendMembershipAction(_prev, formData) {
   }
 }
 
-/** End a seller's live membership immediately. */
+/** End a buyer's live membership immediately. */
 export async function endMembershipAction(_prev, formData) {
   await requireAdmin();
   const userId = String(formData.get("userId") ?? "");
-  if (!isId(userId)) return { error: "Invalid seller." };
+  if (!isId(userId)) return { error: "Invalid buyer." };
   try {
     await endMembership({ userId });
   } catch (err) {
@@ -48,11 +48,11 @@ export async function endMembershipAction(_prev, formData) {
   return { ok: "Membership ended." };
 }
 
-/** Disable or re-enable a seller's account. */
+/** Disable or re-enable a buyer's account. */
 export async function setAccountActiveAction(_prev, formData) {
   await requireAdmin();
   const userId = String(formData.get("userId") ?? "");
-  if (!isId(userId)) return { error: "Invalid seller." };
+  if (!isId(userId)) return { error: "Invalid buyer." };
   const active = formData.get("active") === "true";
   try {
     await setAccountActive({ userId, active });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState } from "react";
+import { useActionState, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { signupAction } from "../actions";
@@ -8,12 +8,34 @@ import Field from "@/components/ui/Field";
 import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
 
-/** Seller sign-up form wired to the `signupAction` Server Action. */
+/** The two account types offered at sign-up. */
+const ACCOUNT_TYPES = [
+  {
+    value: "BUYER",
+    title: "Buyer",
+    body: "Sell our products on your own store (Daraz, Shopify, Etsy…). We ship to your customers.",
+  },
+  {
+    value: "SELLER",
+    title: "Seller",
+    body: "List your own products on Flip Baz. Buyers order them and you ship. Free for now.",
+  },
+];
+
+/**
+ * Sign-up form wired to the `signupAction` Server Action. Starts with the
+ * account type (Buyer or Seller, `?type=seller` preselects Seller); sellers
+ * also give their shop name. The type is a controlled input, so React's
+ * form reset after an error never flips it back.
+ */
 export default function SignupForm() {
   const [state, formAction] = useActionState(signupAction, {});
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
   const errors = state.errors ?? {};
   const v = state.values ?? {};
+  const [type, setType] = useState(() => (params.get("type") === "seller" ? "SELLER" : "BUYER"));
+  const isSeller = type === "SELLER";
 
   return (
     <form action={formAction} className="space-y-5" noValidate>
@@ -22,6 +44,35 @@ export default function SignupForm() {
         <Alert tone="error">Please fix the highlighted fields.</Alert>
       )}
       <input type="hidden" name="next" value={next} />
+
+      <fieldset>
+        <legend className="text-sm font-medium">I want to join as</legend>
+        <div className="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+          {ACCOUNT_TYPES.map((t) => (
+            <label
+              key={t.value}
+              className={`flex cursor-pointer gap-3 rounded-xl border p-4 transition-colors focus-within:ring-2 focus-within:ring-brand-500 ${
+                type === t.value ? "border-ink bg-surface" : "border-line hover:bg-surface-2"
+              }`}
+            >
+              <input
+                type="radio"
+                name="accountType"
+                value={t.value}
+                checked={type === t.value}
+                onChange={() => setType(t.value)}
+                className="mt-1 h-4 w-4 shrink-0 accent-brand-700"
+              />
+              <span>
+                <span className="block font-semibold">{t.title}</span>
+                <span className="mt-0.5 block text-sm text-muted">{t.body}</span>
+              </span>
+            </label>
+          ))}
+        </div>
+        {errors.accountType && <p className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">{errors.accountType}</p>}
+      </fieldset>
+
       <Field label="Full name" name="name" autoComplete="name" required defaultValue={v.name} error={errors.name} />
       <Field
         label="Email"
@@ -56,6 +107,18 @@ export default function SignupForm() {
         />
       </div>
       <Field label="City" name="city" autoComplete="address-level2" required defaultValue={v.city} error={errors.city} />
+      {isSeller && (
+        <Field
+          label="Shop or business name"
+          name="storeName"
+          autoComplete="organization"
+          required
+          placeholder="e.g. Sialkot Leather Works"
+          hint="Shown to buyers on your products"
+          defaultValue={v.storeName}
+          error={errors.storeName}
+        />
+      )}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field
           label="Password"
@@ -100,7 +163,7 @@ export default function SignupForm() {
         {errors.terms && <p className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">{errors.terms}</p>}
       </div>
       <SubmitButton className="w-full" pendingText="Creating your account…">
-        Create account
+        {isSeller ? "Create seller account" : "Create buyer account"}
       </SubmitButton>
     </form>
   );

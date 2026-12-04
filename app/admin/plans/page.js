@@ -22,7 +22,7 @@ async function Plans({ searchParams }) {
         </Alert>
       )}
       {plans.length === 0 ? (
-        <EmptyState>No plans yet. Sellers can&apos;t join until you create one.</EmptyState>
+        <EmptyState>No plans yet. Buyers can&apos;t join until you create one.</EmptyState>
       ) : (
         <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {plans.map((p) => (

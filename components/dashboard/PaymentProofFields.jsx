@@ -7,7 +7,7 @@ import { formatPKR } from "@/lib/format";
 
 /**
  * Shared "how to pay + upload proof" fields, used for memberships now and
- * for orders in the seller dashboard.
+ * for orders in the buyer dashboard.
  *
  * @param {Object} props
  * @param {{ method: string, label: string, lines: {label: string, value: string, copy?: boolean}[] }[]} props.accounts

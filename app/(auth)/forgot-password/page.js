@@ -6,7 +6,7 @@ import Alert from "@/components/ui/Alert";
 export const metadata = { title: "Reset your password" };
 
 /**
- * Placeholder until email delivery is set up: sellers ask support on
+ * Placeholder until email delivery is set up: buyers ask support on
  * WhatsApp, and an admin resets the password manually.
  */
 export default function ForgotPasswordPage() {

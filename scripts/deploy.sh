@@ -60,6 +60,15 @@ if ! swap_in .next-build || [ ! -f .next/BUILD_ID ]; then
 fi
 rm -rf .next-stray
 
+# Data changes the new code expects (safe to repeat; see scripts/migrate-buyers.js).
+echo "==> Database migration"
+if ! npm run --silent migrate:buyers; then
+  echo "!! The migration failed. Restoring the previous build; the live site keeps running the old version."
+  rm -rf .next-failed; mv -T .next .next-failed || true
+  [ -d .next-old ] && swap_in .next-old || true
+  exit 1
+fi
+
 echo "==> Restarting"
 if pm2 describe "$APP" >/dev/null 2>&1; then
   pm2 restart "$APP" --update-env

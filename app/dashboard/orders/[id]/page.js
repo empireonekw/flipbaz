@@ -10,8 +10,8 @@ import OrderTimeline from "@/components/orders/OrderTimeline";
 import CopyText from "@/components/dashboard/CopyText";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import Alert from "@/components/ui/Alert";
-import { requireSeller } from "@/lib/auth/dal";
-import { canSellerCancel, getSellerOrder } from "@/lib/orders";
+import { requireBuyer } from "@/lib/auth/dal";
+import { canBuyerCancel, getBuyerOrder } from "@/lib/orders";
 import { getPaymentAccounts } from "@/lib/payments";
 import { formatDateTime, formatPKR } from "@/lib/format";
 import { PAYMENT_METHOD_LABELS } from "@/lib/models/constants";
@@ -77,9 +77,9 @@ function PaymentSection({ order, payment }) {
 }
 
 async function OrderDetail({ params, searchParams }) {
-  const seller = await requireSeller("/dashboard/orders");
+  const buyer = await requireBuyer("/dashboard/orders");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const found = await getSellerOrder(seller.id, id);
+  const found = await getBuyerOrder(buyer.id, id);
   if (!found) notFound();
   const { order, payment } = found;
 
@@ -205,7 +205,7 @@ async function OrderDetail({ params, searchParams }) {
             </section>
           )}
 
-          {canSellerCancel(order, payment) && (
+          {canBuyerCancel(order, payment) && (
             <div className="px-1">
               <CancelOrderButton orderId={order._id} />
             </div>

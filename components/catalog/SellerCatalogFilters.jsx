@@ -12,7 +12,7 @@ const Chevron = () => (
 );
 
 /**
- * Seller catalog toolbar: search, category and sort as compact pills. A plain
+ * Buyer catalog toolbar: search, category and sort as compact pills. A plain
  * GET form (works without JS); the selects submit as soon as they change.
  *
  * @param {{ basePath: string, categories: {slug: string, name: string}[], sorts: {value: string, label: string}[], current: {q?: string, category?: string, sort?: string}, total: number }} props

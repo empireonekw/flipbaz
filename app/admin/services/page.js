@@ -21,7 +21,7 @@ function pkLocal(date) {
   return `${p.year}-${p.month}-${p.day}T${p.hour}:${p.minute}`;
 }
 
-/** Only allow http(s) links from seller input to become clickable. */
+/** Only allow http(s) links from buyer input to become clickable. */
 const safeLink = (s) => (/^https?:\/\//i.test(s ?? "") ? s : null);
 
 async function Queue({ searchParams }) {
@@ -57,12 +57,12 @@ async function Queue({ searchParams }) {
                     <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-xs font-semibold">{SERVICE_STATUS_LABELS[a.status]}</span>
                   </div>
                   <p className="mt-0.5 text-muted">
-                    {a.seller ? (
-                      <Link href={`/admin/members/${a.seller._id}`} className="underline">
-                        {a.seller.storeName || a.seller.name}
+                    {a.buyer ? (
+                      <Link href={`/admin/members/${a.buyer._id}`} className="underline">
+                        {a.buyer.storeName || a.buyer.name}
                       </Link>
                     ) : (
-                      "Deleted seller"
+                      "Deleted buyer"
                     )}{" "}
                     · applied {formatDateTime(a.createdAt)}
                   </p>
@@ -146,7 +146,7 @@ async function Queue({ searchParams }) {
 export default function AdminServicesPage({ searchParams }) {
   return (
     <>
-      <AdminHeader title="Store management" description="Applications to run sellers' Etsy, eBay, Walmart, TikTok Shop and Instagram stores. Book a Google Meet, then send a quote." />
+      <AdminHeader title="Store management" description="Applications to run buyers' Etsy, eBay, Walmart, TikTok Shop and Instagram stores. Book a Google Meet, then send a quote." />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Queue searchParams={searchParams} />
       </Suspense>

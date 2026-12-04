@@ -3,7 +3,7 @@
  *
  * Photos live in /public/seed/photos as `<product-slug>-<n>.jpg` (free
  * Unsplash licence, see CREDITS.md there). They are DEMO pictures, not photos
- * of Flip Baz's own products: replace them with real ones before sellers use
+ * of Flip Baz's own products: replace them with real ones before buyers use
  * them in their listings (Admin → Products, or drop new files in that folder).
  *
  * - `npm run seed` uses these photos automatically (SVG placeholders are only

@@ -10,7 +10,8 @@ export const ADMIN_NAV = [
       { href: "/admin", label: "Overview", icon: "grid", exact: true },
       { href: "/admin/orders", label: "Orders", icon: "orders" },
       { href: "/admin/payments", label: "Payments", icon: "cash", badge: "payments" },
-      { href: "/admin/members", label: "Members", icon: "users" },
+      { href: "/admin/members", label: "Buyers", icon: "users" },
+      { href: "/admin/sellers", label: "Sellers", icon: "box" },
       { href: "/admin/plans", label: "Plans", icon: "membership" },
     ],
   },
@@ -23,7 +24,7 @@ export const ADMIN_NAV = [
     ],
   },
   {
-    title: "Sellers",
+    title: "Buyers",
     items: [
       { href: "/admin/chats", label: "Chats", icon: "chat", badge: "chats" },
       { href: "/admin/services", label: "Store management", icon: "services", badge: "services" },

@@ -19,7 +19,7 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId }) {
   const values = state.values ?? {};
   // Radios are uncontrolled on purpose: React 19 resets a form after its action
   // runs, restoring each input to its default. Deriving defaultChecked from the
-  // values the action echoes back makes that reset land on the seller's choice.
+  // values the action echoes back makes that reset land on the buyer's choice.
   const initialPlanId = values.planId || defaultPlanId || plans[0]?._id;
   const [planId, setPlanId] = useState(initialPlanId);
   const plan = plans.find((p) => p._id === planId);

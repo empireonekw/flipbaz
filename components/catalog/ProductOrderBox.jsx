@@ -11,13 +11,13 @@ const pill = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-
 /**
  * Members' buy box on a product page: price per unit, quantity, an estimated
  * total (items + shipping within Pakistan), then "Add to order", the listing
- * pack download and "Mark as listed". Prices here are what the seller pays us.
+ * pack download and "Mark as listed". Prices here are what the buyer pays us.
  *
  * @param {Object} props
  * @param {{ _id: string, slug: string, title: string, costPrice: number, processingDays: number }} props.product
  * @param {number} props.shippingFee     domestic shipping per order
  * @param {number} props.abroadFrom      cheapest international shipping per order
- * @param {"seller"|"admin"|"public"} props.mode  seller app, admin preview, or public page
+ * @param {"buyer"|"admin"|"public"} props.mode  buyer app, admin preview, or public page
  * @param {boolean} [props.saved]
  * @param {string} props.listingText     ready-to-paste listing text
  * @param {string} [props.editHref]      admin: link to edit the product
@@ -110,7 +110,7 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
       </div>
 
       <div className="mt-6 space-y-3">
-        {mode === "seller" && (
+        {mode === "buyer" && (
           <Link href={`/dashboard/orders/new?product=${encodeURIComponent(product.slug)}&qty=${qty}`} className="flex h-14 w-full items-center justify-center rounded-full bg-ink text-base font-semibold text-page transition-colors hover:bg-ink/85">
             Add to order
           </Link>
@@ -132,7 +132,7 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
             </svg>
             Download listing pack
           </a>
-          {mode === "seller" ? (
+          {mode === "buyer" ? (
             <SaveButton
               variant="button"
               productId={product._id}
@@ -147,7 +147,7 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
             </div>
           )}
         </div>
-        {mode === "seller" && (
+        {mode === "buyer" && (
           <div className="text-center [&>button]:h-auto [&>button]:w-auto [&>button]:border-0 [&>button]:bg-transparent [&>button]:text-sm [&>button]:text-muted [&>button:hover]:text-ink">
             <CopyListingButton text={listingText} />
           </div>
