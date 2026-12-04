@@ -1,15 +1,15 @@
 #!/usr/bin/env bash
-# Deploy flipbuz.com with (almost) no downtime, the same way as sellpify.com and the rankkw sites:
+# Deploy flipbaz.com with (almost) no downtime, the same way as sellpify.com and the rankkw sites:
 # the new build goes into .next-build while the live site keeps serving .next; only a complete build is swapped in,
 # then the app restarts and a check runs. A build that does not come up is rolled back by itself.
 #
-# Usage (on the server, in /www/wwwroot/flipbuz):   bash scripts/deploy.sh
+# Usage (on the server, in /www/wwwroot/flipbaz):   bash scripts/deploy.sh
 # Roll back to the previous build by hand:
-#   mv .next .next-bad && mv .next-old .next && pm2 restart flipbuz
+#   mv .next .next-bad && mv .next-old .next && pm2 restart flipbaz
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-APP=flipbuz
+APP=flipbaz
 # The port setup.sh picked, kept in .env.local (PORT="…").
 PORT=${PORT:-$(grep -m1 '^PORT=' .env.local 2>/dev/null | grep -o '[0-9]\+' || echo 4820)}
 CHECK="http://127.0.0.1:${PORT}/"
@@ -76,7 +76,7 @@ for i in $(seq 1 18); do
   if [ "$(curl -s -o /dev/null -m 15 -w '%{http_code}' "$CHECK")" = 200 ]; then ok=1; break; fi
 done
 if [ "$ok" = 1 ]; then
-  echo "OK   flipbuz answers on $CHECK. Previous build kept in .next-old."
+  echo "OK   flipbaz answers on $CHECK. Previous build kept in .next-old."
 else
   echo "!! The new build did not answer in 90 s. Rolling back to the previous build."
   pm2 logs "$APP" --err --lines 20 --nostream 2>/dev/null | tail -20 || true

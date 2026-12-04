@@ -1,23 +1,23 @@
 #!/usr/bin/env bash
-# One-time setup of flipbuz.com on 13.140.168.178, next to sellpify.com and the rankkw sites (run as root, from the
+# One-time setup of flipbaz.com on 13.140.168.178, next to sellpify.com and the rankkw sites (run as root, from the
 # cloned repo). Safe to re-run.
 #
-#   git clone https://github.com/empireonekw/flipbaz.git /www/wwwroot/flipbuz
-#   nano /www/wwwroot/flipbuz/.env.local      # paste Flip Baz's settings (same as your local .env.local), save
-#   bash /www/wwwroot/flipbuz/scripts/server/setup.sh
+#   git clone https://github.com/empireonekw/flipbaz.git /www/wwwroot/flipbaz
+#   nano /www/wwwroot/flipbaz/.env.local      # paste Flip Baz's settings (same as your local .env.local), save
+#   bash /www/wwwroot/flipbaz/scripts/server/setup.sh
 #
 # 1. Checks Node.js + PM2 (already installed for the other sites).
 # 2. Settings: sets the live site address and the proxy setting in .env.local.
 # 3. Database: moves it from MongoDB Atlas to this server's MongoDB (scripts/server/mongo-local.sh).
-# 4. Builds and starts the site as PM2 app `flipbuz` on 127.0.0.1 (first free port from 4820), started on boot.
-# 5. Puts nginx in front for flipbuz.com (Cloudflare connects on port 443, SSL/TLS mode "Full").
+# 4. Builds and starts the site as PM2 app `flipbaz` on 127.0.0.1 (first free port from 4820), started on boot.
+# 5. Puts nginx in front for flipbaz.com (Cloudflare connects on port 443, SSL/TLS mode "Full").
 # Other sites on this server are left untouched.
 set -euo pipefail
 
 main() {
 
-APP=flipbuz
-DOMAIN=${DOMAIN:-flipbuz.com}
+APP=flipbaz
+DOMAIN=${DOMAIN:-flipbaz.com}
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV_FILE="$APP_DIR/.env.local"
 

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Moves flipbuz.com's database from MongoDB Atlas to the MongoDB already running on this server (installed for
+# Moves flipbaz.com's database from MongoDB Atlas to the MongoDB already running on this server (installed for
 # sellpify.com by its scripts/server/mongo-local.sh: 127.0.0.1 only, logins required, replica set rs0). Run as root.
 # Safe to re-run. scripts/server/setup.sh runs it for you on the first setup.
 #
-#   bash /www/wwwroot/flipbuz/scripts/server/mongo-local.sh
+#   bash /www/wwwroot/flipbaz/scripts/server/mongo-local.sh
 #
-# 1. Gives Flip Baz its own database login (password in /root/.mongodb-flipbuz, root only). Its data stays in its own
+# 1. Gives Flip Baz its own database login (password in /root/.mongodb-flipbaz, root only). Its data stays in its own
 #    database (the name in MONGODB_URI, e.g. FlipBaz), never mixed with Sellpify's.
 # 2. Copies the database from the Atlas address in .env.local (copy kept in /root/mongo-backup/) and checks every
 #    collection has the same number of documents. Nothing is switched if they differ.
@@ -13,17 +13,17 @@
 #    running it is restarted and checked, and switched back to Atlas by itself if it does not come up.
 # The nightly backup (/root/mongo-backup.sh, 02:30) dumps every database on this server, Flip Baz's included.
 #
-# Back to Atlas by hand:  cp .env.local.atlas .env.local && pm2 restart flipbuz --update-env
+# Back to Atlas by hand:  cp .env.local.atlas .env.local && pm2 restart flipbaz --update-env
 set -euo pipefail
 
 main() {
 
-APP=flipbuz
+APP=flipbaz
 PORT=${PORT:-$(grep -m1 '^PORT=' "$(cd "$(dirname "$0")/../.." && pwd)/.env.local" 2>/dev/null | grep -o '[0-9]\+' || echo 4820)}
 APP_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
 ENV_FILE="$APP_DIR/.env.local"
 SERVER_CREDS=/root/.mongodb-sellpify # admin login of this server's MongoDB
-CREDS=/root/.mongodb-flipbuz
+CREDS=/root/.mongodb-flipbaz
 BACKUP_ROOT=/root/mongo-backup
 
 say()  { printf '\n\033[1;32m==> %s\033[0m\n' "$*"; }
@@ -67,7 +67,7 @@ U="$ADMIN_URI" D="$DB" mongosh --quiet --nodb --eval '
 # --------------------------------------------------------------- 1. login
 say "1/3 Login for Flip Baz"
 if [ ! -f "$CREDS" ]; then
-  printf '# Flip Baz MongoDB login (written by flipbuz scripts/server/mongo-local.sh)\nAPP_PW=%s\n' "$(openssl rand -hex 24)" > "$CREDS"
+  printf '# Flip Baz MongoDB login (written by flipbaz scripts/server/mongo-local.sh)\nAPP_PW=%s\n' "$(openssl rand -hex 24)" > "$CREDS"
 fi
 . "$CREDS"
 ADMIN_PW="$ADMIN_PW" APP_PW="$APP_PW" DB="$DB" APP="$APP" mongosh --quiet "$ADMIN_URI" --eval '
@@ -80,7 +80,7 @@ echo "OK   login '$APP' can read and write database '$DB' (only that one)"
 
 # --------------------------------------------------------------- 2. copy
 say "2/3 Copying '$DB' from Atlas"
-OUT="$BACKUP_ROOT/flipbuz-atlas-$(date +%Y%m%d-%H%M%S)"
+OUT="$BACKUP_ROOT/flipbaz-atlas-$(date +%Y%m%d-%H%M%S)"
 mkdir -p "$OUT"
 printf "uri: '%s'\n" "$CUR_URI" > "$TMP/src.yaml"
 printf "uri: '%s'\n" "$ADMIN_URI" > "$TMP/dst.yaml"

@@ -1,10 +1,10 @@
 /**
- * PM2 config for flipbuz.com on 13.140.168.178 (next to sellpify.com and the rankkw sites).
+ * PM2 config for flipbaz.com on 13.140.168.178 (next to sellpify.com and the rankkw sites).
  *
  * Its own app name and port (127.0.0.1, PORT in .env.local, picked by setup.sh), so it never touches the other sites on the server. The public reaches
  * it through nginx (scripts/server/setup.sh), which also passes the WebSocket upgrades on /socket.io/ (live chat).
  *
- *   pm2 logs flipbuz            # live logs
+ *   pm2 logs flipbaz            # live logs
  *
  * Deploys: bash scripts/deploy.sh
  */
@@ -25,7 +25,7 @@ const PORT = Number(process.env.PORT) || portFromEnvFile() || 4820;
 module.exports = {
   apps: [
     {
-      name: "flipbuz",
+      name: "flipbaz",
       // Custom server: Next.js + Socket.IO on one port (`npm start` = node server.js --production).
       script: "server.js",
       args: "--production",
