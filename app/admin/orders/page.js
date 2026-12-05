@@ -145,6 +145,10 @@ async function OrdersList({ searchParams }) {
                           {o.status === "PENDING_PAYMENT" && o.payment?.status === "PENDING" && <span className="mt-0.5 block text-[11px] text-muted">Proof to review</span>}
                           {o.refundDue && <span className="mt-0.5 block text-[11px] font-semibold text-red-700 dark:text-red-300">Refund due</span>}
                           {o.seller && o.status === "CONFIRMED" && !o.sellerConfirmedAt && <span className="mt-0.5 block text-[11px] text-muted">Seller to confirm</span>}
+                          {o.status === "IN_PRODUCTION" && o.qc?.status === "REMAKE" && <span className="mt-0.5 block text-[11px] font-semibold text-accent-800 dark:text-accent-200">Remake requested</span>}
+                          {o.status === "QC_PASSED" && (
+                            <span className="mt-0.5 block text-[11px] text-muted">{o.qc?.status === "APPROVED" ? "QC approved: ship it" : o.qc?.status === "WAITING" ? "Buyer checking QC video" : ""}</span>
+                          )}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right">
                           <Link

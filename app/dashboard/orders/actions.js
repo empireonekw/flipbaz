@@ -12,6 +12,7 @@ import { fieldErrors } from "@/lib/validators/common";
 import { logError } from "@/lib/security/log";
 import { LIMITS } from "@/lib/security/config";
 import { checkLimit } from "@/lib/security/guard";
+import { QcError, buyerQcDecision } from "@/lib/qc";
 
 /** Errors whose message we can show as-is. */
 const isUserError = (err) => err instanceof OrderError || err instanceof PaymentError || err instanceof UploadError;
@@ -137,4 +138,30 @@ export async function updateOrderSaleAction(_prev, formData) {
   revalidatePath(`/dashboard/orders/${parsed.data.orderId}`);
   revalidatePath("/dashboard/analytics");
   return { ok: "Saved.", at: Date.now() };
+}
+
+/**
+ * The buyer answers the quality-check video: approve it (the order can ship)
+ * or ask for a remake with a reason (back to production, no new payment).
+ * Fields: orderId, decision ("approve" | "remake"), note.
+ * @param {Object} _prev
+ * @param {FormData} formData
+ * @returns {Promise<{ ok?: string, error?: string }>}
+ */
+export async function qcDecisionAction(_prev, formData) {
+  const buyer = await requireBuyer("/dashboard/orders");
+  const limited = checkLimit("qc-decision", buyer.id, LIMITS.profileUpdate);
+  if (limited) return { error: limited.message };
+  const orderId = String(formData.get("orderId") ?? "");
+  const approve = formData.get("decision") === "approve";
+  try {
+    await buyerQcDecision({ orderId, buyerId: buyer.id, approve, note: String(formData.get("note") ?? "").slice(0, 600) });
+  } catch (err) {
+    if (err instanceof QcError) return { error: err.message };
+    logError("qc-decision", err);
+    return { error: "Something went wrong. Please try again." };
+  }
+  revalidatePath(`/dashboard/orders/${orderId}`);
+  revalidatePath("/dashboard", "layout");
+  return { ok: approve ? "Approved. It's being packed and shipped next." : "Remake requested. We'll send you a new video." };
 }

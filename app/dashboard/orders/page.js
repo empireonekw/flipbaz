@@ -47,6 +47,7 @@ function rowAction(o) {
   const url = `/dashboard/orders/${o._id}`;
   if (o.trackingNumber && (o.status === "SHIPPED" || o.status === "DELIVERED")) return { label: "Track", href: `${url}#tracking-heading`, strong: true };
   if (o.status === "PENDING_PAYMENT" && (o.pay === "UNPAID" || o.pay === "REJECTED")) return { label: "Pay", href: `${url}#payment-heading`, strong: true };
+  if (o.status === "QC_PASSED" && o.qc?.status === "WAITING") return { label: "Check QC video", href: `${url}#qc-heading`, strong: true };
   return { label: "View", href: url, strong: false };
 }
 

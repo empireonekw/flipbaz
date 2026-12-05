@@ -1,15 +1,18 @@
 import { connectDB } from "@/lib/db";
 import { Payment, ProductRequest, User } from "@/lib/models";
 import { getCurrentUser } from "@/lib/auth/dal";
-import { PRIVATE_FOLDERS, readUpload } from "@/lib/storage";
+import { PRIVATE_FOLDERS, isVideoName, openUploadStream, readUpload } from "@/lib/storage";
+import { canViewQcVideo } from "@/lib/qc";
 
 /**
  * GET /uploads/[folder]/[name]
  * Serves files saved by lib/storage.js. Product and category images are
  * public; payment screenshots, custom-request photos and seller ID photos
- * (CNIC + selfie) are visible only to the account that uploaded them and to admins.
+ * (ID + selfie) are visible only to the account that uploaded them and to
+ * admins; quality-check videos to that order's buyer, seller and admins.
+ * Videos are streamed with byte ranges (phones need them to play and seek).
  */
-export async function GET(_request, { params }) {
+export async function GET(request, { params }) {
   const { folder, name } = await params;
 
   if (PRIVATE_FOLDERS.includes(folder)) {
@@ -26,11 +29,38 @@ export async function GET(_request, { params }) {
             : folder === "kyc"
               ? await User.exists({
                   _id: user.id,
-                  $or: [{ "sellerVerification.cnicFront": url }, { "sellerVerification.cnicBack": url }, { "sellerVerification.selfie": url }],
+                  $or: [
+                    { "sellerVerification.idFront": url },
+                    { "sellerVerification.idBack": url },
+                    { "sellerVerification.cnicFront": url },
+                    { "sellerVerification.cnicBack": url },
+                    { "sellerVerification.selfie": url },
+                  ],
                 })
-              : null;
+              : folder === "qc"
+                ? await canViewQcVideo(url, user)
+                : null;
       if (!owns) return new Response("Not found", { status: 404 });
     }
+  }
+
+  if (isVideoName(name)) {
+    const v = await openUploadStream(folder, name, request.headers.get("range"));
+    if (!v) return new Response("Not found", { status: 404 });
+    if (v.invalidRange) return new Response(null, { status: 416, headers: { "Content-Range": `bytes */${v.size}` } });
+    return new Response(v.stream, {
+      status: v.partial ? 206 : 200,
+      headers: {
+        "Content-Type": v.contentType,
+        "Content-Length": String(v.end - v.start + 1),
+        "Accept-Ranges": "bytes",
+        ...(v.partial ? { "Content-Range": `bytes ${v.start}-${v.end}/${v.size}` } : {}),
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; media-src 'self'; sandbox",
+        "Cross-Origin-Resource-Policy": "same-origin",
+        "Cache-Control": PRIVATE_FOLDERS.includes(folder) ? "private, no-store" : "public, max-age=31536000, immutable",
+      },
+    });
   }
 
   const file = await readUpload(folder, name);

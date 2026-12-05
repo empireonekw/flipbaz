@@ -41,14 +41,15 @@ function refreshProducts(id) {
 /**
  * Add or edit one of the seller's products. Sellers don't pick the URL slug,
  * and the SKU is optional: both are generated (with a random part, so two
- * sellers' "Leather wallet" never clash). Goes live immediately when
- * "show it to buyers" is ticked.
+ * sellers' "Leather wallet" never clash). Verified sellers only; new products
+ * and key changes go to Flip Baz's review before buyers see them.
  * @param {Object} _prev
  * @param {FormData} formData
  */
 export async function saveSellerProductAction(_prev, formData) {
   const seller = await requireSeller("/seller/products");
   const raw = formToObject(formData);
+  if (seller.verification !== "APPROVED") return { error: "Verify your identity before listing products.", values: raw };
   const limited = checkLimit("seller-product", seller.id, LIMITS.listingSave);
   if (limited) return { error: limited.message, values: raw };
 
@@ -93,6 +94,7 @@ export async function saveSellerProductAction(_prev, formData) {
 /** Show / hide one of the seller's products in the catalog. */
 export async function toggleSellerProductAction(_prev, formData) {
   const seller = await requireSeller("/seller/products");
+  if (seller.verification !== "APPROVED") return { error: "Verify your identity before listing products." };
   const id = String(formData.get("id") ?? "");
   try {
     await toggleProductActive(id, seller.id);

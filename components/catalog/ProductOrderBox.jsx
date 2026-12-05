@@ -5,6 +5,7 @@ import Link from "next/link";
 import SaveButton from "./SaveButton";
 import CopyListingButton from "./CopyListingButton";
 import { formatPKR } from "@/lib/format";
+import { SERVICE_CHARGE } from "@/lib/pricing";
 
 const pill = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-[15px] font-medium transition-colors hover:bg-surface-2";
 
@@ -27,7 +28,7 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
   const [open, setOpen] = useState(false);
   const [shared, setShared] = useState(false);
   const items = product.costPrice * qty;
-  const total = items + shippingFee;
+  const total = items + SERVICE_CHARGE + shippingFee;
 
   async function share() {
     const url = window.location.href;
@@ -84,7 +85,7 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
       <div className="mt-6 border-t border-line pt-4">
         <button type="button" onClick={() => setOpen((o) => !o)} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left">
           <span className="text-[15px]">
-            Estimated total <span className="text-sm text-muted">({qty} {qty === 1 ? "unit" : "units"}, incl. shipping)</span>
+            Estimated total <span className="text-sm text-muted">({qty} {qty === 1 ? "unit" : "units"}, incl. service charge and shipping)</span>
             <svg viewBox="0 0 20 20" className={`ml-1 inline h-4 w-4 text-muted transition-transform ${open ? "rotate-180" : ""}`} fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
               <path d="m5 8 5 5 5-5" />
             </svg>
@@ -98,6 +99,10 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
                 {qty} × {formatPKR(product.costPrice)}
               </dt>
               <dd className="tabular-nums">{formatPKR(items)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-muted">Service charge (per order)</dt>
+              <dd className="tabular-nums">{formatPKR(SERVICE_CHARGE)}</dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Shipping within Pakistan (per order)</dt>

@@ -22,7 +22,7 @@ export default function NewRequestPage() {
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href="/dashboard/catalog" className="hover:text-ink hover:underline">
-              Catalog
+              Inventory
             </Link>
           </li>
           <li aria-hidden="true">›</li>

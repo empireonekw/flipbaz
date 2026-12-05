@@ -105,5 +105,7 @@ function tooMany(request, retryAfterSec, blocked) {
 
 export const config = {
   // Everything except build assets, optimised images and the committed seed images.
-  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|seed/).*)"],
+  // /api/qc-video/ is left out too: proxy buffers request bodies (max 10 MB) and a QC
+  // video is up to 50 MB. That route checks the session, rate limit and IP block itself.
+  matcher: ["/((?!_next/static|_next/image|favicon\\.ico|seed/|api/qc-video/).*)"],
 };

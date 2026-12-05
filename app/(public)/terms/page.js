@@ -86,7 +86,7 @@ export default function TermsPage() {
       body: [
         { list: [
           "A seller account lets you list your own products on Flip Baz for our buyers. Listing is free for now; we will give you notice before any fee is introduced.",
-          "Before you can list, you must verify your identity with your own valid CNIC (front and back photos) and a live selfie. We may approve or decline a verification and ask for new photos. Using someone else's CNIC is not allowed.",
+          "Before you can list, you must verify your identity with your own valid CNIC, driving licence or passport (photos of the front and back, or the passport photo page) and a live selfie. We may approve or decline a verification and ask for new photos. Using someone else's ID is not allowed.",
           "You are responsible for your products: they must be genuine, legal to sell, described honestly and match their photos. You ship each paid order to the customer within the dispatch time you set and add the courier and tracking number.",
           "Flip Baz may hide products or suspend a seller account that breaks these terms, receives repeated complaints or fails to ship paid orders.",
         ] },

@@ -22,7 +22,7 @@ export default function PrivacyPage() {
           "Account details: your name, email, phone and WhatsApp number, city, store name and the marketplaces you sell on.",
           "Your customers' delivery details that you enter when placing an order: name, phone, address, city, postcode and country.",
           "Payment records: amount, method, transaction ID and, for manual payments, the receipt screenshot you upload.",
-          "Seller accounts only: your CNIC number, photos of the front and back of your CNIC and a live selfie, used to verify your identity before you can list products.",
+          "Seller accounts only: the number and photos of your ID document (CNIC or driving licence front and back, or your passport photo page) and a live selfie, used to verify your identity before you can list products.",
           "Messages you send us through the contact form, support chat or custom-request and service forms, including any photos you attach.",
           "Technical data needed to run and protect the website, such as your IP address, browser type and the pages requested.",
         ] },
@@ -31,8 +31,8 @@ export default function PrivacyPage() {
     {
       heading: "Seller identity verification",
       body: [
-        "Before a seller account can list products, we check that the seller is a real person and the owner of the CNIC they give us. The CNIC photos and selfie are stored privately: only you and authorised Flip Baz staff can view them, they are never shown to buyers or other users, and they are used only for verification, fraud prevention and legal obligations.",
-        "If you close your seller account, we delete the CNIC photos and selfie once we no longer need them for those purposes, unless the law requires us to keep them longer.",
+        "Before a seller account can list products, we check that the seller is a real person and the owner of the ID document they give us. The ID photos and selfie are stored privately: only you and authorised Flip Baz staff can view them, they are never shown to buyers or other users, and they are used only for verification, fraud prevention and legal obligations.",
+        "If you close your seller account, we delete the ID photos and selfie once we no longer need them for those purposes, unless the law requires us to keep them longer.",
       ],
     },
     {
@@ -46,7 +46,7 @@ export default function PrivacyPage() {
       body: [
         { list: [
           "To create and manage your account and membership.",
-          "To verify the identity of sellers (CNIC and live selfie) and prevent fraud.",
+          "To verify the identity of sellers (ID document and live selfie) and prevent fraud.",
           "To process and deliver orders to your customers and keep you updated on their status.",
           "To verify payments, issue refunds and keep financial records.",
           "To answer your questions and provide support.",

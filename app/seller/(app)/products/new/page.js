@@ -5,12 +5,13 @@ import { saveSellerProductAction } from "../../actions";
 import { requireSeller } from "@/lib/auth/dal";
 import { listCategoriesForForm } from "@/lib/seller";
 import { MAX_PRODUCT_IMAGES } from "@/lib/admin/products";
-import { SellerHeader, card } from "../../ui";
+import { SellerHeader, VerifyIdentityNotice, card } from "../../ui";
 
 export const metadata = { title: "Add product" };
 
 async function NewProduct() {
-  await requireSeller("/seller/products/new");
+  const seller = await requireSeller("/seller/products/new");
+  if (seller.verification !== "APPROVED") return <VerifyIdentityNotice status={seller.verification} />;
   const categories = await listCategoriesForForm();
   if (!categories.length) return <p className="text-muted">Categories aren&apos;t set up yet. Please contact Flip Baz support.</p>;
   return (
@@ -27,7 +28,7 @@ export default function NewSellerProductPage() {
         ← My products
       </Link>
       <div className="mt-3">
-        <SellerHeader title="Add a product" description="Buyers see it in the Flip Baz catalog as soon as you save it (with “Show it to buyers” ticked)." />
+        <SellerHeader title="Add a product" description="Flip Baz reviews it (usually within a working day), then buyers can see and order it." />
         <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface-2" />}>
           <NewProduct />
         </Suspense>

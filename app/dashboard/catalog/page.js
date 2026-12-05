@@ -10,7 +10,7 @@ import { countActiveProducts, getPreviewProducts, listCategories, listProducts, 
 import { getSavedProductIds } from "@/lib/listings";
 import { getMemberAccess } from "@/lib/membership";
 
-export const metadata = { title: "Catalog" };
+export const metadata = { title: "Inventory" };
 
 const BASE = "/dashboard/catalog";
 const one = (v) => (Array.isArray(v) ? v[0] : v) || undefined;
@@ -102,7 +102,7 @@ export default function DashboardCatalogPage({ searchParams }) {
       <DashboardBanner />
       <div className="mb-5 flex items-start justify-between gap-3">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight">Catalog</h1>
+          <h1 className="text-2xl font-semibold tracking-tight">Inventory</h1>
           <p className="mt-1 text-sm text-muted">Prices are what you pay us. You set your own selling price.</p>
         </div>
         <Link

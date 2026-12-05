@@ -7,10 +7,12 @@ import RefundForm from "./RefundForm";
 import { adminCard } from "@/components/admin/AdminUI";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import OrderTimeline from "@/components/orders/OrderTimeline";
+import OrderProgress from "@/components/orders/OrderProgress";
+import QcPanel from "@/components/orders/QcPanel";
 import { requireAdmin } from "@/lib/auth/dal";
 import { COURIERS, allowedNextStatuses, getOrder } from "@/lib/admin/orders";
 import { formatDateTime, formatPKR } from "@/lib/format";
-import { PAYMENT_METHOD_LABELS } from "@/lib/models/constants";
+import { ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/models/constants";
 import { isInternational } from "@/lib/shipping";
 
 export const metadata = { title: "Order · Admin" };
@@ -38,9 +40,11 @@ async function AdminOrder({ params }) {
         <OrderStatusBadge status={order.status} />
       </div>
       <p className="mt-1 text-sm text-muted">
-        Placed {formatDateTime(order.createdAt)} · {order.marketplace}
+        Ordered {formatDateTime(order.createdAt)} · {order.marketplace}
         {order.marketplaceOrderRef ? ` ${order.marketplaceOrderRef}` : ""}
       </p>
+
+      {order.status !== "CANCELLED" && <OrderProgress status={order.status} className={`${adminCard} mt-5`} />}
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
@@ -66,6 +70,11 @@ async function AdminOrder({ params }) {
             <p className="rounded-xl border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-accent-900 dark:border-accent-900 dark:bg-accent-900/20 dark:text-accent-100">
               Waiting for the seller to confirm this order.
             </p>
+          )}
+          {/* Flip Baz's own products: we upload the QC video. Seller orders: the seller does, but an admin can too. */}
+          <QcPanel order={order} canUpload />
+          {order.status === "QC_PASSED" && order.qc?.status === "WAITING" && (
+            <p className="text-sm text-muted">Shipping before the buyer approves the video needs a note (e.g. the buyer approved it on WhatsApp).</p>
           )}
           <section aria-labelledby="update-heading" className={`${adminCard} border-brand-200 dark:border-brand-800`}>
             <h2 id="update-heading" className="mb-4 text-base font-semibold">
@@ -102,6 +111,12 @@ async function AdminOrder({ params }) {
                 <dt className="text-muted">Subtotal</dt>
                 <dd>{formatPKR(order.subtotal)}</dd>
               </div>
+              {order.serviceCharge > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-muted">Service charge (Flip Baz)</dt>
+                  <dd>{formatPKR(order.serviceCharge)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt className="text-muted">Shipping</dt>
                 <dd>{formatPKR(order.shippingFee)}</dd>
@@ -213,10 +228,12 @@ async function AdminOrder({ params }) {
                     <dt className="text-muted">Items</dt>
                     <dd className="tabular-nums">{formatPKR(order.sellerEarning.items)}</dd>
                   </div>
-                  <div className="flex justify-between">
-                    <dt className="text-muted">Flip Baz fee ({order.sellerEarning.rate}%)</dt>
-                    <dd className="font-medium tabular-nums text-brand-700 dark:text-brand-400">{formatPKR(order.sellerEarning.commission)}</dd>
-                  </div>
+                  {order.sellerEarning.commission > 0 && (
+                    <div className="flex justify-between">
+                      <dt className="text-muted">Flip Baz fee{order.sellerEarning.rate ? ` (${order.sellerEarning.rate}%)` : ""}</dt>
+                      <dd className="font-medium tabular-nums text-brand-700 dark:text-brand-400">{formatPKR(order.sellerEarning.commission)}</dd>
+                    </div>
+                  )}
                   <div className="flex justify-between">
                     <dt className="text-muted">Shipping to seller</dt>
                     <dd className="tabular-nums">{formatPKR(order.sellerEarning.shipping)}</dd>
@@ -248,7 +265,7 @@ async function AdminOrder({ params }) {
             <ul className="mt-4 space-y-1 border-t border-line pt-3 text-xs text-muted">
               {order.statusHistory.map((h, i) => (
                 <li key={i}>
-                  {formatDateTime(h.at)}: {h.status.replace("_", " ").toLowerCase()} by {h.changedBy?.name ?? "system"}
+                  {formatDateTime(h.at)}: {(ORDER_STATUS_LABELS[h.status] ?? h.status).toLowerCase()} by {h.changedBy?.name ?? "system"}
                   {h.note ? `, "${h.note}"` : ""}
                 </li>
               ))}

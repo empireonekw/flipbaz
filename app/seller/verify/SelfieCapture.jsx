@@ -9,15 +9,23 @@ import { compressImage } from "@/components/ui/compressImage";
 import CnicPhoto from "@/components/seller/CnicPhoto";
 import { submitVerificationAction } from "./actions";
 
+const ID_TYPES = [
+  { value: "CNIC", label: "CNIC", number: "CNIC number", placeholder: "12345-1234567-1", front: "CNIC front", frontHint: "The side with your photo", back: "CNIC back" },
+  { value: "DRIVING_LICENSE", label: "Driving licence", number: "Licence number", placeholder: "As printed on the licence", front: "Licence front", frontHint: "The side with your photo", back: "Licence back" },
+  { value: "PASSPORT", label: "Passport", number: "Passport number", placeholder: "e.g. AB1234567", front: "Passport photo page", frontHint: "The page with your photo and details", back: null },
+];
+
 /**
- * Live selfie with the device camera (front camera on phones). There is no
- * "choose from gallery" option on purpose: the photo must be taken now, while
- * doing the random pose in `challenge`. With `needCnic` (after a rejection)
- * the CNIC number and photos are asked for again in the same form.
+ * Seller identity check in one form: (1) choose an ID (CNIC, driving licence
+ * or passport), (2) photos of it (front + back; passport photo page only),
+ * (3) a live selfie with the device camera (front camera on phones). There is
+ * no "choose from gallery" for the selfie on purpose: it must be taken now,
+ * doing the random pose in `challenge`. Without `needId` (an older sign-up
+ * that already sent its CNIC) only the selfie is asked for.
  *
- * @param {{ challenge: string, needCnic: boolean, cnicNumber?: string }} props
+ * @param {{ challenge: string, needId: boolean, idType?: string, idNumber?: string }} props
  */
-export default function SelfieCapture({ challenge, needCnic, cnicNumber = "" }) {
+export default function SelfieCapture({ challenge, needId, idType: startType = "CNIC", idNumber = "" }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(submitVerificationAction, {});
   const videoRef = useRef(null);
@@ -26,6 +34,8 @@ export default function SelfieCapture({ challenge, needCnic, cnicNumber = "" }) 
   const [shot, setShot] = useState(null); // { blob, url }
   const [preparing, setPreparing] = useState(false);
   const busy = isPending || preparing;
+  const [idType, setIdType] = useState(startType);
+  const doc = ID_TYPES.find((t) => t.value === idType) ?? ID_TYPES[0];
   const errors = state.errors ?? {};
 
   const stop = () => {
@@ -85,9 +95,10 @@ export default function SelfieCapture({ challenge, needCnic, cnicNumber = "" }) 
     if (!shot) return;
     const fd = new FormData(e.currentTarget);
     fd.set("selfie", new File([shot.blob], "selfie.jpg", { type: "image/jpeg" }));
-    if (needCnic) {
+    if (needId) {
       setPreparing(true);
-      for (const key of ["cnicFront", "cnicBack"]) {
+      if (!doc.back) fd.delete("idBack");
+      for (const key of ["idFront", "idBack"]) {
         const f = fd.get(key);
         if (f && typeof f === "object" && f.size) fd.set(key, await compressImage(f));
       }
@@ -101,20 +112,45 @@ export default function SelfieCapture({ challenge, needCnic, cnicNumber = "" }) 
       {state.error && <Alert tone="error">{state.error}</Alert>}
       <input type="hidden" name="selfieChallenge" value={challenge} />
 
-      {needCnic && (
+      {needId && (
         <fieldset className="space-y-4 rounded-xl border border-line p-4">
-          <legend className="px-1 text-sm font-semibold">Your CNIC</legend>
-          <Field label="CNIC number" name="cnicNumber" inputMode="numeric" required placeholder="12345-1234567-1" maxLength={15} defaultValue={cnicNumber} error={errors.cnicNumber} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <CnicPhoto name="cnicFront" label="CNIC front" hint="The side with your photo" />
-            <CnicPhoto name="cnicBack" label="CNIC back" hint="Make sure all text is readable" />
+          <legend className="px-1 text-sm font-semibold">1. Your ID document</legend>
+          <div role="radiogroup" aria-label="ID document" className="grid grid-cols-3 gap-2">
+            {ID_TYPES.map((t) => (
+              <label
+                key={t.value}
+                className={`flex cursor-pointer items-center justify-center rounded-lg border px-2 py-2.5 text-center text-sm font-medium focus-within:ring-2 focus-within:ring-brand-500 ${
+                  idType === t.value ? "border-ink bg-surface text-ink" : "border-line text-muted hover:bg-surface-2"
+                }`}
+              >
+                <input type="radio" name="idType" value={t.value} checked={idType === t.value} onChange={() => setIdType(t.value)} className="sr-only" />
+                {t.label}
+              </label>
+            ))}
           </div>
+          <Field
+            key={doc.value}
+            label={doc.number}
+            name="idNumber"
+            inputMode={doc.value === "CNIC" ? "numeric" : "text"}
+            autoComplete="off"
+            required
+            placeholder={doc.placeholder}
+            maxLength={30}
+            defaultValue={doc.value === startType ? idNumber : ""}
+            error={errors.idNumber}
+          />
+          <div className={`grid grid-cols-1 gap-4 ${doc.back ? "sm:grid-cols-2" : ""}`}>
+            <CnicPhoto key={`${doc.value}-front`} name="idFront" label={doc.front} hint={doc.frontHint} />
+            {doc.back && <CnicPhoto key={`${doc.value}-back`} name="idBack" label={doc.back} hint="Make sure all text is readable" />}
+          </div>
+          <p className="text-xs text-muted">Only the Flip Baz team sees these photos.</p>
         </fieldset>
       )}
 
       <section aria-labelledby="selfie-heading" className="rounded-xl border border-line p-4">
         <h2 id="selfie-heading" className="text-sm font-semibold">
-          Live selfie
+          {needId ? "2. Live selfie" : "Live selfie"}
         </h2>
         <p className="mt-1 text-sm text-muted">
           Face the camera in good light, with your face fully visible, and{" "}

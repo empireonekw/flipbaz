@@ -47,7 +47,7 @@ function Profit({ profit }) {
 
   const tiles = [
     { label: "Your sales", value: formatPKR(profit.revenue), sub: "What customers paid you" },
-    { label: "Flip Baz cost", value: formatPKR(profit.cost), sub: "Products + shipping" },
+    { label: "Flip Baz cost", value: formatPKR(profit.cost), sub: "Products, service charge + shipping" },
     { label: "Marketplace fees", value: formatPKR(profit.fees), sub: "As you entered them" },
     { label: "Profit", value: formatPKR(profit.profit), sub: profit.margin == null ? "" : `${pct(profit.margin)} margin`, strong: true },
   ];

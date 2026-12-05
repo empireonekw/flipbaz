@@ -14,6 +14,7 @@ export const metadata = { title: "Sellers · Admin" };
 
 /** Verification badge per status. */
 const VERIFY = {
+  NOT_STARTED: { label: "ID not sent yet", cls: "bg-surface-2 text-muted" },
   SELFIE_NEEDED: { label: "Selfie not taken yet", cls: "bg-surface-2 text-muted" },
   PENDING: { label: "Verification to review", cls: "bg-accent-100 text-accent-800 dark:bg-accent-900/40 dark:text-accent-200" },
   APPROVED: { label: "Verified", cls: "bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300" },
@@ -50,7 +51,7 @@ async function Sellers({ searchParams }) {
                 <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
                   {s.storeName || s.name}
                   {(() => {
-                    const b = VERIFY[s.sellerVerification?.status ?? "SELFIE_NEEDED"];
+                    const b = VERIFY[s.sellerVerification?.status ?? "NOT_STARTED"];
                     return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${b.cls}`}>{b.label}</span>;
                   })()}
                   {s.isActive === false && <span className="ml-2 rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-800 dark:bg-red-950/50 dark:text-red-200">Disabled</span>}
