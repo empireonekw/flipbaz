@@ -25,6 +25,7 @@ export const BUYER_NAV_BOTTOM = [{ href: "/dashboard/profile", label: "Settings"
 export const SELLER_NAV = [
   { href: "/seller", label: "Home", icon: "home", exact: true },
   { href: "/seller/orders", label: "Orders", icon: "orders" },
+  { href: "/seller/earnings", label: "Earnings", icon: "wallet" },
   { href: "/seller/products", label: "My products", icon: "box", not: ["/seller/products/new"] },
   { href: "/seller/products/new", label: "Add product", icon: "plus", exact: true },
 ];

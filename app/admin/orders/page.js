@@ -143,6 +143,8 @@ async function OrdersList({ searchParams }) {
                         <td className="whitespace-nowrap px-3 py-3">
                           <OrderStatusBadge status={o.status} />
                           {o.status === "PENDING_PAYMENT" && o.payment?.status === "PENDING" && <span className="mt-0.5 block text-[11px] text-muted">Proof to review</span>}
+                          {o.refundDue && <span className="mt-0.5 block text-[11px] font-semibold text-red-700 dark:text-red-300">Refund due</span>}
+                          {o.seller && o.status === "CONFIRMED" && !o.sellerConfirmedAt && <span className="mt-0.5 block text-[11px] text-muted">Seller to confirm</span>}
                         </td>
                         <td className="whitespace-nowrap px-4 py-3 text-right">
                           <Link

@@ -32,7 +32,11 @@ async function Orders({ searchParams }) {
 
       {items.length === 0 ? (
         <p className="rounded-2xl border border-dashed border-line p-10 text-center text-sm text-muted">
-          {tab === "ship" ? "Nothing to ship right now. New orders appear here once the buyer's payment is confirmed." : "No orders in this tab."}
+          {tab === "confirm"
+            ? "No new orders to confirm. They appear here once Flip Baz confirms the buyer's payment."
+            : tab === "ship"
+              ? "Nothing to ship right now. Confirm new orders first, then they move here."
+              : "No orders in this tab."}
         </p>
       ) : (
         <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-surface">
@@ -51,7 +55,13 @@ async function Orders({ searchParams }) {
                   </span>
                 </span>
                 <span className="hidden text-sm font-semibold tabular-nums sm:block">{formatPKR(o.subtotal)}</span>
-                <OrderStatusBadge status={o.status} />
+                {o.status === "CONFIRMED" && !o.sellerConfirmedAt ? (
+                  <span className="shrink-0 rounded-full bg-accent-100 px-2.5 py-0.5 text-xs font-semibold text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">
+                    Confirm now
+                  </span>
+                ) : (
+                  <OrderStatusBadge status={o.status} />
+                )}
               </Link>
             </li>
           ))}

@@ -6,8 +6,10 @@ import { revalidatePath } from "next/cache";
 import { requireSeller } from "@/lib/auth/dal";
 import { AdminError } from "@/lib/admin/common";
 import { saveProduct, toggleProductActive } from "@/lib/admin/products";
-import { updateOrder } from "@/lib/admin/orders";
+import { sellerRespondToOrder, updateOrder } from "@/lib/admin/orders";
 import { getSellerProduct } from "@/lib/seller";
+import { savePayoutAccount } from "@/lib/payouts";
+import { z } from "zod";
 import { markAllNotificationsRead } from "@/lib/notifications";
 import { slugify } from "@/lib/format";
 import { UploadError } from "@/lib/storage";
@@ -137,4 +139,68 @@ export async function markSellerUpdatesReadAction() {
   await markAllNotificationsRead(seller.id);
   revalidatePath("/seller", "layout");
   return { ok: "Done" };
+}
+
+/**
+ * Confirm a paid order (you'll fulfil it) or decline it with a reason, which
+ * cancels it and gets the buyer refunded by Flip Baz.
+ * @param {Object} _prev
+ * @param {FormData} formData  { orderId, decision: "confirm"|"decline", reason }
+ */
+export async function respondToOrderAction(_prev, formData) {
+  const seller = await requireSeller("/seller/orders");
+  const orderId = String(formData.get("orderId") ?? "");
+  const decision = String(formData.get("decision") ?? "");
+  const reason = String(formData.get("reason") ?? "").slice(0, 500);
+  if (!/^[a-f0-9]{24}$/i.test(orderId) || !["confirm", "decline"].includes(decision)) return { error: "Invalid request." };
+
+  const limited = checkLimit("seller-order", seller.id, LIMITS.orderPlace);
+  if (limited) return { error: limited.message, reason };
+
+  try {
+    await sellerRespondToOrder({ orderId, sellerId: seller.id, accept: decision === "confirm", reason });
+  } catch (err) {
+    if (err instanceof AdminError) return { error: err.message, reason };
+    logError("seller-order-respond", err);
+    return { error: GENERIC_ERROR, reason };
+  }
+  revalidatePath("/seller", "layout");
+  revalidatePath(`/seller/orders/${orderId}`);
+  return { ok: decision === "confirm" ? "Order confirmed. You can prepare and ship it now." : "Order declined. Flip Baz will refund the buyer." };
+}
+
+const payoutAccountSchema = z
+  .object({
+    method: z.enum(["JAZZCASH", "EASYPAISA", "BANK_TRANSFER"], { message: "Choose how you want to be paid" }),
+    accountTitle: z.string().trim().min(3, { message: "Enter the account holder's name" }).max(80),
+    accountNumber: z
+      .string()
+      .trim()
+      .transform((v) => v.replace(/[\s-]/g, ""))
+      .refine((v) => /^[A-Za-z0-9]{8,34}$/.test(v), { message: "Enter the mobile account number or IBAN / account number" }),
+    bankName: z.string().trim().max(80).optional().default(""),
+  })
+  .refine((d) => d.method !== "BANK_TRANSFER" || d.bankName.length >= 2, { path: ["bankName"], message: "Enter the bank name" });
+
+/**
+ * Save where Flip Baz sends this seller's earnings.
+ * @param {Object} _prev
+ * @param {FormData} formData
+ */
+export async function savePayoutAccountAction(_prev, formData) {
+  const seller = await requireSeller("/seller/earnings");
+  const raw = formToObject(formData);
+  const values = { method: String(raw.method ?? ""), accountTitle: String(raw.accountTitle ?? ""), accountNumber: String(raw.accountNumber ?? ""), bankName: String(raw.bankName ?? "") };
+  const limited = checkLimit("profile", seller.id, LIMITS.profileUpdate);
+  if (limited) return { error: limited.message, values };
+  const parsed = payoutAccountSchema.safeParse(values);
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
+  try {
+    await savePayoutAccount(seller.id, parsed.data);
+  } catch (err) {
+    logError("seller-payout-account", err);
+    return { error: GENERIC_ERROR, values };
+  }
+  revalidatePath("/seller/earnings");
+  return { ok: "Payout account saved." };
 }

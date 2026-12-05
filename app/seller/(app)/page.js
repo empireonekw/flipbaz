@@ -52,15 +52,19 @@ async function Home({ searchParams }) {
 
       {sp.welcome && (
         <Alert tone="success" className="mb-5">
-          Your seller account is ready. Add your first product: it shows in the Flip Baz catalog straight away, and you&apos;ll see orders here once a buyer pays for one.
+          Your seller account is ready. Add your first product: Flip Baz reviews it (usually within a working day), then buyers can order it. You&apos;ll see orders here once a buyer pays.
         </Alert>
       )}
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Stat label="To ship" value={h.toShip} sub="Paid, waiting for you" href="/seller/orders?tab=ship" icon="box" />
+        {h.toConfirm > 0 ? (
+          <Stat label="To confirm" value={h.toConfirm} sub="New paid orders: confirm or decline" href="/seller/orders?tab=confirm" icon="bell" />
+        ) : (
+          <Stat label="To ship" value={h.toShip} sub="Confirmed, waiting for you" href="/seller/orders?tab=ship" icon="box" />
+        )}
         <Stat label="Shipped" value={h.shipped} sub="On the way" href="/seller/orders?tab=shipped" icon="truck" />
         <Stat label="Sales this month" value={formatPKR(h.monthSales)} sub={`${h.monthOrders} ${h.monthOrders === 1 ? "order" : "orders"}`} icon="trend" />
-        <Stat label="Products" value={h.products} sub={`${h.activeProducts} visible to buyers`} href="/seller/products" icon="catalog" />
+        <Stat label="Products" value={h.products} sub={h.inReview ? `${h.activeProducts} live · ${h.inReview} in review` : `${h.activeProducts} live for buyers`} href="/seller/products" icon="catalog" />
       </div>
 
       <section aria-labelledby="recent-heading" className={`${card} mt-5`}>

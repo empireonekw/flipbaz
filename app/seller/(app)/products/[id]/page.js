@@ -7,7 +7,7 @@ import Alert from "@/components/ui/Alert";
 import { requireSeller } from "@/lib/auth/dal";
 import { getSellerProduct, listCategoriesForForm } from "@/lib/seller";
 import { MAX_PRODUCT_IMAGES } from "@/lib/admin/products";
-import { SellerHeader, card } from "../../ui";
+import { ProductStateBadge, SellerHeader, card } from "../../ui";
 
 export const metadata = { title: "Edit product" };
 
@@ -25,18 +25,30 @@ async function EditProduct({ params, searchParams }) {
         title={product.title}
         description={`SKU ${product.sku}`}
         action={
-          product.active ? (
-            <Link href={`/catalog/${product.slug}`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
-              View in catalog ↗
-            </Link>
-          ) : (
-            <span className="text-sm font-semibold text-muted">Hidden from buyers</span>
-          )
+          <span className="flex items-center gap-3">
+            <ProductStateBadge product={product} />
+            {product.active && product.reviewStatus !== "PENDING" && product.reviewStatus !== "REJECTED" && (
+              <Link href={`/catalog/${product.slug}`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
+                View in catalog ↗
+              </Link>
+            )}
+          </span>
         }
       />
+      {product.reviewStatus === "PENDING" && (
+        <Alert tone="info" className="mb-4">
+          Flip Baz is reviewing this product, usually within a working day. It shows to buyers once approved. Changing the title, price, photos or
+          description sends it for review again.
+        </Alert>
+      )}
+      {product.reviewStatus === "REJECTED" && (
+        <Alert tone="error" className="mb-4">
+          <strong>Needs changes:</strong> {product.reviewNote || "See the note from Flip Baz."} Edit the product below and save; it goes back for review.
+        </Alert>
+      )}
       {one(sp.saved) && (
         <Alert tone="success" className="mb-4">
-          Saved.{product.active ? " It's live in the catalog." : ""}
+          Saved.{product.reviewStatus === "PENDING" ? " Sent to Flip Baz for review." : product.active ? " It's live in the catalog." : ""}
         </Alert>
       )}
       <div className={card}>

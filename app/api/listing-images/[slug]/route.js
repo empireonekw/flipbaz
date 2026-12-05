@@ -1,6 +1,6 @@
 import { zipSync } from "fflate";
 import { connectDB } from "@/lib/db";
-import { Product } from "@/lib/models";
+import { LIVE_PRODUCT, Product } from "@/lib/models";
 import { getMemberAccess } from "@/lib/membership";
 import { LIMITS } from "@/lib/security/config";
 import { hit } from "@/lib/security/limiter";
@@ -55,7 +55,7 @@ export async function GET(request, { params }) {
   }
 
   await connectDB();
-  const product = await Product.findOne({ slug, active: true }).select("slug images").lean();
+  const product = await Product.findOne({ slug, ...LIVE_PRODUCT }).select("slug images").lean();
   if (!product) return Response.json({ error: "Product not found." }, { status: 404 });
 
   const origin = new URL(request.url).origin;
