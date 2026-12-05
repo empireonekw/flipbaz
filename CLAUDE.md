@@ -41,10 +41,14 @@ original. Never copy their text or assets.
   (in memory, last 5 min, resets on restart; also keeps the last server errors/warnings). Areas and
   map layout live in `lib/monitor/topology.js`; service checks + statuses in `lib/monitor/health.js`;
   the page polls `/admin/system/data` (admin only, not counted as traffic) every 5 s.
-- Buyer app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`); Home
+- Buyer app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`; the
+  menu calls `/dashboard/catalog` "Inventory" and `/dashboard/services` "Store management"); Home
   data in `lib/buyer.js`; Updates feed = `Notification` model via `lib/notifications.js`.
-- Seller app (`app/seller/`, same shell with `area="seller"`): data in `lib/seller.js`. Sellers verify
-  first (CNIC + live selfie, `/seller/verify`). A seller's products have `Product.seller` and start
+- Seller app (`app/seller/`, same shell with `area="seller"`): data in `lib/seller.js`. Sign-up
+  asks no ID; sellers use their dashboard right away, but adding/editing products needs an
+  APPROVED identity check (`lib/seller-verification.js`, `/seller/verify`): CNIC or driving
+  licence (front + back) or passport (photo page), then a live selfie, then admin review in
+  Admin → Sellers. A seller's products have `Product.seller` and start
   `reviewStatus: PENDING`; the admin approves/rejects them in Admin → Product reviews
   (`/admin/reviews`, `reviewProduct` in `lib/admin/products.js`). Editing title, description,
   prices, category or photos sends it back to review. Every buyer-facing product query must use
@@ -54,9 +58,19 @@ original. Never copy their text or assets.
   reason (`sellerRespondToOrder` in `lib/admin/orders.js`); a decline cancels it and sets
   `refundDue`, and the admin records the refund on the order page. Confirmed orders move forward
   to SHIPPED/DELIVERED with courier + tracking (no cancelling). Admin → Sellers lists them.
-- Seller money: buyers pay Flip Baz. At payment approval `Order.sellerEarning` is fixed
-  (`lib/marketplace.js`: fee = SELLER_COMMISSION_PERCENT, default 10, of the product price only;
-  shipping goes to the seller in full). On delivery `payoutAvailableAt` = delivery +
+- Order flow (all orders): the buyer pays first (PENDING_PAYMENT); approval = "Placed"
+  (CONFIRMED) → In production → Quality check (QC_PASSED) → Shipped → Delivered, one step at a
+  time. Quality check is reached only by uploading a QC video (`lib/qc.js`, raw-body upload to
+  `app/api/qc-video/[orderId]`, up to 50 MB, streamed to `storage/uploads/qc`; that path is
+  excluded from proxy.js because proxy buffers max 10 MB, and nginx allows 55m there). The
+  shipper uploads it (seller for their orders, admin for Flip Baz's); the buyer approves it or
+  asks for a remake (back to In production, no new payment). Sellers ship only after approval;
+  admins can ship without it with a note. `OrderProgress` shows the 5 steps.
+- Money: every order carries Flip Baz's fixed service charge (`Order.serviceCharge`,
+  `SERVICE_CHARGE` in `lib/pricing.js`, env NEXT_PUBLIC_SERVICE_CHARGE, default 299) as its own
+  line: total = subtotal + service charge + shipping. Buyers pay Flip Baz. Sellers get their full
+  product price + shipping: `Order.sellerEarning` is fixed at payment approval
+  (`lib/marketplace.js`; older orders may carry a % commission). On delivery `payoutAvailableAt` = delivery +
   SELLER_PAYOUT_HOLD_DAYS (default 7). Sellers set a payout account and see totals on
   `/seller/earnings`; the admin pays due sellers in Admin → Seller payouts (`/admin/payouts`,
   `lib/payouts.js`), which creates a `SellerPayout` and claims the orders so nothing is paid twice.
@@ -74,11 +88,12 @@ original. Never copy their text or assets.
   buyer pays), suggestedRetailPrice, sizes[], colors[], processingDays, active.
   Text index on title/description. Profit estimate = suggestedRetailPrice − costPrice − shipping
 - Order: buyer (the member who placed it), seller (SELLER who ships it, null = Flip Baz), items[] (product, title snapshot, qty, variant, unitPrice), customerName,
-  customerPhone, address, city, marketplace, marketplaceOrderRef, shippingFee, total, payment,
+  customerPhone, address, city, marketplace, marketplaceOrderRef, serviceCharge, shippingFee, total, payment,
   status (PENDING_PAYMENT → CONFIRMED → IN_PRODUCTION → QC_PASSED → SHIPPED → DELIVERED, or
   CANCELLED), courier, trackingNumber, notes, statusHistory[] (status, note, changedBy, at),
   sellerConfirmedAt, declineReason, refundDue/refundedAt/refundNote, sellerEarning
-  (rate, items, commission, shipping, net), payoutAvailableAt, payout
+  (items, commission (0 now), shipping, net), payoutAvailableAt, payout,
+  qc (video, uploadedAt, uploadedBy, status WAITING/APPROVED/REMAKE, note, decidedAt, rounds)
 - SellerPayout: seller, orders[], amount, commission, method, account snapshot, reference, note,
   paidBy, paidAt (User also has payoutAccount; Product has reviewStatus/reviewNote/submittedAt/reviewedAt)
 - ContactMessage: name, email, phone, message, read

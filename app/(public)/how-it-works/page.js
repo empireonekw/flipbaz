@@ -8,10 +8,10 @@ export const metadata = {
 };
 
 const orderJourney = [
-  { status: "Awaiting payment", body: "You place the order and upload proof of payment for the item and shipping." },
-  { status: "Confirmed", body: "We verify your payment and line the order up with the right maker." },
+  { status: "Awaiting payment", body: "You send the order with proof of payment for the item, our service charge and shipping." },
+  { status: "Placed", body: "We verify your payment, then the order is placed and lined up with the right maker." },
   { status: "In production", body: "The item is made or pulled from stock and prepared for your buyer." },
-  { status: "Quality checked", body: "We inspect finish, sizing and faults before anything leaves." },
+  { status: "Quality check", body: "We inspect finish, sizing and faults and send you a video. Approve it, or ask for a remake at no extra cost." },
   { status: "Shipped", body: "The parcel goes to your customer by courier, local or international. You get the tracking number." },
   { status: "Delivered", body: "Your customer receives it. You keep the profit and the happy review." },
 ];

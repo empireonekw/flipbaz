@@ -7,6 +7,9 @@ import SaleForm from "./SaleForm";
 import CancelOrderButton from "./CancelOrderButton";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import OrderTimeline from "@/components/orders/OrderTimeline";
+import OrderProgress from "@/components/orders/OrderProgress";
+import { QcVideo } from "@/components/orders/QcPanel";
+import QcReview from "./QcReview";
 import CopyText from "@/components/dashboard/CopyText";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import Alert from "@/components/ui/Alert";
@@ -93,13 +96,13 @@ async function OrderDetail({ params, searchParams }) {
         <OrderStatusBadge status={order.status} />
       </div>
       <p className="mt-1 text-sm text-muted">
-        Placed {formatDateTime(order.createdAt)} · {order.marketplace}
+        Ordered {formatDateTime(order.createdAt)} · {order.marketplace}
         {order.marketplaceOrderRef ? ` order ${order.marketplaceOrderRef}` : ""}
       </p>
 
       {one(sp.placed) && (
         <Alert tone="success" className="mt-5">
-          <strong>Order placed.</strong> We&apos;ll verify your payment and start production. Track every step here.
+          <strong>Order sent.</strong> Once we approve your payment it&apos;s placed and production starts. Track every step here.
         </Alert>
       )}
       {one(sp.paid) && payment?.status === "PENDING" && (
@@ -108,8 +111,32 @@ async function OrderDetail({ params, searchParams }) {
         </Alert>
       )}
 
+      {order.status !== "CANCELLED" && (
+        <div className={`${card} mt-5`}>
+          <OrderProgress status={order.status} />
+          {order.status === "PENDING_PAYMENT" && <p className="mt-3 text-sm text-muted">Your order is placed as soon as we approve your payment.</p>}
+        </div>
+      )}
+
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[1.5fr_1fr]">
         <div className="space-y-5">
+          {order.status === "QC_PASSED" && order.qc?.status === "WAITING" && order.qc.video && (
+            <section aria-labelledby="qc-heading" className={`${card} border-accent-300 ring-2 ring-accent-200/60 dark:border-accent-800 dark:ring-accent-900/40`}>
+              <h2 id="qc-heading" className="text-base font-semibold">
+                Check the quality-check video
+              </h2>
+              <p className="mb-3 mt-1 text-sm text-muted">This is your product, made and ready. Approve it to ship, or ask for a remake if something isn&apos;t right.</p>
+              <QcVideo src={order.qc.video} />
+              <div className="mt-4">
+                <QcReview orderId={order._id} />
+              </div>
+            </section>
+          )}
+          {order.status === "IN_PRODUCTION" && order.qc?.status === "REMAKE" && (
+            <Alert tone="info">
+              <strong className="font-semibold">Remake in progress.</strong> You asked: “{order.qc.note}”. You&apos;ll get a new quality-check video to approve.
+            </Alert>
+          )}
           {order.trackingNumber && (
             <section aria-labelledby="tracking-heading" className={`${card} border-brand-200 dark:border-brand-800`}>
               <h2 id="tracking-heading" className="text-base font-semibold">
@@ -122,6 +149,15 @@ async function OrderDetail({ params, searchParams }) {
                 <CopyText value={order.trackingNumber} label="tracking number" />
               </div>
             </section>
+          )}
+
+          {order.qc?.video && order.qc.status === "APPROVED" && (
+            <details className={card}>
+              <summary className="cursor-pointer text-base font-semibold">Quality-check video (approved)</summary>
+              <div className="mt-3">
+                <QcVideo src={order.qc.video} />
+              </div>
+            </details>
           )}
 
           <section aria-labelledby="items-heading" className={card}>
@@ -150,6 +186,12 @@ async function OrderDetail({ params, searchParams }) {
                 <dt className="text-muted">Subtotal</dt>
                 <dd>{formatPKR(order.subtotal)}</dd>
               </div>
+              {order.serviceCharge > 0 && (
+                <div className="flex justify-between">
+                  <dt className="text-muted">Service charge</dt>
+                  <dd>{formatPKR(order.serviceCharge)}</dd>
+                </div>
+              )}
               <div className="flex justify-between">
                 <dt className="text-muted">Shipping</dt>
                 <dd>{formatPKR(order.shippingFee)}</dd>

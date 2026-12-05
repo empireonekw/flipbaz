@@ -6,7 +6,7 @@ import ProductOrderBox from "./ProductOrderBox";
 import { CopyText, ExpandableText } from "./ProductDetailBits";
 import { buildListingText } from "@/lib/listing";
 import { formatPKR } from "@/lib/format";
-import { DEFAULT_SHIPPING_FEE } from "@/lib/pricing";
+import { DEFAULT_SHIPPING_FEE, SERVICE_CHARGE } from "@/lib/pricing";
 import { SHIPPING_ZONES } from "@/lib/shipping";
 
 /** "7–9 Dec" (or "30 Dec – 2 Jan") for a range of days from today, Pakistan time. */
@@ -162,7 +162,7 @@ export default function ProductDetailView({ product, related, access, app = fals
                   Dispatched by <strong className="font-semibold">{dayRange(days, days + 2)}</strong>
                 </Row>
                 <Row icon={ICON.wallet}>
-                  Shipping: {formatPKR(DEFAULT_SHIPPING_FEE)} per order in Pakistan, from {formatPKR(abroadFrom)} abroad
+                  Shipping: {formatPKR(DEFAULT_SHIPPING_FEE)} per order in Pakistan, from {formatPKR(abroadFrom)} abroad. Service charge: {formatPKR(SERVICE_CHARGE)} per order
                 </Row>
                 {product.seller?.storeName ? (
                   <Row icon={ICON.pin}>

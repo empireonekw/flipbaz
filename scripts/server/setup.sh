@@ -179,6 +179,14 @@ $CF_REALIP    real_ip_header CF-Connecting-IP;
 $PROXY
     }
 
+    # Quality-check videos (up to 50 MB, app/api/qc-video): streamed to the app, not buffered.
+    location /api/qc-video/ {
+        limit_req zone=${APP}_req burst=20 nodelay;
+        client_max_body_size 55m;
+        proxy_request_buffering off;
+$PROXY
+    }
+
     location / {
         limit_req zone=${APP}_req burst=120 nodelay;
 $PROXY

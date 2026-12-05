@@ -5,7 +5,6 @@ import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import Alert from "@/components/ui/Alert";
 import { requireSeller } from "@/lib/auth/dal";
 import { PAYOUT_METHODS, getSellerEarnings } from "@/lib/payouts";
-import { SELLER_COMMISSION_PERCENT } from "@/lib/marketplace";
 import { formatDate, formatPKR } from "@/lib/format";
 import { SellerHeader, card } from "../ui";
 
@@ -47,7 +46,7 @@ async function Earnings() {
         <Total label="In progress" value={e.inProgress.net} sub={`${e.inProgress.n} ${e.inProgress.n === 1 ? "order" : "orders"} not delivered yet`} />
         <Total label="On hold" value={e.onHold.net} sub={e.nextReleaseAt ? `Next release ${formatDate(e.nextReleaseAt)}` : `${e.holdDays} days after delivery`} />
         <Total label="Ready to pay" value={e.available.net} sub="Flip Baz sends this to your account" strong />
-        <Total label="Paid to you" value={e.paid.net} sub={`Fees paid to Flip Baz: ${formatPKR(e.paid.fee)}`} />
+        <Total label="Paid to you" value={e.paid.net} sub={e.paid.fee > 0 ? `Older fees paid to Flip Baz: ${formatPKR(e.paid.fee)}` : `${e.paid.n} ${e.paid.n === 1 ? "order" : "orders"}`} />
       </div>
 
       <div className="mt-5 grid grid-cols-1 gap-5 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
@@ -59,12 +58,11 @@ async function Earnings() {
             <p className="mt-3 text-sm text-muted">No paid orders yet.</p>
           ) : (
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[34rem] text-left text-sm">
+              <table className="w-full min-w-[28rem] text-left text-sm">
                 <thead className="text-xs text-muted">
                   <tr>
                     <th scope="col" className="py-2 pr-3 font-medium">Order</th>
                     <th scope="col" className="px-3 py-2 text-right font-medium">Sale</th>
-                    <th scope="col" className="px-3 py-2 text-right font-medium">Fee</th>
                     <th scope="col" className="px-3 py-2 text-right font-medium">You get</th>
                     <th scope="col" className="py-2 pl-3 font-medium">Payout</th>
                   </tr>
@@ -81,7 +79,6 @@ async function Earnings() {
                         </span>
                       </td>
                       <td className="px-3 py-2.5 text-right tabular-nums">{formatPKR(o.sellerEarning.items + o.sellerEarning.shipping)}</td>
-                      <td className="px-3 py-2.5 text-right tabular-nums text-muted">− {formatPKR(o.sellerEarning.commission)}</td>
                       <td className="px-3 py-2.5 text-right font-semibold tabular-nums">{o.status === "CANCELLED" ? "—" : formatPKR(o.sellerEarning.net)}</td>
                       <td className="py-2.5 pl-3 text-xs text-muted">{payoutState(o, now)}</td>
                     </tr>
@@ -91,7 +88,7 @@ async function Earnings() {
             </div>
           )}
           <p className="mt-3 text-xs text-muted">
-            Sale = your product price plus shipping. Flip Baz keeps {SELLER_COMMISSION_PERCENT}% of the product price (not the shipping). Earnings are paid {e.holdDays} days after
+            Sale = your product price plus shipping, and you get all of it. The buyer pays Flip Baz&apos;s service charge on top. Earnings are paid {e.holdDays} days after
             delivery, so there&apos;s time to sort out any faulty-item complaint first.
           </p>
         </section>
@@ -136,7 +133,7 @@ async function Earnings() {
 export default function SellerEarningsPage() {
   return (
     <>
-      <SellerHeader title="Earnings" description={`Buyers pay Flip Baz. We keep ${SELLER_COMMISSION_PERCENT}% of the product price and send you the rest after delivery.`} />
+      <SellerHeader title="Earnings" description="Buyers pay Flip Baz. After delivery we send you your full product price plus shipping." />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface-2" />}>
         <Earnings />
       </Suspense>

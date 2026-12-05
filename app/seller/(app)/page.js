@@ -7,7 +7,7 @@ import { buttonClass } from "@/components/ui/Button";
 import { requireSeller } from "@/lib/auth/dal";
 import { getSellerHome } from "@/lib/seller";
 import { formatDate, formatPKR } from "@/lib/format";
-import { SellerHeader, card, placeLabel } from "./ui";
+import { SellerHeader, card, placeLabel, VerifyIdentityNotice } from "./ui";
 
 export const metadata = { title: "Seller home" };
 
@@ -50,6 +50,7 @@ async function Home({ searchParams }) {
         }
       />
 
+      <VerifyIdentityNotice status={seller.verification} className="mb-5" />
       {sp.welcome && (
         <Alert tone="success" className="mb-5">
           Your seller account is ready. Add your first product: Flip Baz reviews it (usually within a working day), then buyers can order it. You&apos;ll see orders here once a buyer pays.
@@ -60,7 +61,7 @@ async function Home({ searchParams }) {
         {h.toConfirm > 0 ? (
           <Stat label="To confirm" value={h.toConfirm} sub="New paid orders: confirm or decline" href="/seller/orders?tab=confirm" icon="bell" />
         ) : (
-          <Stat label="To ship" value={h.toShip} sub="Confirmed, waiting for you" href="/seller/orders?tab=ship" icon="box" />
+          <Stat label="To ship" value={h.toShip} sub="Placed, waiting for you" href="/seller/orders?tab=ship" icon="box" />
         )}
         <Stat label="Shipped" value={h.shipped} sub="On the way" href="/seller/orders?tab=shipped" icon="truck" />
         <Stat label="Sales this month" value={formatPKR(h.monthSales)} sub={`${h.monthOrders} ${h.monthOrders === 1 ? "order" : "orders"}`} icon="trend" />

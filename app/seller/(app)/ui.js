@@ -1,5 +1,9 @@
 /** Shared bits for the seller pages. */
 
+import Link from "next/link";
+import Alert from "@/components/ui/Alert";
+import { buttonClass } from "@/components/ui/Button";
+
 export const card = "rounded-2xl border border-line bg-surface p-5 shadow-xs";
 
 /**
@@ -38,4 +42,35 @@ export function productState(p) {
 export function ProductStateBadge({ product, className = "" }) {
   const s = productState(product);
   return <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${s.tone} ${className}`}>{s.label}</span>;
+}
+
+/**
+ * Shown to sellers who aren't verified yet: they must verify their identity
+ * (ID document + live selfie) before listing products.
+ * @param {{ status?: string, className?: string }} props
+ */
+export function VerifyIdentityNotice({ status, className = "" }) {
+  if (!status || status === "APPROVED") return null;
+  if (status === "PENDING") {
+    return (
+      <Alert tone="info" className={className}>
+        <strong className="font-semibold">Your ID is being checked.</strong> You can add products as soon as our team approves it, usually within one working day.
+      </Alert>
+    );
+  }
+  return (
+    <Alert tone={status === "REJECTED" ? "error" : "warning"} className={className}>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p>
+          <strong className="font-semibold">{status === "REJECTED" ? "Your verification wasn't approved." : "Verify your identity first."}</strong>{" "}
+          {status === "REJECTED"
+            ? "Please send it again to start listing products."
+            : "Before your first listing, add a photo of your CNIC, driving licence or passport and take a live selfie."}
+        </p>
+        <Link href="/seller/verify" className={buttonClass({ size: "sm" })}>
+          {status === "REJECTED" ? "Send again" : "Verify now"}
+        </Link>
+      </div>
+    </Alert>
+  );
 }

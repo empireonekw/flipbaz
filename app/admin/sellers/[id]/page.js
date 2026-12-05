@@ -6,14 +6,16 @@ import Alert from "@/components/ui/Alert";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getVerificationForAdmin } from "@/lib/seller-verification";
 import { formatDateTime } from "@/lib/format";
+import { SELLER_ID_TYPES } from "@/lib/models/constants";
 import ReviewForm from "./ReviewForm";
 
 export const metadata = { title: "Seller verification · Admin" };
 
 const STATUS_TEXT = {
+  NOT_STARTED: "The seller hasn't sent their ID yet. They're asked to before their first listing.",
   SELFIE_NEEDED: "The seller sent their CNIC but hasn't taken the live selfie yet.",
   PENDING: "Waiting for your review.",
-  APPROVED: "Verified. The seller can use their dashboard.",
+  APPROVED: "Verified. The seller can list products.",
   REJECTED: "Rejected. Waiting for the seller to send new photos.",
 };
 
@@ -40,7 +42,13 @@ async function Review({ params }) {
   const s = await getVerificationForAdmin(id);
   if (!s) notFound();
   const v = s.sellerVerification ?? {};
-  const status = v.status ?? "SELFIE_NEEDED";
+  const status = v.status ?? "NOT_STARTED";
+  // Newer checks use idType/idFront/idBack; older sign-ups sent CNIC photos.
+  const idType = v.idType ?? (v.cnicFront ? "CNIC" : null);
+  const idLabel = idType ? SELLER_ID_TYPES[idType]?.label : "ID";
+  const front = v.idFront ?? v.cnicFront;
+  const back = v.idBack ?? v.cnicBack;
+  const hasBack = !idType || SELLER_ID_TYPES[idType]?.back !== false;
 
   return (
     <>
@@ -57,8 +65,8 @@ async function Review({ params }) {
         </h2>
         <dl className="mt-3 grid grid-cols-1 gap-3 text-sm sm:grid-cols-3">
           <div>
-            <dt className="text-muted">CNIC number</dt>
-            <dd className="font-mono font-semibold">{v.cnicNumber || "—"}</dd>
+            <dt className="text-muted">{idType ? `${idLabel} number` : "ID number"}</dt>
+            <dd className="font-mono font-semibold">{v.idNumber || v.cnicNumber || "—"}</dd>
           </div>
           <div>
             <dt className="text-muted">Name on account</dt>
@@ -69,9 +77,9 @@ async function Review({ params }) {
             <dd className="font-semibold">{v.submittedAt ? formatDateTime(v.submittedAt) : "—"}</dd>
           </div>
         </dl>
-        <div className="mt-5 grid grid-cols-1 gap-4 md:grid-cols-3">
-          <Photo src={v.cnicFront} label="CNIC front" />
-          <Photo src={v.cnicBack} label="CNIC back" />
+        <div className={`mt-5 grid grid-cols-1 gap-4 ${hasBack ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+          <Photo src={front} label={idType === "PASSPORT" ? "Passport photo page" : `${idLabel} front`} />
+          {hasBack && <Photo src={back} label={`${idLabel} back`} />}
           <Photo src={v.selfie} label="Live selfie" />
         </div>
         {v.selfieChallenge && (
@@ -80,7 +88,7 @@ async function Review({ params }) {
           </p>
         )}
         <p className="mt-2 text-xs text-muted">
-          Check: the name and photo on the CNIC match the selfie and the account, the CNIC number matches the card, and the selfie shows the requested pose.
+          Check: the name and photo on the {idLabel} match the selfie and the account, the number matches the document, it isn&apos;t expired, and the selfie shows the requested pose.
         </p>
       </section>
 

@@ -4,7 +4,7 @@ import MarkPaidForm from "./MarkPaidForm";
 import { AdminHeader, EmptyState, adminCard } from "@/components/admin/AdminUI";
 import { requireAdmin } from "@/lib/auth/dal";
 import { PAYOUT_METHODS, listRecentPayouts, listSellersDue } from "@/lib/payouts";
-import { SELLER_COMMISSION_PERCENT, SELLER_PAYOUT_HOLD_DAYS } from "@/lib/marketplace";
+import { SELLER_PAYOUT_HOLD_DAYS } from "@/lib/marketplace";
 import { formatDate, formatDateTime, formatPKR } from "@/lib/format";
 
 export const metadata = { title: "Seller payouts · Admin" };
@@ -13,7 +13,8 @@ async function Payouts() {
   await requireAdmin();
   const [{ due, onHoldTotal, onHoldOrders }, recent] = await Promise.all([listSellersDue(), listRecentPayouts()]);
   const dueTotal = due.reduce((n, d) => n + d.amount, 0);
-  const feeTotal = due.reduce((n, d) => n + d.commission, 0);
+  // What Flip Baz keeps on these orders: the buyers' service charges (+ any older % fees).
+  const feeTotal = due.reduce((n, d) => n + (d.serviceCharges ?? 0) + (d.commission ?? 0), 0);
 
   return (
     <>
@@ -26,9 +27,9 @@ async function Payouts() {
           </p>
         </div>
         <div className={adminCard}>
-          <p className="text-sm text-muted">Flip Baz fees on these</p>
+          <p className="text-sm text-muted">Flip Baz keeps on these</p>
           <p className="mt-1 text-2xl font-semibold tabular-nums text-brand-700 dark:text-brand-400">{formatPKR(feeTotal)}</p>
-          <p className="text-xs text-muted">{SELLER_COMMISSION_PERCENT}% of product sales</p>
+          <p className="text-xs text-muted">Service charges paid by buyers</p>
         </div>
         <div className={adminCard}>
           <p className="text-sm text-muted">Still on hold</p>
@@ -57,7 +58,7 @@ async function Payouts() {
                     </p>
                     <p className="mt-3 text-3xl font-semibold tabular-nums">{formatPKR(d.amount)}</p>
                     <p className="text-sm text-muted">
-                      {d.orders} delivered {d.orders === 1 ? "order" : "orders"} · fee kept {formatPKR(d.commission)} · payable since {formatDate(d.since)}
+                      {d.orders} delivered {d.orders === 1 ? "order" : "orders"} · Flip Baz keeps {formatPKR((d.serviceCharges ?? 0) + (d.commission ?? 0))} · payable since {formatDate(d.since)}
                     </p>
                     <div className="mt-4 rounded-xl bg-surface-2/60 p-3 text-sm">
                       {acc?.method ? (
@@ -118,7 +119,7 @@ export default function SellerPayoutsPage() {
     <>
       <AdminHeader
         title="Seller payouts"
-        description={`Buyers pay Flip Baz. ${SELLER_PAYOUT_HOLD_DAYS} days after delivery, each seller's share (product price − ${SELLER_COMMISSION_PERCENT}% + shipping) shows here to pay.`}
+        description={`Buyers pay Flip Baz. ${SELLER_PAYOUT_HOLD_DAYS} days after delivery, each seller's share (product price + shipping) shows here to pay. Flip Baz keeps the service charge.`}
       />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface-2" />}>
         <Payouts />

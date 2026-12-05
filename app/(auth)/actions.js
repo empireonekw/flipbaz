@@ -20,7 +20,6 @@ import {
   userIdentity,
 } from "@/lib/security/guard";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
-import { UploadError, deleteStoredFile, saveImage } from "@/lib/storage";
 
 /**
  * @typedef {Object} FormState
@@ -36,7 +35,7 @@ import { UploadError, deleteStoredFile, saveImage } from "@/lib/storage";
 const DUMMY_HASH = "$2b$12$5RDECdp5w6.QE41PvXRnzup8mFpcVnf96hk6Jh76jrB48NRHF3oVe";
 
 /** Only these fields are echoed back to the signup form after an error. */
-const SIGNUP_ECHO = ["name", "email", "phone", "whatsapp", "city", "terms", "accountType", "storeName", "cnicNumber"];
+const SIGNUP_ECHO = ["name", "email", "phone", "whatsapp", "city", "terms", "accountType", "storeName"];
 
 /**
  * Log in with email + password.
@@ -113,41 +112,14 @@ export async function signupAction(_prev, formData) {
   const limited = checkLimit("signup-ip", ip, LIMITS.signupPerIp);
   if (limited) return { ...limited, values };
 
-  const { name, email, phone, whatsapp, city, password, accountType, storeName, cnicNumber } = parsed.data;
+  const { name, email, phone, whatsapp, city, password, accountType, storeName } = parsed.data;
   const isSeller = accountType === "SELLER";
 
-  // Sellers: both CNIC photos are required (saved privately, see lib/storage.js "kyc").
-  const photos = {};
-  if (isSeller) {
-    const missing = {};
-    for (const key of ["cnicFront", "cnicBack"]) {
-      const f = formData.get(key);
-      if (!f || typeof f.arrayBuffer !== "function" || f.size === 0) missing[key] = key === "cnicFront" ? "Add a photo of the front of your CNIC" : "Add a photo of the back of your CNIC";
-      else photos[key] = f;
-    }
-    if (Object.keys(missing).length) return { errors: missing, values };
-  }
-
   let user;
-  const saved = [];
   try {
     await connectDB();
     if (await User.exists({ email })) {
       return { errors: { email: "An account with this email already exists. Try logging in." }, values };
-    }
-    if (isSeller && (await User.exists({ "sellerVerification.cnicNumber": cnicNumber }))) {
-      return { errors: { cnicNumber: "A seller account with this CNIC already exists. Please log in or contact support." }, values };
-    }
-    let verification;
-    if (isSeller) {
-      try {
-        for (const key of ["cnicFront", "cnicBack"]) saved.push(await saveImage(photos[key], { folder: "kyc" }));
-      } catch (err) {
-        await Promise.all(saved.map(deleteStoredFile));
-        if (err instanceof UploadError) return { errors: { [saved.length ? "cnicBack" : "cnicFront"]: err.message }, values };
-        throw err;
-      }
-      verification = { status: "SELFIE_NEEDED", cnicNumber, cnicFront: saved[0], cnicBack: saved[1] };
     }
     user = await User.create({
       name,
@@ -157,10 +129,10 @@ export async function signupAction(_prev, formData) {
       city,
       passwordHash: await hashPassword(password),
       role: isSeller ? "SELLER" : "BUYER",
-      ...(isSeller ? { storeName, sellerSince: new Date(), sellerVerification: verification } : {}),
+      // Sellers verify their identity later, before their first listing (/seller/verify).
+      ...(isSeller ? { storeName, sellerSince: new Date(), sellerVerification: { status: "NOT_STARTED" } } : {}),
     });
   } catch (err) {
-    await Promise.all(saved.map(deleteStoredFile));
     if (err?.code === 11000) return { errors: { email: "An account with this email already exists." }, values };
     logError("signup", err);
     return { message: GENERIC_ERROR, values };
@@ -171,8 +143,7 @@ export async function signupAction(_prev, formData) {
   if (abuse) return { ...abuse, values };
 
   await createSession(user);
-  // New sellers must finish the live selfie before anything else (requireSeller enforces it too).
-  if (isSeller) redirect("/seller/verify");
+  if (isSeller) redirect("/seller");
   redirect(safeNextPath(raw.next) ?? "/dashboard");
 }
 

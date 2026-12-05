@@ -2,7 +2,7 @@
  * One-off, safe-to-repeat data update for the seller marketplace rules:
  *
  *  1. Seller orders the buyer has already paid for (not cancelled) get their
- *     `sellerEarning` (product total − commission + shipping) if missing.
+ *     `sellerEarning` (product total + shipping; Flip Baz keeps the buyer's service charge) if missing.
  *  2. Delivered seller orders get `payoutAvailableAt` (delivery date + hold
  *     days) if missing, so they show up for payout.
  *  3. Paid orders a seller was already working on (past CONFIRMED) count as

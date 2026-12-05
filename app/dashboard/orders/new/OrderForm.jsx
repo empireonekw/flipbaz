@@ -320,6 +320,10 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
             <dd className="font-medium">{formatPKR(totals.subtotal)}</dd>
           </div>
           <div className="flex justify-between">
+            <dt className="text-muted">Service charge</dt>
+            <dd className="font-medium">{formatPKR(totals.serviceCharge)}</dd>
+          </div>
+          <div className="flex justify-between">
             <dt className="text-muted">Shipping to {abroad ? country : "your customer"}</dt>
             <dd className="font-medium">{formatPKR(totals.shippingFee)}</dd>
           </div>

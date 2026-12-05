@@ -58,7 +58,7 @@ async function Listings() {
           Tap the bookmark on any catalog product to keep it here, with its listing text, photos and price in one place.
         </p>
         <Link href="/dashboard/catalog" className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85">
-          Browse catalog
+          Browse inventory
         </Link>
       </div>
     );

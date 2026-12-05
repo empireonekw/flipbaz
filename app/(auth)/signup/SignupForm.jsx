@@ -6,8 +6,6 @@ import { useSearchParams } from "next/navigation";
 import { signupAction } from "../actions";
 import Field from "@/components/ui/Field";
 import { buttonClass } from "@/components/ui/Button";
-import { compressImage } from "@/components/ui/compressImage";
-import CnicPhoto from "@/components/seller/CnicPhoto";
 import Alert from "@/components/ui/Alert";
 
 /** The two account types offered at sign-up. */
@@ -27,15 +25,13 @@ const ACCOUNT_TYPES = [
 /**
  * Sign-up form wired to the `signupAction` Server Action. Starts with the
  * account type (Buyer or Seller, `?type=seller` preselects Seller); sellers
- * also give their shop name, CNIC number and CNIC front/back photos (then a
- * live selfie on /seller/verify). Submitted through startTransition rather
- * than <form action>, so nothing (chosen photos included) is wiped after an
- * error, and photos are shrunk in the browser before upload.
+ * also give their shop name. Their identity check (ID photos + live selfie)
+ * comes later, before their first listing (/seller/verify). Submitted through
+ * startTransition rather than <form action>, so nothing is wiped after an error.
  */
 export default function SignupForm() {
   const [state, formAction, isPending] = useActionState(signupAction, {});
-  const [preparing, setPreparing] = useState(false);
-  const busy = isPending || preparing;
+  const busy = isPending;
   const params = useSearchParams();
   const next = params.get("next") ?? "";
   const errors = state.errors ?? {};
@@ -43,25 +39,14 @@ export default function SignupForm() {
   const [type, setType] = useState(() => (params.get("type") === "seller" ? "SELLER" : "BUYER"));
   const isSeller = type === "SELLER";
 
-  async function onSubmit(e) {
+  function onSubmit(e) {
     e.preventDefault();
     const fd = new FormData(e.currentTarget);
-    if (isSeller) {
-      setPreparing(true);
-      for (const key of ["cnicFront", "cnicBack"]) {
-        const f = fd.get(key);
-        if (f && typeof f === "object" && f.size) fd.set(key, await compressImage(f));
-      }
-      setPreparing(false);
-    } else {
-      fd.delete("cnicFront");
-      fd.delete("cnicBack");
-    }
     startTransition(() => formAction(fd));
   }
 
   return (
-    <form onSubmit={onSubmit} method="post" encType="multipart/form-data" className="space-y-5" noValidate>
+    <form onSubmit={onSubmit} method="post" className="space-y-5" noValidate>
       {state.message && <Alert tone="error">{state.message}</Alert>}
       {Object.keys(errors).length > 0 && (
         <Alert tone="error">Please fix the highlighted fields.</Alert>
@@ -142,29 +127,6 @@ export default function SignupForm() {
           error={errors.storeName}
         />
       )}
-      {isSeller && (
-        <fieldset className="space-y-4 rounded-xl border border-line p-4">
-          <legend className="px-1 text-sm font-semibold">Identity check (CNIC)</legend>
-          <p className="text-sm text-muted">
-            To keep buyers safe, every seller is verified. Your CNIC photos are private: only the Flip Baz team sees them. After this step you&apos;ll take a live selfie.
-          </p>
-          <Field
-            label="CNIC number"
-            name="cnicNumber"
-            inputMode="numeric"
-            autoComplete="off"
-            required
-            placeholder="12345-1234567-1"
-            maxLength={15}
-            defaultValue={v.cnicNumber}
-            error={errors.cnicNumber}
-          />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <CnicPhoto name="cnicFront" label="CNIC front" hint="The side with your photo" error={errors.cnicFront} />
-            <CnicPhoto name="cnicBack" label="CNIC back" hint="Make sure all text is readable" error={errors.cnicBack} />
-          </div>
-        </fieldset>
-      )}
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field
           label="Password"
@@ -209,7 +171,7 @@ export default function SignupForm() {
         {errors.terms && <p className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">{errors.terms}</p>}
       </div>
       <button type="submit" disabled={busy} aria-disabled={busy} className={buttonClass({ size: "lg", className: "w-full" })}>
-        {preparing ? "Preparing photos…" : isPending ? "Creating your account…" : isSeller ? "Create seller account" : "Create buyer account"}
+        {isPending ? "Creating your account…" : isSeller ? "Create seller account" : "Create buyer account"}
       </button>
     </form>
   );
