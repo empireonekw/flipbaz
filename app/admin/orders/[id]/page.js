@@ -3,6 +3,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import OrderUpdateForm from "./OrderUpdateForm";
+import RefundForm from "./RefundForm";
 import { adminCard } from "@/components/admin/AdminUI";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
 import OrderTimeline from "@/components/orders/OrderTimeline";
@@ -43,6 +44,29 @@ async function AdminOrder({ params }) {
 
       <div className="mt-6 grid grid-cols-1 gap-5 lg:grid-cols-[1.4fr_1fr]">
         <div className="space-y-5">
+          {order.refundDue && (
+            <section aria-labelledby="refund-heading" className={`${adminCard} border-red-300 ring-2 ring-red-200/60 dark:border-red-900 dark:ring-red-950`}>
+              <h2 id="refund-heading" className="text-base font-semibold text-red-800 dark:text-red-200">
+                Refund due: {formatPKR(order.total)}
+              </h2>
+              <p className="mb-4 mt-1 text-sm text-muted">
+                {order.declineReason ? `The seller declined this order: “${order.declineReason}”. ` : "This order was cancelled after the buyer paid. "}
+                Send the refund to the buyer, then record it here.
+              </p>
+              <RefundForm orderId={order._id} />
+            </section>
+          )}
+          {order.refundedAt && (
+            <p className="rounded-xl border border-line bg-surface-2/60 px-4 py-3 text-sm">
+              Refunded {formatDateTime(order.refundedAt)}
+              {order.refundNote ? ` · ${order.refundNote}` : ""}
+            </p>
+          )}
+          {order.seller && order.status === "CONFIRMED" && !order.sellerConfirmedAt && (
+            <p className="rounded-xl border border-accent-200 bg-accent-50 px-4 py-3 text-sm text-accent-900 dark:border-accent-900 dark:bg-accent-900/20 dark:text-accent-100">
+              Waiting for the seller to confirm this order.
+            </p>
+          )}
           <section aria-labelledby="update-heading" className={`${adminCard} border-brand-200 dark:border-brand-800`}>
             <h2 id="update-heading" className="mb-4 text-base font-semibold">
               Update order
@@ -173,6 +197,7 @@ async function AdminOrder({ params }) {
               Ships from
             </h2>
             {order.seller ? (
+              <>
               <p className="mt-2 text-sm">
                 <Link href={`/admin/products?seller=${order.seller._id}`} className="font-semibold text-brand-700 hover:underline dark:text-brand-400">
                   {order.seller.storeName || order.seller.name}
@@ -182,6 +207,34 @@ async function AdminOrder({ params }) {
                 {order.seller.name} · {order.seller.phone}
                 {order.seller.city ? `, ${order.seller.city}` : ""}
               </p>
+              {order.sellerEarning?.net != null && (
+                <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Items</dt>
+                    <dd className="tabular-nums">{formatPKR(order.sellerEarning.items)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Flip Baz fee ({order.sellerEarning.rate}%)</dt>
+                    <dd className="font-medium tabular-nums text-brand-700 dark:text-brand-400">{formatPKR(order.sellerEarning.commission)}</dd>
+                  </div>
+                  <div className="flex justify-between">
+                    <dt className="text-muted">Shipping to seller</dt>
+                    <dd className="tabular-nums">{formatPKR(order.sellerEarning.shipping)}</dd>
+                  </div>
+                  <div className="flex justify-between font-semibold">
+                    <dt>Seller payout</dt>
+                    <dd className="tabular-nums">{order.status === "CANCELLED" ? "None (cancelled)" : formatPKR(order.sellerEarning.net)}</dd>
+                  </div>
+                  <p className="pt-1 text-xs text-muted">
+                    {order.payout
+                      ? "Paid out to the seller."
+                      : order.payoutAvailableAt
+                        ? `Payable from ${formatDateTime(order.payoutAvailableAt)}. Pay it from Seller payouts.`
+                        : "Payable 7 days after delivery."}
+                  </p>
+                </dl>
+              )}
+              </>
             ) : (
               <p className="mt-2 text-sm text-muted">Flip Baz (our own product).</p>
             )}

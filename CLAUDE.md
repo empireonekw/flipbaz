@@ -43,10 +43,24 @@ original. Never copy their text or assets.
   the page polls `/admin/system/data` (admin only, not counted as traffic) every 5 s.
 - Buyer app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`); Home
   data in `lib/buyer.js`; Updates feed = `Notification` model via `lib/notifications.js`.
-- Seller app (`app/seller/`, same shell with `area="seller"`): data in `lib/seller.js`. A seller's
-  products have `Product.seller`; they go live immediately. An order holds products of ONE shipper
-  (Flip Baz or one seller, `Order.seller`); after the admin approves the buyer's payment the seller
-  is notified and moves it forward to SHIPPED/DELIVERED (no cancelling). Admin → Sellers lists them.
+- Seller app (`app/seller/`, same shell with `area="seller"`): data in `lib/seller.js`. Sellers verify
+  first (CNIC + live selfie, `/seller/verify`). A seller's products have `Product.seller` and start
+  `reviewStatus: PENDING`; the admin approves/rejects them in Admin → Product reviews
+  (`/admin/reviews`, `reviewProduct` in `lib/admin/products.js`). Editing title, description,
+  prices, category or photos sends it back to review. Every buyer-facing product query must use
+  `LIVE_PRODUCT` (active + not PENDING/REJECTED; missing reviewStatus = approved).
+  An order holds products of ONE shipper (Flip Baz or one seller, `Order.seller`). After the admin
+  approves the buyer's payment, the seller must confirm (`sellerConfirmedAt`) or decline with a
+  reason (`sellerRespondToOrder` in `lib/admin/orders.js`); a decline cancels it and sets
+  `refundDue`, and the admin records the refund on the order page. Confirmed orders move forward
+  to SHIPPED/DELIVERED with courier + tracking (no cancelling). Admin → Sellers lists them.
+- Seller money: buyers pay Flip Baz. At payment approval `Order.sellerEarning` is fixed
+  (`lib/marketplace.js`: fee = SELLER_COMMISSION_PERCENT, default 10, of the product price only;
+  shipping goes to the seller in full). On delivery `payoutAvailableAt` = delivery +
+  SELLER_PAYOUT_HOLD_DAYS (default 7). Sellers set a payout account and see totals on
+  `/seller/earnings`; the admin pays due sellers in Admin → Seller payouts (`/admin/payouts`,
+  `lib/payouts.js`), which creates a `SellerPayout` and claims the orders so nothing is paid twice.
+  `npm run migrate:marketplace` (run by `scripts/deploy.sh`) backfills older orders.
 
 ## Models (timestamps: true on all)
 - User: name, email (unique, indexed), phone, whatsapp, city, passwordHash, role, storeName, sellerSince
@@ -62,7 +76,11 @@ original. Never copy their text or assets.
 - Order: buyer (the member who placed it), seller (SELLER who ships it, null = Flip Baz), items[] (product, title snapshot, qty, variant, unitPrice), customerName,
   customerPhone, address, city, marketplace, marketplaceOrderRef, shippingFee, total, payment,
   status (PENDING_PAYMENT → CONFIRMED → IN_PRODUCTION → QC_PASSED → SHIPPED → DELIVERED, or
-  CANCELLED), courier, trackingNumber, notes, statusHistory[] (status, note, changedBy, at)
+  CANCELLED), courier, trackingNumber, notes, statusHistory[] (status, note, changedBy, at),
+  sellerConfirmedAt, declineReason, refundDue/refundedAt/refundNote, sellerEarning
+  (rate, items, commission, shipping, net), payoutAvailableAt, payout
+- SellerPayout: seller, orders[], amount, commission, method, account snapshot, reference, note,
+  paidBy, paidAt (User also has payoutAccount; Product has reviewStatus/reviewNote/submittedAt/reviewedAt)
 - ContactMessage: name, email, phone, message, read
 
 ## Public pages

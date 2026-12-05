@@ -60,9 +60,9 @@ if ! swap_in .next-build || [ ! -f .next/BUILD_ID ]; then
 fi
 rm -rf .next-stray
 
-# Data changes the new code expects (safe to repeat; see scripts/migrate-buyers.js).
+# Data changes the new code expects (safe to repeat; see scripts/migrate-*.js).
 echo "==> Database migration"
-if ! npm run --silent migrate:buyers; then
+if ! npm run --silent migrate:buyers || ! npm run --silent migrate:marketplace; then
   echo "!! The migration failed. Restoring the previous build; the live site keeps running the old version."
   rm -rf .next-failed; mv -T .next .next-failed || true
   [ -d .next-old ] && swap_in .next-old || true

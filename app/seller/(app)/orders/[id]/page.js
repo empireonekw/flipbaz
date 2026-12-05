@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import OrderUpdateForm from "@/app/admin/orders/[id]/OrderUpdateForm";
 import OrderStatusBadge from "@/components/orders/OrderStatusBadge";
+import OrderResponse from "./OrderResponse";
 import { updateSellerOrderAction } from "../../actions";
 import { requireSeller } from "@/lib/auth/dal";
 import { getSellerOrder } from "@/lib/seller";
 import { COURIERS, sellerNextStatuses } from "@/lib/admin/orders";
 import { ORDER_STATUS_LABELS } from "@/lib/models/constants";
-import { formatDateTime, formatPKR } from "@/lib/format";
+import { formatDate, formatDateTime, formatPKR } from "@/lib/format";
+import { SELLER_PAYOUT_HOLD_DAYS, computeSellerEarning } from "@/lib/marketplace";
 import { card } from "../../ui";
 
 export const metadata = { title: "Order" };
@@ -18,7 +20,10 @@ async function SellerOrder({ params }) {
   const { id } = await params;
   const order = await getSellerOrder(seller.id, id);
   if (!order) notFound();
-  const next = sellerNextStatuses(order.status);
+  const awaitingAnswer = order.status === "CONFIRMED" && !order.sellerConfirmedAt;
+  const next = sellerNextStatuses(order.status, Boolean(order.sellerConfirmedAt));
+  // Fixed when the buyer's payment was approved; an estimate at today's rate before that.
+  const earning = order.sellerEarning?.net != null ? order.sellerEarning : computeSellerEarning(order);
 
   return (
     <>
@@ -55,9 +60,32 @@ async function SellerOrder({ params }) {
                 </li>
               ))}
             </ul>
-            <p className="mt-2 flex justify-between border-t border-line pt-3 text-sm">
-              <span className="text-muted">Your sale (items)</span>
-              <span className="font-semibold tabular-nums">{formatPKR(order.subtotal)}</span>
+            <dl className="mt-2 space-y-1.5 border-t border-line pt-3 text-sm">
+              <div className="flex justify-between">
+                <dt className="text-muted">Your sale (items)</dt>
+                <dd className="tabular-nums">{formatPKR(earning.items)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-muted">Flip Baz fee ({earning.rate}%)</dt>
+                <dd className="tabular-nums">− {formatPKR(earning.commission)}</dd>
+              </div>
+              <div className="flex justify-between">
+                <dt className="text-muted">Shipping (you ship it)</dt>
+                <dd className="tabular-nums">+ {formatPKR(earning.shipping)}</dd>
+              </div>
+              <div className="flex justify-between border-t border-line pt-1.5 text-base">
+                <dt className="font-semibold">You get</dt>
+                <dd className="font-semibold tabular-nums">{order.status === "CANCELLED" ? "—" : formatPKR(earning.net)}</dd>
+              </div>
+            </dl>
+            <p className="mt-2 text-xs text-muted">
+              {order.status === "CANCELLED"
+                ? "Cancelled orders aren't paid out."
+                : order.payout
+                  ? "Paid out. See Earnings for the details."
+                  : order.payoutAvailableAt
+                    ? `Payable from ${formatDate(order.payoutAvailableAt)} (${SELLER_PAYOUT_HOLD_DAYS} days after delivery). Flip Baz then sends it to your payout account.`
+                    : `Payable ${SELLER_PAYOUT_HOLD_DAYS} days after the order is delivered.`}
             </p>
           </section>
 
@@ -80,13 +108,27 @@ async function SellerOrder({ params }) {
         </div>
 
         <div className="space-y-5">
-          <section aria-labelledby="update-heading" className={card}>
-            <h2 id="update-heading" className="mb-3 text-base font-semibold">
-              Update the order
-            </h2>
-            <OrderUpdateForm order={order} nextStatuses={next} couriers={COURIERS} action={updateSellerOrderAction} />
-            <p className="mt-3 text-xs text-muted">The buyer sees every update. To cancel an order, contact Flip Baz support.</p>
-          </section>
+          {awaitingAnswer ? (
+            <section aria-labelledby="respond-heading" className={`${card} border-accent-300 ring-2 ring-accent-200/60 dark:border-accent-800 dark:ring-accent-900/40`}>
+              <h2 id="respond-heading" className="mb-2 text-base font-semibold">
+                New order: confirm or decline
+              </h2>
+              <OrderResponse orderId={order._id} />
+            </section>
+          ) : order.status === "CANCELLED" ? (
+            <section className={card}>
+              <h2 className="text-base font-semibold">Cancelled</h2>
+              <p className="mt-1 text-sm text-muted">{order.declineReason ? `You declined this order: ${order.declineReason}` : "This order was cancelled."}</p>
+            </section>
+          ) : (
+            <section aria-labelledby="update-heading" className={card}>
+              <h2 id="update-heading" className="mb-3 text-base font-semibold">
+                Update the order
+              </h2>
+              <OrderUpdateForm order={order} nextStatuses={next} couriers={COURIERS} action={updateSellerOrderAction} />
+              <p className="mt-3 text-xs text-muted">The buyer sees every update. To cancel an order after confirming it, contact Flip Baz support.</p>
+            </section>
+          )}
 
           <section aria-labelledby="timeline-heading" className={card}>
             <h2 id="timeline-heading" className="text-base font-semibold">

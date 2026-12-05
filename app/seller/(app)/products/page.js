@@ -7,7 +7,7 @@ import { requireSeller } from "@/lib/auth/dal";
 import { listSellerProducts } from "@/lib/seller";
 import { formatPKR } from "@/lib/format";
 import { toggleSellerProductAction } from "../actions";
-import { SellerHeader, card } from "../ui";
+import { ProductStateBadge, SellerHeader, card } from "../ui";
 
 export const metadata = { title: "My products" };
 
@@ -19,7 +19,7 @@ async function Products() {
     return (
       <div className={`${card} text-center`}>
         <p className="font-semibold">No products yet</p>
-        <p className="mt-1 text-sm text-muted">Add your first product with photos and your price. Buyers can order it right away.</p>
+        <p className="mt-1 text-sm text-muted">Add your first product with photos and your price. Flip Baz reviews it, usually within a working day, then buyers can order it.</p>
         <Link href="/seller/products/new" className={`${buttonClass({ size: "md" })} mt-4`}>
           Add product
         </Link>
@@ -45,15 +45,11 @@ async function Products() {
               <span className="block truncate text-xs text-muted">
                 {p.category?.name ?? "No category"} · {p.sku} · {formatPKR(p.costPrice)}
               </span>
+              {p.reviewStatus === "REJECTED" && p.reviewNote && <span className="mt-0.5 block truncate text-xs text-red-700 dark:text-red-300">Flip Baz: {p.reviewNote}</span>}
+              <ProductStateBadge product={p} className="mt-1 inline-block sm:hidden" />
             </span>
           </Link>
-          <span
-            className={`hidden rounded-full px-2 py-0.5 text-xs font-semibold sm:inline ${
-              p.active ? "bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-200" : "bg-surface-2 text-muted"
-            }`}
-          >
-            {p.active ? "Live" : "Hidden"}
-          </span>
+          <ProductStateBadge product={p} className="hidden sm:inline" />
           <InlineAction action={toggleSellerProductAction} fields={{ id: p._id }} label={p.active ? "Hide" : "Show"} />
         </li>
       ))}
@@ -66,7 +62,7 @@ export default function SellerProductsPage() {
     <>
       <SellerHeader
         title="My products"
-        description="Live products show in the Flip Baz catalog for buyers."
+        description="New products and changes to title, price, photos or description are reviewed by Flip Baz before buyers see them."
         action={
           <Link href="/seller/products/new" className={buttonClass({ size: "md" })}>
             <ShellIcon name="plus" className="h-4 w-4" />
