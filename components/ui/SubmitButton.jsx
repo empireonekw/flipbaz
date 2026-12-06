@@ -12,6 +12,7 @@ export default function SubmitButton({ children, pendingText = "Please wait…",
   const { pending } = useFormStatus();
   return (
     <button
+      suppressHydrationWarning
       type="submit"
       disabled={pending || disabled}
       aria-disabled={pending || disabled}

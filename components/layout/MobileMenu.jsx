@@ -29,6 +29,7 @@ export default function MobileMenu({ links, authSlot }) {
     <div className="md:hidden">
       <button
         type="button"
+        suppressHydrationWarning
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
         aria-controls={panelId}

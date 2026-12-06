@@ -4,37 +4,38 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Flip Baz "warm paper" theme
- *  - neutrals: warm paper canvas, near-black ink, hairline warm borders
- *  - brand: logo teal (#0a9088), the single accent for links, active states and key numbers
- *  - plum: the logo's "Flip" purple, only for big brand moments (headlines)
- *  - accent: saffron, kept for warnings and "needs attention" badges, not for buttons
- * Main buttons are ink (near-black in light mode, paper in dark mode).
+ * Flip Baz "Bazaar ink" theme
+ *  - neutrals: warm cream canvas, deep navy ink, hairline sand borders
+ *  - brand: marigold, the single accent for links, active states, key numbers
+ *    and highlights (600+ for text on cream, 300-400 on navy)
+ *  - plum (kept as the token name): the navy ramp, for big brand moments
+ *  - accent: saffron-orange, kept for warnings and "needs attention" badges
+ * Main buttons are ink (navy in light mode, cream in dark mode).
  */
 @theme {
-  --color-brand-50: #eefaf8;
-  --color-brand-100: #d2f2ee;
-  --color-brand-200: #a7e4dd;
-  --color-brand-300: #6fcfc6;
-  --color-brand-400: #34b3aa;
-  --color-brand-500: #129b92;
-  --color-brand-600: #009486;
-  --color-brand-700: #0b6c66;
-  --color-brand-800: #0e5752;
-  --color-brand-900: #104844;
-  --color-brand-950: #032b29;
+  --color-brand-50: #fff8e6;
+  --color-brand-100: #feedc0;
+  --color-brand-200: #fddb85;
+  --color-brand-300: #fbc748;
+  --color-brand-400: #f2a900;
+  --color-brand-500: #d99600;
+  --color-brand-600: #9a6800;
+  --color-brand-700: #7d5400;
+  --color-brand-800: #634406;
+  --color-brand-900: #523808;
+  --color-brand-950: #2e1f03;
 
-  --color-plum-50: #f5f1fb;
-  --color-plum-100: #e9e0f6;
-  --color-plum-200: #d2c1ec;
-  --color-plum-300: #b297dd;
-  --color-plum-400: #8f6bc8;
-  --color-plum-500: #6e48aa;
-  --color-plum-600: #56378a;
-  --color-plum-700: #452c70;
-  --color-plum-800: #3b2267;
-  --color-plum-900: #2a184a;
-  --color-plum-950: #1a0e2f;
+  --color-plum-50: #eef2fa;
+  --color-plum-100: #d9e1f2;
+  --color-plum-200: #b3c2e3;
+  --color-plum-300: #8098cc;
+  --color-plum-400: #5571ae;
+  --color-plum-500: #3a5591;
+  --color-plum-600: #2b4277;
+  --color-plum-700: #20335f;
+  --color-plum-800: #182849;
+  --color-plum-900: #14213d;
+  --color-plum-950: #0b1426;
 
   --color-accent-50: #fff8eb;
   --color-accent-100: #feeac6;
@@ -72,25 +73,25 @@
 }
 
 :root {
-  --page: #f5f3ee;
-  --surface: #fdfcf9;
-  --surface-2: #eeebe3;
-  --ink: #1c1a16;
-  --muted: #64615a;
-  --line: #e1ddd3;
+  --page: #fbf6ec;
+  --surface: #fffdf8;
+  --surface-2: #f3ecdd;
+  --ink: #14213d;
+  --muted: #59627a;
+  --line: #e7ddc9;
   /* Sidebars: a shade deeper than the page. */
-  --rail: #ece9e1;
+  --rail: #f4eddf;
   color-scheme: light;
 }
 
 .dark {
-  --page: #141311;
-  --surface: #1b1a17;
-  --surface-2: #25241f;
-  --ink: #f1eee7;
-  --muted: #a8a399;
-  --line: #34322c;
-  --rail: #100f0d;
+  --page: #0d1525;
+  --surface: #131d33;
+  --surface-2: #1b2842;
+  --ink: #fbf6ec;
+  --muted: #a7b0c4;
+  --line: #263553;
+  --rail: #0a111f;
   color-scheme: dark;
 }
 
@@ -133,6 +134,23 @@ body {
   }
 }
 
+/* Vertical version for the hero: slides bottom to top (the list is doubled, so 0 → -50% loops). */
+@keyframes flipbaz-marquee-up {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, -50%, 0);
+  }
+}
+
+@utility marquee-up {
+  animation: flipbaz-marquee-up var(--marquee-duration, 36s) linear infinite;
+  .marquee:hover & {
+    animation-play-state: paused;
+  }
+}
+
 /* Soft fade at both ends of the ticker. */
 @utility marquee-fade {
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
@@ -145,6 +163,26 @@ body {
 .dot-grid {
   background-image: radial-gradient(var(--dot, color-mix(in oklab, var(--ink) 13%, transparent)) 1px, transparent 1.2px);
   background-size: 22px 22px;
+}
+
+/*
+ * Thin band of light-yellow diagonal lines on navy (footer top, CTA panel
+ * bottom). The lines slide right to left while its section is hovered
+ * (.stripe-host is the hover area). Decorative only.
+ */
+@keyframes flipbaz-stripes {
+  to {
+    background-position: -28px 0;
+  }
+}
+.stripe-band {
+  height: 10px;
+  background-color: var(--color-plum-900);
+  background-image: repeating-linear-gradient(-55deg, var(--color-brand-200) 0 3px, transparent 3px 14px);
+  background-size: 28px 100%;
+}
+.stripe-host:hover .stripe-band {
+  animation: flipbaz-stripes 0.9s linear infinite;
 }
 
 /* Gentle fade-up as a block scrolls into view (browsers with scroll timelines; others just show it). */
@@ -193,6 +231,8 @@ body {
   }
   /* A near-zero infinite loop would flicker: stop the ticker outright. */
   .marquee-track,
+  .marquee-up,
+  .stripe-band,
   .reveal,
   .spin-slow {
     animation: none !important;

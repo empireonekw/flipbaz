@@ -20,7 +20,7 @@ export function AudienceGrid() {
           className="reveal group relative flex flex-col rounded-[var(--radius-card)] border border-line bg-surface p-6 transition-[transform,border-color] duration-300 hover:-translate-y-1 hover:border-ink/20"
         >
           <div className="flex items-start justify-between">
-            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950 dark:text-brand-300 dark:group-hover:bg-brand-500 dark:group-hover:text-[#1c1a16]">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 transition-colors group-hover:bg-brand-600 group-hover:text-white dark:bg-brand-950 dark:text-brand-300 dark:group-hover:bg-brand-500 dark:group-hover:text-[#14213d]">
               <Icon name={a.icon} />
             </span>
             <span className="font-mono text-xs text-muted">0{i + 1}</span>
@@ -46,19 +46,22 @@ export function AudienceGrid() {
  */
 export function StepsList({ onDark = false }) {
   if (onDark) {
+    // Minimal: four columns split by hairlines, no boxes.
     return (
-      <ol className="relative grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <span aria-hidden="true" className="absolute left-[12%] right-[12%] top-[3.25rem] hidden border-t border-dashed border-white/20 lg:block" />
+      <ol className="grid grid-cols-1 border-t border-white/10 sm:grid-cols-2 lg:grid-cols-4 lg:border-t-0">
         {steps.map((s, i) => (
-          <li key={s.title} className="reveal relative rounded-[var(--radius-card)] border border-white/10 bg-[#1c1a16]/80 p-6 backdrop-blur-sm">
-            <div className="flex items-center justify-between">
-              <span className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-brand-400 text-[#1c1a16]">
-                <Icon name={s.icon} className="h-5 w-5" />
+          <li
+            key={s.title}
+            className="reveal border-b border-white/10 py-7 sm:px-6 sm:[&:nth-child(odd)]:border-r lg:border-b-0 lg:border-r lg:py-2 lg:first:pl-0 lg:last:border-r-0 lg:last:pr-0"
+          >
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 text-brand-300">
+                <Icon name={s.icon} className="h-[18px] w-[18px]" />
               </span>
-              <span className="font-display text-4xl leading-none text-white/15">0{i + 1}</span>
+              <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-white/45">Step 0{i + 1}</span>
             </div>
-            <h3 className="mt-6 text-lg font-semibold">{s.title}</h3>
-            <p className="mt-2 text-sm leading-relaxed text-white/65">{s.body}</p>
+            <h3 className="mt-5 text-lg font-semibold tracking-tight">{s.title}</h3>
+            <p className="mt-2 text-sm leading-relaxed text-white/60">{s.body}</p>
           </li>
         ))}
       </ol>
@@ -87,9 +90,9 @@ function MarketplaceRun({ hidden = false }) {
   return (
     <ul aria-hidden={hidden || undefined} className={`flex shrink-0 items-center ${hidden ? "motion-reduce:hidden" : ""}`}>
       {marketplaces.map((m) => (
-        <li key={m} className="flex items-center whitespace-nowrap font-display text-lg text-ink/70 sm:text-2xl">
+        <li key={m} className="flex items-center whitespace-nowrap text-sm font-semibold text-ink/70 sm:text-base">
           {m}
-          <span aria-hidden="true" className="mx-6 text-sm text-brand-500 sm:mx-10">✦</span>
+          <span aria-hidden="true" className="mx-6 h-1.5 w-1.5 rounded-full bg-brand-500/60 sm:mx-8" />
         </li>
       ))}
     </ul>
@@ -103,9 +106,9 @@ function MarketplaceRun({ hidden = false }) {
  */
 export function MarketplaceStrip() {
   return (
-    <div className="border-y border-line">
-      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-5 sm:gap-6 sm:px-6 sm:py-6">
-        <p className="shrink-0 rounded-full border border-line px-3 py-1 font-mono text-[11px] uppercase tracking-[0.16em] text-muted">List on</p>
+    <div className="border-y border-line bg-surface/60">
+      <div className="mx-auto flex max-w-6xl items-center gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-5">
+        <p className="shrink-0 text-xs font-semibold uppercase tracking-wider text-muted">List on</p>
         <div className="marquee marquee-fade min-w-0 flex-1 overflow-hidden motion-reduce:overflow-x-auto motion-reduce:no-scrollbar">
           <div className="marquee-track flex">
             <MarketplaceRun />
@@ -120,12 +123,13 @@ export function MarketplaceStrip() {
 /** Closing call to action band: teal panel on dotted paper, with the round QC stamp. */
 export function FinalCta() {
   return (
-    <div className="reveal relative overflow-hidden rounded-[2rem] bg-brand-800 px-6 py-16 text-center text-white [--dot:rgb(255_255_255/0.09)] sm:rounded-[2.5rem] sm:px-12 sm:py-20">
+    <div className="stripe-host reveal relative overflow-hidden rounded-[2rem] bg-plum-900 px-6 py-16 text-center text-white [--dot:rgb(255_255_255/0.09)] sm:rounded-[2.5rem] sm:px-12 sm:py-20">
       <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
-      <QcStamp id="qc-stamp-cta" className="absolute -right-6 -top-6 hidden h-32 w-32 text-white/25 sm:block" />
+      <QcStamp id="qc-stamp-cta" className="absolute -right-6 -top-6 hidden h-32 w-32 text-brand-400/40 sm:block" />
+      <div aria-hidden="true" className="stripe-band absolute inset-x-0 bottom-0" />
       <div className="relative mx-auto max-w-2xl">
         <h2 className="text-balance font-display text-4xl font-normal leading-[1.05] tracking-tight sm:text-6xl">
-          Your next sale doesn&apos;t need a <em className="text-brand-200">warehouse.</em>
+          Your next sale doesn&apos;t need a <em className="text-brand-400">warehouse.</em>
         </h2>
         <p className="mx-auto mt-5 max-w-lg text-pretty text-white/75 sm:text-lg">
           Open an account today, pick a plan when you&apos;re ready, and start listing products your buyers want.
@@ -169,16 +173,16 @@ export function QcStamp({ className = "", id = "qc-stamp" }) {
 
 const benefitIcons = ["box", "tag", "image", "shield", "truck", "chat", "chart", "star"];
 
-/** Member benefits: a hairline grid of eight tiles (minimal, editorial). */
+/** Member benefits: compact, borderless 4 × 2 grid (icon tile, title, one line or two of text). */
 export function BenefitsGrid() {
   return (
-    <ul className="reveal grid grid-cols-1 gap-px overflow-hidden rounded-[var(--radius-card)] border border-line bg-line sm:grid-cols-2 lg:grid-cols-4">
+    <ul className="grid grid-cols-1 gap-x-10 gap-y-9 sm:grid-cols-2 lg:grid-cols-4">
       {benefits.map((b, i) => (
-        <li key={b.title} className="group bg-surface p-6 transition-colors hover:bg-page sm:p-7">
-          <span className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-brand-700 transition-colors group-hover:border-brand-500 group-hover:bg-brand-50 dark:text-brand-400 dark:group-hover:bg-brand-950">
+        <li key={b.title} className="reveal">
+          <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
             <Icon name={benefitIcons[i % benefitIcons.length]} className="h-5 w-5" />
           </span>
-          <h3 className="mt-5 font-semibold tracking-tight">{b.title}</h3>
+          <h3 className="mt-4 font-semibold tracking-tight">{b.title}</h3>
           <p className="mt-1.5 text-sm leading-relaxed text-muted">{b.body}</p>
         </li>
       ))}
@@ -234,7 +238,7 @@ export function ComparisonTable() {
 /** Contact strip with WhatsApp + contact form link. */
 export function ContactBlock() {
   return (
-    <div className="reveal relative overflow-hidden rounded-[2rem] bg-[#1c1a16] px-6 py-12 text-white [--dot:rgb(255_255_255/0.07)] sm:rounded-[2.5rem] sm:px-12 sm:py-14">
+    <div className="reveal relative overflow-hidden rounded-[2rem] bg-[#14213d] px-6 py-12 text-white [--dot:rgb(255_255_255/0.07)] sm:rounded-[2.5rem] sm:px-12 sm:py-14">
       <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
       <div className="relative grid grid-cols-1 items-center gap-8 md:grid-cols-[1.5fr_1fr]">
         <div>

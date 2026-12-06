@@ -29,6 +29,7 @@ export default function ThemeToggle({ className }) {
 
   return (
     <button
+      suppressHydrationWarning
       type="button"
       onClick={toggle}
       aria-label={isDark ? "Switch to light mode" : "Switch to dark mode"}

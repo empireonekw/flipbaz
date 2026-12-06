@@ -18,7 +18,7 @@ export default function ProductCard({ product, isMember = false, state = "GUEST"
   return (
     <article className="group relative flex flex-col">
       <Link href={url} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden rounded-2xl border border-line bg-white p-3 transition-shadow group-hover:shadow-md dark:bg-surface">
-        <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#f6f5f2]">
+        <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#f6f0e3]">
           {src ? (
             <Image
               src={src}

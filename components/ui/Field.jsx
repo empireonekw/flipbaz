@@ -31,6 +31,7 @@ export default function Field({ label, name, error, hint, as = "input", classNam
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={inputClass}
+        suppressHydrationWarning
         {...rest}
       >
         {children}

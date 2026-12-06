@@ -26,7 +26,7 @@ export default function VideoShowcase() {
           <span aria-hidden="true" className="h-2.5 w-2.5 rounded-full bg-brand-400" />
           <span className="ml-3 truncate rounded-full bg-surface-2 px-3 py-0.5 font-mono text-[11px] text-muted">flipbaz.com/tour</span>
         </div>
-        <video controls playsInline preload="metadata" poster={poster} className="aspect-video w-full rounded-[1.5rem] bg-[#1c1a16] object-cover">
+        <video controls playsInline preload="metadata" poster={poster} className="aspect-video w-full rounded-[1.5rem] bg-[#14213d] object-cover">
           <source src={VIDEO} type="video/mp4" />
           <a href={VIDEO}>Download the Flip Baz tour video</a>
         </video>

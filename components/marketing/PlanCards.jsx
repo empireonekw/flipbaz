@@ -32,7 +32,7 @@ export default function PlanCards({ plans, signedIn = false }) {
             }`}
           >
             {hot && (
-              <span className="absolute -top-3 left-6 inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#1c1a16]">
+              <span className="absolute -top-3 left-6 inline-flex items-center gap-1.5 rounded-full bg-brand-400 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#14213d]">
                 ✦ Most popular
               </span>
             )}
@@ -65,7 +65,7 @@ export default function PlanCards({ plans, signedIn = false }) {
               {save > 0 && (
                 <span
                   className={`whitespace-nowrap rounded-full px-2 py-0.5 text-xs font-semibold ${
-                    hot ? "bg-brand-400 text-[#1c1a16]" : "bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-300"
+                    hot ? "bg-brand-400 text-[#14213d]" : "bg-brand-50 text-brand-800 dark:bg-brand-950 dark:text-brand-300"
                   }`}
                 >
                   Save {save}%
