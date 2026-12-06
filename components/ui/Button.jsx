@@ -1,10 +1,10 @@
 import Link from "next/link";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-lg font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded-full font-medium transition-[background-color,border-color,color,transform] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-60 disabled:active:scale-100";
 
 /**
- * Warm-paper buttons: the main action is solid ink (near-black on paper, paper
+ * Warm-paper pill buttons: the main action is solid ink (near-black on paper, paper
  * on dark); `accent` is kept as an alias of primary so older call sites match.
  */
 const variants = {
@@ -12,13 +12,15 @@ const variants = {
   accent: "bg-ink text-page hover:bg-ink/85",
   /** For buttons sitting on the always-dark ink bands. */
   light: "bg-[#f5f3ee] text-[#1c1a16] hover:bg-white",
+  /** Outline button for the dark ink bands. */
+  outlineLight: "border border-white/30 text-white hover:bg-white/10",
   outline: "border border-line bg-surface text-ink hover:border-ink/25 hover:bg-surface-2",
   ghost: "text-ink hover:bg-surface-2",
   danger: "bg-red-600 text-white hover:bg-red-700",
 };
 
 const sizes = {
-  sm: "h-9 px-3 text-sm",
+  sm: "h-9 px-4 text-sm",
   md: "h-11 px-5 text-sm",
   lg: "h-12 px-6 text-base",
 };

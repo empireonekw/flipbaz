@@ -1,18 +1,19 @@
 import { Suspense } from "react";
 import Image from "next/image";
-import Section from "@/components/marketing/Section";
+import Section, { Eyebrow } from "@/components/marketing/Section";
 import FaqList from "@/components/marketing/FaqList";
 import Icon from "@/components/marketing/Icon";
-import { AudienceGrid, BenefitsGrid, ComparisonTable, ContactBlock, FinalCta, MarketplaceStrip, StepsList } from "@/components/marketing/Blocks";
+import { AudienceGrid, BenefitsGrid, ComparisonTable, ContactBlock, FinalCta, MarketplaceStrip, QcStamp, StepsList } from "@/components/marketing/Blocks";
 import { CatalogPreview, GridSkeleton, PricingPlans } from "@/components/marketing/DataSections";
 import { LockGlyph } from "@/components/catalog/LockedCatalog";
 import Button from "@/components/ui/Button";
+import VideoShowcase from "@/components/marketing/VideoShowcase";
 import { faqs } from "@/lib/content";
 
 /** Photo card used in the hero collage. */
 function HeroPhoto({ src, alt, className, sizes, eager = false, lcp = false, children }) {
   return (
-    <div className={`absolute overflow-hidden rounded-[var(--radius-card)] border border-white/60 bg-surface shadow-xl dark:border-white/10 ${className}`}>
+    <div className={`absolute overflow-hidden rounded-[1.75rem] border-4 border-surface bg-surface shadow-[0_20px_50px_-20px_rgb(0_0_0/0.35)] transition-transform duration-500 hover:rotate-0 ${className}`}>
       <Image src={src} alt={alt} fill sizes={sizes} loading={eager || lcp ? "eager" : undefined} fetchPriority={lcp ? "high" : undefined} className="object-cover" />
       {children}
     </div>
@@ -23,7 +24,8 @@ function HeroPhoto({ src, alt, className, sizes, eager = false, lcp = false, chi
 function HeroCollage() {
   return (
     <div className="relative mx-auto h-[380px] w-full max-w-md sm:h-[460px] lg:max-w-none">
-      <div aria-hidden="true" className="absolute inset-x-6 top-8 bottom-4 rounded-[2rem] bg-gradient-to-br from-brand-100 via-surface-2 to-plum-100 dark:from-brand-950 dark:via-surface-2 dark:to-plum-950" />
+      <div aria-hidden="true" className="absolute inset-x-6 top-8 bottom-4 rounded-[2.5rem] bg-brand-100/70 dark:bg-brand-950/50" />
+      <QcStamp className="absolute -top-5 right-0 z-10 h-24 w-24 rounded-full bg-page p-1 text-plum-700 sm:-right-3 sm:h-28 sm:w-28 dark:text-plum-300" />
       <HeroPhoto
         src="/seed/photos/classic-biker-leather-jacket-1.jpg"
         alt="Leather biker jacket"
@@ -49,8 +51,8 @@ function HeroCollage() {
           Members only
         </span>
       </HeroPhoto>
-      <div aria-hidden="true" className="absolute bottom-10 right-0 flex items-center gap-3 rounded-2xl border border-line bg-surface/95 px-4 py-3 shadow-lg backdrop-blur sm:right-4">
-        <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-brand-950 dark:text-brand-300">
+      <div aria-hidden="true" className="absolute bottom-10 right-0 flex items-center gap-3 rounded-full border border-line bg-surface/90 py-2 pl-2 pr-5 shadow-lg backdrop-blur sm:right-4">
+        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white dark:bg-brand-400 dark:text-[#1c1a16]">
           <Icon name="truck" className="h-5 w-5" />
         </span>
         <span className="text-sm leading-tight">
@@ -71,27 +73,29 @@ export default function HomePage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden">
-        <div aria-hidden="true" className="pointer-events-none absolute -left-40 top-0 h-[28rem] w-[28rem] rounded-full bg-brand-200/30 blur-3xl dark:bg-brand-900/20" />
-        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-14 pt-10 sm:px-6 sm:pt-16 lg:grid-cols-[1.05fr_1fr] lg:pb-20">
+      <section className="relative -mt-16 overflow-hidden pt-16">
+        <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,#000_30%,transparent_75%)]" />
+        <div className="relative mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 px-4 pb-16 pt-10 sm:px-6 sm:pt-20 lg:grid-cols-[1.1fr_1fr] lg:pb-24">
           <div>
-            <p className="inline-flex items-center gap-2 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold text-muted">
-              <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden="true" />
-              Sourced worldwide · Delivered worldwide
-            </p>
-            <h1 className="mt-5 text-balance font-display text-4xl font-normal leading-[1.05] tracking-tight sm:text-5xl lg:text-6xl">
+            <Eyebrow>Sourced worldwide · Delivered worldwide</Eyebrow>
+            <h1 className="mt-6 text-balance font-display text-[2.75rem] font-normal leading-[1] tracking-tight sm:text-6xl lg:text-7xl">
               Sell products from around the world.{" "}
-              <span className="text-brand-700 dark:text-brand-400">Hold zero stock.</span>
+              <span className="relative inline-block whitespace-nowrap italic text-brand-700 dark:text-brand-400">
+                Hold zero stock.
+                <svg aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-accent-400">
+                  <path d="M2 10C60 3 140 2 298 7" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
+                </svg>
+              </span>
             </h1>
-            <p className="mt-5 max-w-xl text-pretty text-lg text-muted">
+            <p className="mt-7 max-w-xl text-pretty text-lg leading-relaxed text-muted">
               Leather goods, sportswear, fitness gear, accessories and more from makers we trust. List them on
               your store. When a buyer orders, we inspect it, pack it and ship it to their door, in Pakistan or
               abroad.
             </p>
-            <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
-              <Button href="/signup" variant="accent" size="lg">
+            <div className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center">
+              <Button href="/signup" variant="accent" size="lg" className="group">
                 Create free account
-                <Icon name="arrow" className="h-5 w-5" />
+                <Icon name="arrow" className="h-5 w-5 transition-transform group-hover:translate-x-1" />
               </Button>
               <Button href="#how" variant="outline" size="lg">
                 See how it works
@@ -101,9 +105,9 @@ export default function HomePage() {
               <LockGlyph className="h-3.5 w-3.5" />
               Products and prices unlock once your plan is active.
             </p>
-            <ul className="mt-8 grid grid-cols-1 gap-3 border-t border-line pt-6 text-sm text-muted sm:grid-cols-3">
+            <ul className="mt-10 flex flex-wrap gap-2">
               {["No minimum orders", "Every item inspected", "Local & international delivery"].map((t) => (
-                <li key={t} className="flex items-center gap-2">
+                <li key={t} className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1.5 text-sm text-ink/80">
                   <Icon name="check" className="h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
                   {t}
                 </li>
@@ -121,11 +125,10 @@ export default function HomePage() {
       </Section>
 
       <Section id="how" tone="ink" eyebrow="How it works" title="You sell. We handle the rest." intro="Nothing to buy up front. You only pay for an item after your buyer has paid you.">
-        <div aria-hidden="true" className="pointer-events-none absolute -right-32 -top-32 h-96 w-96 rounded-full bg-brand-600/25 blur-3xl" />
-        <div className="relative">
-          <StepsList onDark />
-        </div>
+        <StepsList onDark />
       </Section>
+
+      <VideoShowcase />
 
       <Section id="benefits" eyebrow="Member benefits" title="Everything that comes with your plan">
         <BenefitsGrid />

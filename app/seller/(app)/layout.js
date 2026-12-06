@@ -21,10 +21,10 @@ export default function SellerLayout({ children }) {
   );
   return (
     <div className="min-h-dvh bg-page font-app text-[15px] lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="sticky top-0 hidden h-dvh flex-col bg-rail px-3 pb-3 pt-4 text-ink lg:flex">
+      <aside className="sticky top-0 hidden h-dvh flex-col border-r border-line bg-rail px-3 pb-3 pt-4 text-ink lg:flex">
         <Link href="/seller" aria-label="FlipBaz seller home" className="mb-5 flex items-center gap-2 px-2">
           <LogoImage tone="auto" className="h-8 w-auto" priority />
-          <span className="ml-1 rounded-md bg-ink/5 px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-muted">Seller</span>
+          <span className="ml-1 rounded-full border border-line px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-muted">Seller</span>
         </Link>
         <div className="no-scrollbar flex min-h-0 flex-1 flex-col overflow-y-auto">
           <Suspense fallback={<SidebarNavFallback area="seller" />}>

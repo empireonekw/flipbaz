@@ -12,7 +12,7 @@ function NavItem({ item, pathname, onNavigate }) {
   if (item.parent && (pathname == null || !inside(item.parent))) return null;
   const active =
     pathname != null && (item.exact ? pathname === item.href : inside(item.href) && !item.not?.some((p) => inside(p)));
-  const base = `group flex items-center gap-2.5 rounded-lg py-2 text-sm font-medium transition-colors ${item.parent ? "pl-8 pr-2.5" : "px-2.5"}`;
+  const base = `group flex items-center gap-2.5 rounded-full py-2 text-sm font-medium transition-colors ${item.parent ? "pl-8 pr-2.5" : "px-2.5"}`;
 
   if (item.soon) {
     return (
@@ -20,7 +20,7 @@ function NavItem({ item, pathname, onNavigate }) {
         <span aria-disabled="true" className={`${base} cursor-default text-muted`}>
           <ShellIcon name={item.icon} className="h-[18px] w-[18px]" />
           {item.label}
-          <span className="ml-auto rounded-md bg-ink/5 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-muted">Soon</span>
+          <span className="ml-auto rounded-full border border-line px-1.5 py-0.5 font-mono text-[10px] uppercase tracking-wide text-muted">Soon</span>
         </span>
       </li>
     );
@@ -31,9 +31,9 @@ function NavItem({ item, pathname, onNavigate }) {
         href={item.href}
         onClick={onNavigate}
         aria-current={active ? "page" : undefined}
-        className={`${base} ${active ? "bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line)]" : "text-muted hover:bg-ink/5 hover:text-ink"}`}
+        className={`${base} ${active ? "bg-ink text-page" : "text-muted hover:bg-ink/5 hover:text-ink"}`}
       >
-        <ShellIcon name={item.icon} className={`${item.parent ? "h-4 w-4" : "h-[18px] w-[18px]"} ${active ? "text-brand-600 dark:text-brand-400" : ""}`} />
+        <ShellIcon name={item.icon} className={`${item.parent ? "h-4 w-4" : "h-[18px] w-[18px]"} ${active ? "text-brand-300 dark:text-brand-700" : ""}`} />
         {item.label}
       </Link>
     </li>

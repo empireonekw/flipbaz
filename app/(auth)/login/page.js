@@ -7,7 +7,7 @@ export const metadata = { title: "Log in" };
 export default function LoginPage() {
   return (
     <>
-      <h1 className="text-3xl font-display font-normal tracking-tight">Welcome back</h1>
+      <h1 className="font-display text-4xl font-normal tracking-tight sm:text-5xl">Welcome back</h1>
       <p className="mt-2 text-muted">Log in to see prices and manage your orders.</p>
       <div className="mt-8">
         {/* LoginForm reads ?next= from the URL, so it renders at request time. */}

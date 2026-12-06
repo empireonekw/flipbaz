@@ -17,7 +17,7 @@ export function AdminNavList({ pathname, badges = {}, onNavigate }) {
     <nav aria-label="Admin" className="space-y-5">
       {ADMIN_NAV.map((g) => (
         <div key={g.title}>
-          <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted">{g.title}</p>
+          <p className="px-3 pb-1.5 font-mono text-[10px] font-medium uppercase tracking-[0.16em] text-muted">{g.title}</p>
           <ul className="space-y-0.5">
             {g.items.map((it) => {
               const on = active(it);
@@ -28,11 +28,11 @@ export function AdminNavList({ pathname, badges = {}, onNavigate }) {
                     href={it.href}
                     onClick={onNavigate}
                     aria-current={on ? "page" : undefined}
-                    className={`flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-medium transition-colors ${
-                      on ? "bg-surface text-ink shadow-[inset_0_0_0_1px_var(--line)]" : "text-muted hover:bg-ink/5 hover:text-ink"
+                    className={`flex items-center gap-2.5 rounded-full px-3 py-2 text-sm font-medium transition-colors ${
+                      on ? "bg-ink text-page" : "text-muted hover:bg-ink/5 hover:text-ink"
                     }`}
                   >
-                    <ShellIcon name={it.icon} className={`h-[18px] w-[18px] ${on ? "text-brand-600 dark:text-brand-400" : ""}`} />
+                    <ShellIcon name={it.icon} className={`h-[18px] w-[18px] ${on ? "text-brand-300 dark:text-brand-700" : ""}`} />
                     <span className="flex-1">{it.label}</span>
                     {n > 0 && (
                       <span className="min-w-5 rounded-full bg-accent-500 px-1.5 text-center text-[11px] font-semibold leading-5 text-white">

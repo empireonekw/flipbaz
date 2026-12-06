@@ -7,7 +7,7 @@ export const metadata = { title: "Create your account" };
 export default function SignupPage() {
   return (
     <>
-      <h1 className="text-3xl font-display font-normal tracking-tight">Create your Flip Baz account</h1>
+      <h1 className="font-display text-4xl font-normal tracking-tight sm:text-5xl">Create your Flip Baz account</h1>
       <p className="mt-2 text-muted">Buy from our catalog for your own stores, or list your own products for our buyers.</p>
       <div className="mt-8">
         <Suspense fallback={<div className="h-[36rem] animate-pulse rounded-2xl bg-surface-2" />}>

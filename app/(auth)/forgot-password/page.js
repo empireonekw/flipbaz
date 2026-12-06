@@ -12,7 +12,7 @@ export const metadata = { title: "Reset your password" };
 export default function ForgotPasswordPage() {
   return (
     <>
-      <h1 className="text-3xl font-display font-normal tracking-tight">Forgot your password?</h1>
+      <h1 className="font-display text-4xl font-normal tracking-tight sm:text-5xl">Forgot your password?</h1>
       <p className="mt-2 text-muted">
         Automatic reset emails are coming soon. For now, our team can reset it for you, usually within
         a few hours.

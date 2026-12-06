@@ -36,10 +36,10 @@ function SidebarBody() {
 export default function AdminLayout({ children }) {
   return (
     <div className="min-h-dvh bg-page font-app text-[15px] lg:grid lg:grid-cols-[16rem_1fr]">
-      <aside className="no-scrollbar sticky top-0 hidden h-dvh flex-col overflow-y-auto bg-rail px-3 pb-3 pt-4 text-ink lg:flex">
+      <aside className="no-scrollbar sticky top-0 hidden h-dvh flex-col overflow-y-auto border-r border-line bg-rail px-3 pb-3 pt-4 text-ink lg:flex">
         <Link href="/admin" aria-label="FlipBaz admin home" className="mb-4 flex items-center gap-2 px-2">
           <LogoImage tone="auto" className="h-8 w-auto" priority />
-          <span className="ml-1 rounded-md bg-accent-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">Admin</span>
+          <span className="ml-1 rounded-full bg-accent-100 px-2 py-0.5 font-mono text-[10px] font-medium uppercase tracking-[0.14em] text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">Admin</span>
         </Link>
         <SidebarBody />
       </aside>
