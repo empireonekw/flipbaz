@@ -53,7 +53,7 @@
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  --radius-card: 0.75rem;
+  --radius-card: 1.25rem;
 
   /* Paper is flat: hairline borders do the separating, not shadows. Overlays keep md/lg. */
   --shadow-xs: 0 0 #0000;
@@ -138,6 +138,44 @@ body {
   mask-image: linear-gradient(to right, transparent, #000 8%, #000 92%, transparent);
 }
 
+/*
+ * Retro dotted-paper backdrop for hero areas and bands. The dot colour comes
+ * from --dot so the same class works on paper and on the dark ink bands.
+ */
+.dot-grid {
+  background-image: radial-gradient(var(--dot, color-mix(in oklab, var(--ink) 13%, transparent)) 1px, transparent 1.2px);
+  background-size: 22px 22px;
+}
+
+/* Gentle fade-up as a block scrolls into view (browsers with scroll timelines; others just show it). */
+@keyframes flipbaz-reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 28px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation: flipbaz-reveal linear both;
+    animation-timeline: view();
+    animation-range: entry 0% cover 28%;
+  }
+}
+
+/* Slow spin for the round "QC checked" stamp. */
+@keyframes flipbaz-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.spin-slow {
+  animation: flipbaz-spin 22s linear infinite;
+}
+
 /* Visible, consistent keyboard focus everywhere. */
 :focus-visible {
   outline: 2px solid var(--color-brand-500);
@@ -154,7 +192,9 @@ body {
     scroll-behavior: auto !important;
   }
   /* A near-zero infinite loop would flicker: stop the ticker outright. */
-  .marquee-track {
+  .marquee-track,
+  .reveal,
+  .spin-slow {
     animation: none !important;
   }
 }

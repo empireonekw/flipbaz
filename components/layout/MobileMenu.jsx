@@ -33,7 +33,7 @@ export default function MobileMenu({ links, authSlot }) {
         aria-expanded={open}
         aria-controls={panelId}
         aria-label={open ? "Close menu" : "Open menu"}
-        className="inline-flex h-10 w-10 items-center justify-center rounded-xl text-ink hover:bg-surface-2"
+        className="inline-flex h-10 w-10 items-center justify-center rounded-full text-ink hover:bg-surface-2"
       >
         <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
           {open ? <path d="M6 6l12 12M18 6 6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -43,7 +43,7 @@ export default function MobileMenu({ links, authSlot }) {
         id={panelId}
         hidden={!open}
         onClick={onPanelClick}
-        className="absolute inset-x-0 top-full border-b border-line bg-surface px-5 pb-6 pt-2 shadow-lg"
+        className="absolute inset-x-2 top-full mt-2 rounded-3xl border border-line bg-surface px-5 pb-6 pt-2 shadow-lg"
       >
         <nav aria-label="Mobile">
           <ul className="divide-y divide-line">

@@ -32,7 +32,7 @@ export default async function SidebarUser({ updatesHref = "/dashboard/updates" }
     <div className="space-y-2 text-ink">
       <SocketIdentity userId={user.id} />
       <div className="flex items-center gap-3 px-2">
-        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-sm font-semibold text-white" aria-hidden="true">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-sm font-semibold text-white" aria-hidden="true">
           {initials(user.name)}
         </span>
         <span className="min-w-0 flex-1">
@@ -43,7 +43,7 @@ export default async function SidebarUser({ updatesHref = "/dashboard/updates" }
       <div className="flex items-center gap-1 px-1">
       <Link
         href={updatesHref}
-        className="relative inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink"
+        className="relative inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink"
         aria-label={unread ? `Updates, ${unread} unread` : "Updates"}
       >
         <ShellIcon name="bell" />
@@ -53,9 +53,9 @@ export default async function SidebarUser({ updatesHref = "/dashboard/updates" }
           </span>
         )}
       </Link>
-      <ThemeToggle className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink" />
+      <ThemeToggle className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink" />
       <form action={logoutAction}>
-        <button type="submit" aria-label="Log out" className="inline-flex h-9 w-9 items-center justify-center rounded-lg text-muted hover:bg-ink/5 hover:text-ink">
+        <button type="submit" aria-label="Log out" className="inline-flex h-9 w-9 items-center justify-center rounded-full text-muted hover:bg-ink/5 hover:text-ink">
           <ShellIcon name="logout" />
         </button>
       </form>
