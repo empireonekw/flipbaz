@@ -1,16 +1,20 @@
 import Image from "next/image";
 import Link from "next/link";
 
-/** Logo artwork: original colours (purple + teal), and a version for dark backgrounds. */
-const SRC = { light: "/brand/flipbaz-logo.png", onDark: "/brand/flipbaz-logo-on-dark.png" };
+/**
+ * Logo artwork in the Bazaar ink colours (navy "Flip", marigold "Baz" and
+ * cart), plus a version for dark backgrounds (cream "Flip"). The original
+ * purple/teal files are kept alongside in public/brand.
+ */
+const SRC = { light: "/brand/flipbaz-logo-ink.png", onDark: "/brand/flipbaz-logo-ink-on-dark.png" };
 const W = 414;
 const H = 160;
 
 /**
  * The FlipBaz logo image (no link).
  *
- * - tone "auto": original colours in light mode, the on-dark version in dark mode
- * - tone "dark": always the on-dark version (for the always-dark sidebars and top bars)
+ * - tone "auto": light version in light mode, the on-dark version in dark mode
+ * - tone "dark": always the on-dark version (for always-dark backgrounds)
  *
  * Height comes from `className` (default h-8); the width follows the logo's shape.
  * @param {{ tone?: "auto"|"dark", className?: string, priority?: boolean }} props

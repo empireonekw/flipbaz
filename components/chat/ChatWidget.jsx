@@ -141,7 +141,7 @@ export default function ChatWidget({ firstName }) {
           aria-label="Chat with Flip Baz support"
           className="fixed inset-x-0 bottom-0 z-50 flex h-[85dvh] flex-col overflow-hidden rounded-t-3xl border border-line bg-page shadow-2xl sm:inset-x-auto sm:bottom-24 sm:right-6 sm:h-[34rem] sm:w-[24rem] sm:rounded-3xl"
         >
-          <div className="flex items-center justify-between gap-3 bg-[#1c1a16] px-4 py-3 text-white">
+          <div className="flex items-center justify-between gap-3 bg-[#14213d] px-4 py-3 text-white">
             <div className="flex items-center gap-3">
               <span aria-hidden="true" className="flex h-9 w-9 items-center justify-center rounded-full bg-brand-600 text-xs font-semibold text-white">
                 FB
@@ -191,7 +191,7 @@ export default function ChatWidget({ firstName }) {
         onClick={toggle}
         aria-label={open ? "Close support chat" : unread ? `Open support chat, ${unread} new` : "Open support chat"}
         aria-expanded={open}
-        className="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#1c1a16] text-white shadow-xl ring-1 ring-white/10 transition hover:scale-105 sm:bottom-6 sm:right-6"
+        className="fixed bottom-5 right-5 z-40 inline-flex h-14 w-14 items-center justify-center rounded-full bg-[#14213d] text-white shadow-xl ring-1 ring-white/10 transition hover:scale-105 sm:bottom-6 sm:right-6"
       >
         <ShellIcon name={open ? "close" : "chat"} className="h-6 w-6" />
         {!open && unread > 0 && (

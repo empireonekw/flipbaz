@@ -11,7 +11,7 @@ const variants = {
   primary: "bg-ink text-page hover:bg-ink/85",
   accent: "bg-ink text-page hover:bg-ink/85",
   /** For buttons sitting on the always-dark ink bands. */
-  light: "bg-[#f5f3ee] text-[#1c1a16] hover:bg-white",
+  light: "bg-[#fbf6ec] text-[#14213d] hover:bg-white",
   /** Outline button for the dark ink bands. */
   outlineLight: "border border-white/30 text-white hover:bg-white/10",
   outline: "border border-line bg-surface text-ink hover:border-ink/25 hover:bg-surface-2",
@@ -51,7 +51,8 @@ export default function Button({ href, variant, size, className, children, ...re
     );
   }
   return (
-    <button className={cls} {...rest}>
+    // suppressHydrationWarning: form-filler extensions (e.g. Edge autofill) add attributes like fdprocessedid before React loads.
+    <button className={cls} suppressHydrationWarning {...rest}>
       {children}
     </button>
   );

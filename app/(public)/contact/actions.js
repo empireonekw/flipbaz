@@ -3,7 +3,7 @@
 import { connectDB } from "@/lib/db";
 import { ContactMessage } from "@/lib/models";
 import { contactSchema } from "@/lib/validators/contact";
-import { fieldErrors, formToObject } from "@/lib/validators/common";
+import { email, fieldErrors, formToObject } from "@/lib/validators/common";
 import { LIMITS } from "@/lib/security/config";
 import { checkBlocked, checkLimit, requestIp } from "@/lib/security/guard";
 
@@ -40,6 +40,37 @@ export async function sendContactMessage(_prev, formData) {
       message: "We couldn't send your message just now. Please try again, or reach us on WhatsApp.",
       values,
     };
+  }
+  return { ok: true };
+}
+
+/**
+ * Footer "Get in touch" box: saves the email to the admin inbox (as a contact
+ * message) so the team can send product news. Honeypot + per-IP limit like
+ * the contact form.
+ * @param {Object} _prev
+ * @param {FormData} formData
+ * @returns {Promise<{ ok?: boolean, error?: string }>}
+ */
+export async function subscribeToUpdates(_prev, formData) {
+  if (formData.get("website")) return { ok: true };
+  const ip = await requestIp();
+  const gate = checkBlocked(ip) ?? checkLimit("subscribe-ip", ip, LIMITS.contactPerIp);
+  if (gate) return { error: gate.message ?? "Too many tries. Please wait a few minutes." };
+
+  const parsed = email.safeParse(String(formData.get("email") ?? "").slice(0, 200));
+  if (!parsed.success) return { error: "Enter a valid email address." };
+
+  try {
+    await connectDB();
+    await ContactMessage.create({
+      name: "Updates subscriber",
+      email: parsed.data,
+      message: "Please send me Flip Baz updates and new products. (Sent from the website footer.)",
+    });
+  } catch (err) {
+    logError("subscribe", err);
+    return { error: "We couldn't save that just now. Please try again." };
   }
   return { ok: true };
 }

@@ -1,7 +1,8 @@
 import Link from "next/link";
+import Image from "next/image";
 import { unstable_rethrow } from "next/navigation";
 import ProductCard from "@/components/catalog/ProductCard";
-import { LockGlyph, LockedProductCard, unlockCopy } from "@/components/catalog/LockedCatalog";
+import { LockGlyph, unlockCopy } from "@/components/catalog/LockedCatalog";
 import { buttonClass } from "@/components/ui/Button";
 import PlanCards from "./PlanCards";
 import { getActivePlans, getPreviewProducts } from "@/lib/catalog";
@@ -23,7 +24,59 @@ function Unavailable({ what }) {
   );
 }
 
-/** Product grid: full cards for members, locked teaser tiles for everyone else. */
+/**
+ * Landing-page teaser tile for non-members: a tall full-bleed photo with the
+ * title over a dark fade, a blurred "price", and an "Unlock price" pill that
+ * slides up on hover. Every other card sits a little lower for a staggered row.
+ * Uses only teaser fields (title, category, one photo) from lib/catalog.js.
+ * @param {{ product: Object, href: string, index: number, priority?: boolean }} props
+ */
+function ShowcaseCard({ product, href, index, priority = false }) {
+  const src = product.images?.[0];
+  return (
+    <Link
+      href={href}
+      className={`reveal group relative block aspect-[3/4] overflow-hidden rounded-[1.75rem] bg-surface-2 transition-transform duration-500 hover:-translate-y-2 hover:-rotate-1 ${
+        index % 2 ? "lg:translate-y-10" : ""
+      }`}
+    >
+      {src && (
+        <Image
+          src={src}
+          alt=""
+          fill
+          sizes="(min-width: 1024px) 25vw, 50vw"
+          loading={priority ? "eager" : undefined}
+          className="object-cover transition duration-700 group-hover:scale-110"
+        />
+      )}
+      <span aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-[#14213d]/90 via-[#14213d]/15 to-transparent" />
+      <span className="absolute left-3 top-3 inline-flex items-center gap-1 rounded-full bg-[#14213d]/75 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
+        <LockGlyph className="h-3 w-3" />
+        Members only
+      </span>
+      <span aria-hidden="true" className="absolute right-3 top-3 font-mono text-xs text-white/80">
+        0{index + 1}
+      </span>
+      <span className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
+        {product.category?.name && <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-brand-300">{product.category.name}</span>}
+        <span className="mt-1 line-clamp-2 block font-display text-lg leading-tight sm:text-xl">{product.title}</span>
+        <span className="mt-3 flex items-center justify-between gap-2">
+          <span aria-hidden="true" className="select-none text-sm font-semibold tracking-wider text-white/80 blur-[5px]">
+            Rs 8,450
+          </span>
+          <span className="sr-only">Price hidden for non-members.</span>
+          <span className="inline-flex translate-y-2 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#14213d] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-lg:translate-y-0 max-lg:opacity-100">
+            Unlock price
+            <span aria-hidden="true">→</span>
+          </span>
+        </span>
+      </span>
+    </Link>
+  );
+}
+
+/** Product grid: full cards for members, showcase teaser tiles for everyone else. */
 export async function CatalogPreview({ limit = 8 }) {
   let products;
   let access;
@@ -44,16 +97,16 @@ export async function CatalogPreview({ limit = 8 }) {
   }
   return (
     <>
-      <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-4 sm:gap-5 lg:grid-cols-4 ${access.isMember ? "md:grid-cols-3" : "lg:pb-10"}`}>
         {products.map((p, i) =>
           access.isMember ? (
             <ProductCard key={p._id} product={p} isMember state={access.state} priority={i < 2} />
           ) : (
-            <LockedProductCard key={p._id} product={p} href={unlockCopy(access).primary.href} priority={i < 2} />
+            <ShowcaseCard key={p._id} product={p} href={unlockCopy(access).primary.href} index={i} priority={i < 2} />
           )
         )}
       </div>
-      <div className="mt-10 text-center">
+      <div className="mt-12 text-center">
         {access.isMember ? (
           <Link href="/catalog" className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
             Browse the full catalog →

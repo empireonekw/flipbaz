@@ -1,68 +1,14 @@
 import { Suspense } from "react";
-import Image from "next/image";
 import Section, { Eyebrow } from "@/components/marketing/Section";
 import FaqList from "@/components/marketing/FaqList";
 import Icon from "@/components/marketing/Icon";
-import { AudienceGrid, BenefitsGrid, ComparisonTable, ContactBlock, FinalCta, MarketplaceStrip, QcStamp, StepsList } from "@/components/marketing/Blocks";
+import { AudienceGrid, BenefitsGrid, ComparisonTable, ContactBlock, FinalCta, MarketplaceStrip, StepsList } from "@/components/marketing/Blocks";
 import { CatalogPreview, GridSkeleton, PricingPlans } from "@/components/marketing/DataSections";
 import { LockGlyph } from "@/components/catalog/LockedCatalog";
 import Button from "@/components/ui/Button";
 import VideoShowcase from "@/components/marketing/VideoShowcase";
+import HeroMarquee from "@/components/marketing/HeroMarquee";
 import { faqs } from "@/lib/content";
-
-/** Photo card used in the hero collage. */
-function HeroPhoto({ src, alt, className, sizes, eager = false, lcp = false, children }) {
-  return (
-    <div className={`absolute overflow-hidden rounded-[1.75rem] border-4 border-surface bg-surface shadow-[0_20px_50px_-20px_rgb(0_0_0/0.35)] transition-transform duration-500 hover:rotate-0 ${className}`}>
-      <Image src={src} alt={alt} fill sizes={sizes} loading={eager || lcp ? "eager" : undefined} fetchPriority={lcp ? "high" : undefined} className="object-cover" />
-      {children}
-    </div>
-  );
-}
-
-/** Right-hand hero collage: three product photos and two status chips. */
-function HeroCollage() {
-  return (
-    <div className="relative mx-auto h-[380px] w-full max-w-md sm:h-[460px] lg:max-w-none">
-      <div aria-hidden="true" className="absolute inset-x-6 top-8 bottom-4 rounded-[2.5rem] bg-brand-100/70 dark:bg-brand-950/50" />
-      <QcStamp className="absolute -top-5 right-0 z-10 h-24 w-24 rounded-full bg-page p-1 text-plum-700 sm:-right-3 sm:h-28 sm:w-28 dark:text-plum-300" />
-      <HeroPhoto
-        src="/seed/photos/classic-biker-leather-jacket-1.jpg"
-        alt="Leather biker jacket"
-        lcp
-        sizes="(min-width: 1024px) 320px, 60vw"
-        className="right-2 top-0 h-[78%] w-[62%] rotate-[2deg]"
-      />
-      <HeroPhoto
-        src="/seed/photos/leather-laptop-messenger-bag-1.jpg"
-        alt="Leather laptop messenger bag"
-        eager
-        sizes="(min-width: 1024px) 200px, 40vw"
-        className="left-0 top-10 h-[42%] w-[40%] -rotate-[4deg]"
-      />
-      <HeroPhoto
-        src="/seed/photos/pro-training-boxing-gloves-2.jpg"
-        alt="Training boxing gloves"
-        sizes="(min-width: 1024px) 220px, 45vw"
-        className="bottom-2 left-[8%] h-[44%] w-[44%] rotate-[1deg]"
-      >
-        <span className="absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full bg-[#1c1a16]/80 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur">
-          <LockGlyph className="h-3 w-3" />
-          Members only
-        </span>
-      </HeroPhoto>
-      <div aria-hidden="true" className="absolute bottom-10 right-0 flex items-center gap-3 rounded-full border border-line bg-surface/90 py-2 pl-2 pr-5 shadow-lg backdrop-blur sm:right-4">
-        <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-brand-600 text-white dark:bg-brand-400 dark:text-[#1c1a16]">
-          <Icon name="truck" className="h-5 w-5" />
-        </span>
-        <span className="text-sm leading-tight">
-          <span className="block font-semibold">Shipped to your buyer</span>
-          <span className="text-xs text-muted">Checked, packed, tracked</span>
-        </span>
-      </div>
-    </div>
-  );
-}
 
 /**
  * Landing page. Static sections prerender; the catalog preview and plans
@@ -82,7 +28,7 @@ export default function HomePage() {
               Sell products from around the world.{" "}
               <span className="relative inline-block whitespace-nowrap italic text-brand-700 dark:text-brand-400">
                 Hold zero stock.
-                <svg aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-accent-400">
+                <svg aria-hidden="true" viewBox="0 0 300 14" preserveAspectRatio="none" className="absolute -bottom-2 left-0 h-3 w-full text-brand-400">
                   <path d="M2 10C60 3 140 2 298 7" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" />
                 </svg>
               </span>
@@ -114,8 +60,10 @@ export default function HomePage() {
               ))}
             </ul>
           </div>
-          <HeroCollage />
+          {/* Keeps the right half free on wide screens; the photos fill it below. */}
+          <div aria-hidden="true" className="hidden lg:block" />
         </div>
+        <HeroMarquee className="mx-auto mb-12 h-[440px] max-w-md px-4 sm:h-[520px] lg:absolute lg:bottom-0 lg:right-[max(1.5rem,calc((100%-72rem)/2+1.5rem))] lg:top-16 lg:mb-0 lg:h-auto lg:w-[min(42%,30rem)] lg:max-w-none lg:px-0" />
       </section>
 
       <MarketplaceStrip />
@@ -130,7 +78,7 @@ export default function HomePage() {
 
       <VideoShowcase />
 
-      <Section id="benefits" eyebrow="Member benefits" title="Everything that comes with your plan">
+      <Section id="benefits" compact eyebrow="Member benefits" title="Everything that comes with your plan">
         <BenefitsGrid />
       </Section>
 
@@ -141,8 +89,8 @@ export default function HomePage() {
         title="A first look at what you can sell"
         intro="A small sample of the range. Product details, wholesale prices and listing photos open as soon as your plan is active."
       >
-        <Suspense fallback={<GridSkeleton />}>
-          <CatalogPreview />
+        <Suspense fallback={<GridSkeleton count={4} />}>
+          <CatalogPreview limit={4} />
         </Suspense>
       </Section>
 

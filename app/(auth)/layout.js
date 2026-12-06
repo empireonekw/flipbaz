@@ -9,7 +9,7 @@ import { QcStamp } from "@/components/marketing/Blocks";
 export default function AuthLayout({ children }) {
   return (
     <div className="grid flex-1 grid-cols-1 lg:grid-cols-2">
-      <aside className="relative m-3 hidden overflow-hidden rounded-[2.5rem] lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] bg-[#1c1a16] p-12 text-white [--dot:rgb(255_255_255/0.08)] lg:flex lg:flex-col lg:justify-between">
+      <aside className="relative m-3 hidden overflow-hidden rounded-[2.5rem] lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] bg-[#14213d] p-12 text-white [--dot:rgb(255_255_255/0.08)] lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
         <QcStamp id="qc-stamp-auth" className="absolute -bottom-10 -right-10 h-52 w-52 text-white/15" />
         <div className="relative">
