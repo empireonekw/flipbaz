@@ -35,7 +35,10 @@ import { GENERIC_ERROR, logError } from "@/lib/security/log";
 const DUMMY_HASH = "$2b$12$5RDECdp5w6.QE41PvXRnzup8mFpcVnf96hk6Jh76jrB48NRHF3oVe";
 
 /** Only these fields are echoed back to the signup form after an error. */
-const SIGNUP_ECHO = ["name", "email", "phone", "whatsapp", "city", "terms", "accountType", "storeName"];
+const SIGNUP_ECHO = [
+  "firstName", "lastName", "country", "city", "cityOther", "company", "email",
+  "phoneCode", "phoneNumber", "whatsappSame", "whatsappCode", "whatsappNumber", "terms", "accountType",
+];
 
 /**
  * Log in with email + password.
@@ -106,13 +109,18 @@ export async function signupAction(_prev, formData) {
   const gate = checkBlocked(ip);
   if (gate) return { ...gate, values };
 
-  const parsed = signupSchema.safeParse(raw);
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
+  // City comes from the country's list, or the "Other city" text box.
+  const parsed = signupSchema.safeParse({ ...raw, city: raw.city === "__other" ? raw.cityOther : raw.city });
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error);
+    if (errors.city && raw.city === "__other") errors.cityOther = errors.city;
+    return { errors, values };
+  }
 
   const limited = checkLimit("signup-ip", ip, LIMITS.signupPerIp);
   if (limited) return { ...limited, values };
 
-  const { name, email, phone, whatsapp, city, password, accountType, storeName } = parsed.data;
+  const { name, email, phone, whatsapp, country, city, password, accountType, storeName } = parsed.data;
   const isSeller = accountType === "SELLER";
 
   let user;
@@ -126,11 +134,14 @@ export async function signupAction(_prev, formData) {
       email,
       phone,
       whatsapp: whatsapp || phone,
+      country,
       city,
+      // Buyers may add a company name (for invoices); sellers' is their shop name.
+      ...(storeName ? { storeName } : {}),
       passwordHash: await hashPassword(password),
       role: isSeller ? "SELLER" : "BUYER",
       // Sellers verify their identity later, before their first listing (/seller/verify).
-      ...(isSeller ? { storeName, sellerSince: new Date(), sellerVerification: { status: "NOT_STARTED" } } : {}),
+      ...(isSeller ? { sellerSince: new Date(), sellerVerification: { status: "NOT_STARTED" } } : {}),
     });
   } catch (err) {
     if (err?.code === 11000) return { errors: { email: "An account with this email already exists." }, values };
