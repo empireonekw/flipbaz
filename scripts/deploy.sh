@@ -69,6 +69,10 @@ if ! npm run --silent migrate:buyers || ! npm run --silent migrate:marketplace; 
   exit 1
 fi
 
+# One-time price update: plans still on the old Rs 1,499/month crossed-out price
+# move to Rs 2,499/month. Plans edited in Admin → Plans are left alone. Not fatal.
+npm run --silent plans:regular-price -- --only-old || echo "!! Could not update plan prices (the site itself is fine). Run: npm run plans:regular-price"
+
 echo "==> Restarting"
 if pm2 describe "$APP" >/dev/null 2>&1; then
   pm2 restart "$APP" --update-env
