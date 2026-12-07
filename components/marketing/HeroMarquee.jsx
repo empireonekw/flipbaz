@@ -2,25 +2,25 @@ import Image from "next/image";
 import Icon from "./Icon";
 import { LockGlyph } from "@/components/catalog/LockedCatalog";
 
-const P = (slug, alt) => ({ src: `/seed/photos/${slug}.jpg`, alt });
+const P = (name, alt) => ({ src: `/home/${name}.webp`, alt });
 
-/** Two columns of product photos (seeded placeholders, shown to everyone). */
+/** Two columns of real Flip Baz catalog photos (copied to /public/home, shown to everyone). */
 const COLUMNS = [
   [
-    P("classic-biker-leather-jacket-1", "Leather biker jacket"),
-    P("pro-training-boxing-gloves-2", "Training boxing gloves"),
-    P("hand-stitched-leather-belt-1", "Hand-stitched leather belt"),
-    P("sublimated-football-kit-1", "Football kit"),
-    P("fleece-training-hoodie-1", "Fleece training hoodie"),
-    P("winter-motorbike-gloves-1", "Motorbike gloves"),
+    P("biker-leather-jacket", "Black leather biker jacket"),
+    P("leather-top-hat", "Leather top hat with concho band"),
+    P("cowhide-belt", "Hair-on cowhide belt"),
+    P("cowhide-rug", "Cowhide rug"),
+    P("western-leather-chaps", "Tooled western leather chaps"),
+    P("cowhide-jacket", "Hair-on cowhide jacket"),
   ],
   [
-    P("leather-laptop-messenger-bag-1", "Leather messenger bag"),
-    P("goalkeeper-gloves-1", "Goalkeeper gloves"),
-    P("suede-fringe-western-jacket-1", "Suede fringe jacket"),
-    P("black-leather-outback-hat-braided-band-1", "Leather outback hat"),
-    P("bifold-cowhide-wallet-1", "Cowhide wallet"),
-    P("ivory-leather-zip-jacket-1", "Ivory leather jacket"),
+    P("shearling-leather-vest", "Brown leather shearling vest"),
+    P("cowhide-tote-bag", "Cowhide tote bag"),
+    P("cowhide-trench-coat", "Cowhide trench coat"),
+    P("western-leather-hat", "Brown leather western hat"),
+    P("leather-dog-harness", "Leather dog harness"),
+    P("cowhide-western-vest", "Cowhide western vest"),
   ],
 ];
 

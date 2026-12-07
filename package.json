@@ -11,6 +11,7 @@
     "seed": "node --env-file-if-exists=.env.local scripts/seed.js",
     "seed:photos": "node --env-file-if-exists=.env.local scripts/seed-photos.js",
     "import:products": "node --env-file-if-exists=.env.local scripts/import-products.js",
+    "cleanup:demo": "node --env-file-if-exists=.env.local scripts/remove-demo-products.js",
     "migrate:buyers": "node --env-file-if-exists=.env.local scripts/migrate-buyers.js",
     "migrate:marketplace": "node --env-file-if-exists=.env.local scripts/migrate-marketplace.js",
     "seed:accounts": "node --env-file-if-exists=.env.local scripts/seed-accounts.js",
