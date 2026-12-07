@@ -10,7 +10,7 @@ export const plans = [
     months: 1,
     pricePerMonth: 999,
     totalPrice: 999,
-    regularPrice: 1499, // shown crossed out (launch offer)
+    regularPrice: 2499, // shown crossed out (launch offer): Rs 2,499 a month
     isRecommended: false,
     features: ["Full catalog with prices", "Listing images & text", "Order fulfilment"],
   },
@@ -19,7 +19,7 @@ export const plans = [
     months: 3,
     pricePerMonth: 899,
     totalPrice: 2697,
-    regularPrice: 4497,
+    regularPrice: 7497,
     isRecommended: true,
     features: [
       "Everything in Starter",
@@ -32,7 +32,7 @@ export const plans = [
     months: 6,
     pricePerMonth: 899,
     totalPrice: 5394,
-    regularPrice: 8994,
+    regularPrice: 14994,
     isRecommended: false,
     features: ["Everything in Quarterly", "Rs 899 a month for 6 months", "Early access to new products"],
   },
@@ -41,7 +41,7 @@ export const plans = [
     months: 12,
     pricePerMonth: 899,
     totalPrice: 10788,
-    regularPrice: 17988,
+    regularPrice: 29988,
     isRecommended: false,
     features: ["Everything in Half-Year", "Rs 899 a month for a full year", "Custom branding requests"],
   },
