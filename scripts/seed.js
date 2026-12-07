@@ -186,7 +186,7 @@ async function main() {
       email: adminEmail,
       passwordHash: await hashPassword(adminPassword),
       role: "ADMIN",
-      city: "Sialkot",
+      city: "Bahawalpur",
     },
     {
       name: "Ayesha Demo Buyer",

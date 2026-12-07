@@ -1,6 +1,5 @@
 import Logo from "@/components/ui/Logo";
 import CurrentYear from "@/components/ui/CurrentYear";
-import { QcStamp } from "@/components/marketing/Blocks";
 
 /**
  * Shared shell for login / signup / forgot-password: a rounded dark brand
@@ -11,7 +10,6 @@ export default function AuthLayout({ children }) {
     <div className="grid flex-1 grid-cols-1 lg:grid-cols-2">
       <aside className="relative m-3 hidden overflow-hidden rounded-[2.5rem] lg:sticky lg:top-3 lg:h-[calc(100dvh-1.5rem)] bg-[#14213d] p-12 text-white [--dot:rgb(255_255_255/0.08)] lg:flex lg:flex-col lg:justify-between">
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
-        <QcStamp id="qc-stamp-auth" className="absolute -bottom-10 -right-10 h-52 w-52 text-white/15" />
         <div className="relative">
           <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-[0.16em] text-brand-300">
             <span aria-hidden="true" className="h-1.5 w-1.5 rounded-full bg-brand-300" />

@@ -120,12 +120,11 @@ export function MarketplaceStrip() {
   );
 }
 
-/** Closing call to action band: teal panel on dotted paper, with the round QC stamp. */
+/** Closing call to action band: navy panel on dotted paper. */
 export function FinalCta() {
   return (
     <div className="stripe-host reveal relative overflow-hidden rounded-[2rem] bg-plum-900 px-6 py-16 text-center text-white [--dot:rgb(255_255_255/0.09)] sm:rounded-[2.5rem] sm:px-12 sm:py-20">
       <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0" />
-      <QcStamp id="qc-stamp-cta" className="absolute -right-6 -top-6 hidden h-32 w-32 text-brand-400/40 sm:block" />
       <div aria-hidden="true" className="stripe-band absolute inset-x-0 bottom-0" />
       <div className="relative mx-auto max-w-2xl">
         <h2 className="text-balance font-display text-4xl font-normal leading-[1.05] tracking-tight sm:text-6xl">
@@ -145,29 +144,6 @@ export function FinalCta() {
         </div>
       </div>
     </div>
-  );
-}
-
-/**
- * Round rubber-stamp badge ("Quality checked · Shipped worldwide") that turns
- * slowly. Decorative only. Colour follows currentColor.
- * @param {{ className?: string, id?: string }} props  id: unique per page (the SVG path needs one)
- */
-export function QcStamp({ className = "", id = "qc-stamp" }) {
-  return (
-    <svg viewBox="0 0 120 120" className={className} aria-hidden="true">
-      <defs>
-        <path id={`${id}-ring`} d="M60 60m-44 0a44 44 0 1 1 88 0a44 44 0 1 1-88 0" />
-      </defs>
-      <g className="spin-slow origin-center [transform-box:fill-box]">
-        <text fill="currentColor" style={{ fontSize: 11, letterSpacing: 3.2, fontFamily: "var(--font-mono)" }}>
-          <textPath href={`#${id}-ring`}>QUALITY CHECKED ✦ SHIPPED WORLDWIDE ✦</textPath>
-        </text>
-      </g>
-      <circle cx="60" cy="60" r="56" fill="none" stroke="currentColor" strokeWidth="1.5" />
-      <circle cx="60" cy="60" r="31" fill="none" stroke="currentColor" strokeWidth="1.5" strokeDasharray="3 4" />
-      <path d="m48 61 8 8 16-17" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
   );
 }
 
