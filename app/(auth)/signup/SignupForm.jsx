@@ -121,7 +121,7 @@ export default function SignupForm() {
           name="storeName"
           autoComplete="organization"
           required
-          placeholder="e.g. Sialkot Leather Works"
+          placeholder="e.g. Bahawalpur Leather Works"
           hint="Shown to buyers on your products"
           defaultValue={v.storeName}
           error={errors.storeName}

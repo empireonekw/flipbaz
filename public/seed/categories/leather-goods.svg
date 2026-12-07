@@ -14,5 +14,5 @@
     <path d="M90 200 H310"/><rect x="180" y="192" width="40" height="26" rx="4"/>
   </g>
   <text x="400" y="640" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="40" font-weight="700" fill="#ffffff">Leather Goods</text>
-  <text x="400" y="690" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#ffffff" opacity="0.8">Made in Sialkot</text>
+  <text x="400" y="690" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="24" fill="#ffffff" opacity="0.8">Shipped from Bahawalpur</text>
 </svg>
