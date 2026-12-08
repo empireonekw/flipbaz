@@ -7,6 +7,7 @@ import { signupAction } from "../actions";
 import Field, { inputClass } from "@/components/ui/Field";
 import { buttonClass } from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
+import Captcha from "@/components/ui/Captcha";
 import {
   COUNTRIES,
   DEFAULT_COUNTRY,
@@ -466,6 +467,8 @@ export default function SignupForm() {
         </label>
         {errors.terms && <p className={errorText}>{errors.terms}</p>}
       </div>
+
+      <Captcha resetKey={state} error={errors.captcha} />
 
       <button
         type="submit"

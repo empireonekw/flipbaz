@@ -5,6 +5,7 @@ import { sendContactMessage } from "./actions";
 import Field from "@/components/ui/Field";
 import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
+import Captcha from "@/components/ui/Captcha";
 
 /** Contact form wired to the `sendContactMessage` Server Action. */
 export default function ContactForm() {
@@ -63,6 +64,7 @@ export default function ContactForm() {
           <input type="text" name="website" tabIndex={-1} autoComplete="off" defaultValue="" />
         </label>
       </div>
+      <Captcha resetKey={state} error={errors.captcha} />
       <SubmitButton className="w-full sm:w-auto" pendingText="Sending…">
         Send message
       </SubmitButton>
