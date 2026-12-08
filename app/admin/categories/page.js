@@ -59,7 +59,7 @@ export default function AdminCategoriesPage({ searchParams }) {
     <>
       <AdminHeader
         title="Categories"
-        description="Group products in the catalog. A category can only be deleted when it's empty."
+        description="Group products in the inventory. A category can only be deleted when it's empty."
         action={
           <Link href="/admin/categories/new" className={buttonClass({ variant: "accent" })}>
             + New category

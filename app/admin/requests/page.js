@@ -113,7 +113,7 @@ async function Queue({ searchParams }) {
 export default function AdminRequestsPage({ searchParams }) {
   return (
     <>
-      <AdminHeader title="Custom requests" description="Items buyers want that aren't in the catalog. Reply, and link the product once you add it." />
+      <AdminHeader title="Custom requests" description="Items buyers want that aren't in the inventory. Reply, and link the product once you add it." />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Queue searchParams={searchParams} />
       </Suspense>

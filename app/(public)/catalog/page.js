@@ -3,7 +3,7 @@ import CatalogResults from "@/components/catalog/CatalogResults";
 import { GridSkeleton } from "@/components/marketing/DataSections";
 
 export const metadata = {
-  title: "Catalog",
+  title: "Inventory",
   description: "Products from makers around the world that members can sell on their own stores without holding stock.",
 };
 
@@ -11,7 +11,7 @@ export default function CatalogPage({ searchParams }) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
       <header className="mb-8">
-        <h1 className="text-3xl font-display font-normal tracking-tight sm:text-4xl">Catalog</h1>
+        <h1 className="text-3xl font-display font-normal tracking-tight sm:text-4xl">Inventory</h1>
         <p className="mt-2 max-w-2xl text-muted">
           Products from trusted makers around the world, inspected by us and shipped to your customer
           under your store&apos;s name, in Pakistan or abroad.

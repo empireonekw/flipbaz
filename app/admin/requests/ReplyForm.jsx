@@ -42,7 +42,7 @@ export default function ReplyForm({ request }) {
         </div>
         <div>
           <label htmlFor={`slug-${id}`} className="mb-1 block text-sm font-medium">
-            Catalog product slug <span className="font-normal text-muted">(when added)</span>
+            Inventory product slug <span className="font-normal text-muted">(when added)</span>
           </label>
           <input id={`slug-${id}`} name="productSlug" defaultValue={v.productSlug} maxLength={120} placeholder="suede-fringe-jacket" className={inputClass} />
         </div>

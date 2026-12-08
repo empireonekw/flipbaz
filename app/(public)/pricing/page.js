@@ -20,7 +20,7 @@ export default function PricingPage() {
         titleAs="h1"
         eyebrow="Pricing"
         title="Choose how long you want to sell with us"
-        intro="Every plan unlocks the full catalog, wholesale prices and order fulfilment. Longer plans simply cost less per month."
+        intro="Every plan unlocks the full inventory, wholesale prices and order fulfilment. Longer plans simply cost less per month."
       >
         <Suspense fallback={<GridSkeleton count={4} tall />}>
           <PricingPlans />

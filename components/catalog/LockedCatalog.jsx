@@ -26,24 +26,24 @@ export function unlockCopy(access, next = "/dashboard/catalog") {
     case "PENDING":
       return {
         title: "Your plan is almost active",
-        body: "We're checking your payment. The full catalog, prices and ordering open the moment it's approved.",
+        body: "We're checking your payment. The full inventory, prices and ordering open the moment it's approved.",
         primary: { href: "/dashboard/membership", label: "View payment status" },
       };
     case "EXPIRED":
       return {
         title: "Your membership has ended",
-        body: "Renew to open the catalog again. Your orders and saved products are still here.",
+        body: "Renew to open the inventory again. Your orders and saved products are still here.",
         primary: { href: "/dashboard/membership", label: "Renew membership" },
       };
     case "NONE":
       return {
-        title: "Pick a plan to open the catalog",
+        title: "Pick a plan to open the inventory",
         body: "Product details, wholesale prices, profit estimates, listing photos and ordering unlock as soon as your plan is active.",
         primary: { href: "/dashboard/membership", label: "Choose a plan" },
       };
     default:
       return {
-        title: "The catalog opens with membership",
+        title: "The inventory opens with membership",
         body: "Create an account and pick a plan to see every product with its details, wholesale price and profit estimate.",
         primary: { href: "/signup", label: "Create account" },
         secondary: { href: `/login?next=${encodeURIComponent(next)}`, label: "I'm a member, log in" },
@@ -153,7 +153,7 @@ export function LockedProduct({ product, access, app = false, backHref }) {
     <>
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted">
         <Link href={backHref} className="hover:text-ink hover:underline">
-          Catalog
+          Inventory
         </Link>
         {product.category?.name && <> / {product.category.name}</>}
       </nav>

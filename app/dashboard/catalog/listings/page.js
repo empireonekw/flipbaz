@@ -55,7 +55,7 @@ async function Listings() {
         </span>
         <p className="mt-3 font-medium">No saved products yet</p>
         <p className="mx-auto mt-1 max-w-sm text-sm text-muted">
-          Tap the bookmark on any catalog product to keep it here, with its listing text, photos and price in one place.
+          Tap the bookmark on any inventory product to keep it here, with its listing text, photos and price in one place.
         </p>
         <Link href="/dashboard/catalog" className="mt-4 inline-flex h-9 items-center rounded-lg bg-ink px-4 text-[13px] font-medium text-page hover:bg-ink/85">
           Browse inventory

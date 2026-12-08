@@ -26,9 +26,9 @@ export default function AboutPage() {
             photographing products and packing every parcel yourself. We built Flip Baz to take those jobs off sellers&apos; hands.
           </p>
           <p>
-            Our team in Bahawalpur works with workshops and suppliers we have vetted, keeps a catalog of products with photos and
+            Our team in Bahawalpur works with workshops and suppliers we have vetted, keeps an inventory of products with photos and
             ready-made listing text, and handles quality checks, packing and courier booking for every order. Members pay a simple
-            membership fee to access the catalog and only pay for a product after their own customer has bought it.
+            membership fee to access the inventory and only pay for a product after their own customer has bought it.
           </p>
         </div>
 

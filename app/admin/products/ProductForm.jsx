@@ -135,7 +135,7 @@ export default function ProductForm({ product, categories, maxImages, action = s
           defaultChecked={v.active !== undefined ? v.active === "on" : p.active ?? true}
           className="h-5 w-5 rounded accent-brand-700"
         />
-        {seller ? "Show it to buyers in the catalog" : "Visible in the catalog"}
+        {seller ? "Show it to buyers in the inventory" : "Visible in the inventory"}
       </label>
 
       <div className="flex gap-3 border-t border-line pt-5">

@@ -132,7 +132,7 @@ export default function AdminProductsPage({ searchParams }) {
     <>
       <AdminHeader
         title="Products"
-        description="Everything buyers can list. Hidden products leave the catalog but stay in past orders."
+        description="Everything buyers can list. Hidden products leave the inventory but stay in past orders."
         action={
           <Link href="/admin/products/new" className={buttonClass({ variant: "accent" })}>
             + New product

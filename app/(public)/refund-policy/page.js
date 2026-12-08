@@ -11,7 +11,7 @@ const sections = [
     body: [
       { list: [
         "Changed your mind? You can get a full refund if you ask within 3 days of your membership being activated, as long as you have not placed an order or downloaded a listing pack in that time.",
-        "After that, membership fees are not refundable for the time already started, because the catalog, photos and listing tools have been made available to you.",
+        "After that, membership fees are not refundable for the time already started, because the inventory, photos and listing tools have been made available to you.",
         "If you were charged twice for the same membership, or charged but your membership was never activated, we refund the extra or unused amount in full.",
         "Memberships never renew automatically, so you will not be charged for a period you did not choose.",
       ] },

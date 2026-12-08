@@ -26,10 +26,10 @@ async function EditProduct({ params, searchParams }) {
         action={
           product.active ? (
             <Link href={`/catalog/${product.slug}`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
-              View in catalog ↗
+              View in inventory ↗
             </Link>
           ) : (
-            <span className="text-sm font-semibold text-muted">Hidden from catalog</span>
+            <span className="text-sm font-semibold text-muted">Hidden from inventory</span>
           )
         }
       />
