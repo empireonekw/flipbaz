@@ -20,6 +20,7 @@ import {
   userIdentity,
 } from "@/lib/security/guard";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
+import { CAPTCHA_ERROR, verifyCaptcha } from "@/lib/security/captcha";
 
 /**
  * @typedef {Object} FormState
@@ -61,6 +62,7 @@ export async function loginAction(_prev, formData) {
 
   const parsed = loginSchema.safeParse(raw);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
+  if (!(await verifyCaptcha(formData, ip))) return { errors: { captcha: CAPTCHA_ERROR }, values };
 
   const emailKey = emailIdentity(parsed.data.email);
   const tooManyFailures = peekLimit("login-fail", emailKey, LIMITS.loginPerEmail);
@@ -119,6 +121,7 @@ export async function signupAction(_prev, formData) {
 
   const limited = checkLimit("signup-ip", ip, LIMITS.signupPerIp);
   if (limited) return { ...limited, values };
+  if (!(await verifyCaptcha(formData, ip))) return { errors: { captcha: CAPTCHA_ERROR }, values };
 
   const { name, email, phone, whatsapp, country, city, password, accountType, storeName } = parsed.data;
   const isSeller = accountType === "SELLER";

@@ -7,6 +7,7 @@ import { loginAction } from "../actions";
 import Field from "@/components/ui/Field";
 import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
+import Captcha from "@/components/ui/Captcha";
 
 /** Email + password login form wired to the `loginAction` Server Action. */
 export default function LoginForm() {
@@ -43,6 +44,7 @@ export default function LoginForm() {
           </Link>
         </div>
       </div>
+      <Captcha resetKey={state} error={errors.captcha} />
       <SubmitButton className="w-full" pendingText="Logging in…">
         Log in
       </SubmitButton>

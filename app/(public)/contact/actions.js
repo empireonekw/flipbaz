@@ -10,6 +10,7 @@ import { checkBlocked, checkLimit, requestIp } from "@/lib/security/guard";
 /** Fields echoed back to the form after an error (never the honeypot). */
 const ECHO = ["name", "email", "phone", "message"];
 import { logError } from "@/lib/security/log";
+import { CAPTCHA_ERROR, verifyCaptcha } from "@/lib/security/captcha";
 
 /**
  * Save a contact-form message for the admin inbox.
@@ -29,6 +30,7 @@ export async function sendContactMessage(_prev, formData) {
 
   const parsed = contactSchema.safeParse(raw);
   if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
+  if (!(await verifyCaptcha(formData, ip))) return { errors: { captcha: CAPTCHA_ERROR }, values };
 
   try {
     await connectDB();
