@@ -85,7 +85,7 @@ export default function HomePage() {
       <Section
         id="catalog-preview"
         tone="tint"
-        eyebrow="The catalog"
+        eyebrow="The inventory"
         title="A first look at what you can sell"
         intro="A small sample of the range. Product details, wholesale prices and listing photos open as soon as your plan is active."
       >
@@ -106,7 +106,7 @@ export default function HomePage() {
         <FaqList items={faqs.slice(0, 8)} />
       </Section>
 
-      <Section id="pricing" eyebrow="Pricing" title="One plan. The whole catalog." intro="Pay once for the length you choose. Longer plans cost less per month, with nothing added on top.">
+      <Section id="pricing" eyebrow="Pricing" title="One plan. The whole inventory." intro="Pay once for the length you choose. Longer plans cost less per month, with nothing added on top.">
         <Suspense fallback={<GridSkeleton count={4} tall />}>
           <PricingPlans />
         </Suspense>

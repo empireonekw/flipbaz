@@ -76,7 +76,7 @@ function Header({ firstName, access }) {
           className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-ink px-3.5 text-[13px] font-medium text-page hover:bg-ink/85"
         >
           <ShellIcon name="bag" className="h-4 w-4" />
-          Browse catalog
+          Browse inventory
         </Link>
       </div>
     </div>

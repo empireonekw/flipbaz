@@ -29,7 +29,7 @@ async function EditProduct({ params, searchParams }) {
             <ProductStateBadge product={product} />
             {product.active && product.reviewStatus !== "PENDING" && product.reviewStatus !== "REJECTED" && (
               <Link href={`/catalog/${product.slug}`} className="text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
-                View in catalog ↗
+                View in inventory ↗
               </Link>
             )}
           </span>
@@ -48,7 +48,7 @@ async function EditProduct({ params, searchParams }) {
       )}
       {one(sp.saved) && (
         <Alert tone="success" className="mb-4">
-          Saved.{product.reviewStatus === "PENDING" ? " Sent to Flip Baz for review." : product.active ? " It's live in the catalog." : ""}
+          Saved.{product.reviewStatus === "PENDING" ? " Sent to Flip Baz for review." : product.active ? " It's live in the inventory." : ""}
         </Alert>
       )}
       <div className={card}>

@@ -55,7 +55,7 @@ async function Results({ searchParams }) {
         </div>
       ) : (
         <div className="mt-5 rounded-2xl border border-dashed border-line px-6 py-14 text-center">
-          <p className="font-medium">{filtered ? "No products match" : "The catalog is empty right now"}</p>
+          <p className="font-medium">{filtered ? "No products match" : "The inventory is empty right now"}</p>
           <p className="mt-1 text-sm text-muted">
             {filtered ? "Try another word or category, or ask us to make it." : "Check back soon, or ask us for something specific."}
           </p>

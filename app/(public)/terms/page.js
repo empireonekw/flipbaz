@@ -31,7 +31,7 @@ export default function TermsPage() {
     {
       heading: "Membership plans",
       body: [
-        "A membership gives you access to the full catalog with prices, product photos and listing text, and lets you place orders that we fulfil for your customers. Plans and their prices are shown on the Pricing page in Pakistani Rupees (PKR).",
+        "A membership gives you access to the full inventory with prices, product photos and listing text, and lets you place orders that we fulfil for your customers. Plans and their prices are shown on the Pricing page in Pakistani Rupees (PKR).",
         { list: [
           "A membership starts when your payment is confirmed and runs for the length of the plan you chose (1, 3, 6 or 12 months). The end date is shown in your dashboard.",
           "Memberships do not renew automatically and we never charge you again without your action. To continue, renew from your dashboard before or after the end date.",
@@ -77,7 +77,7 @@ export default function TermsPage() {
           "You set your own selling price and are the seller to your customer. You are responsible for your store, your customer service and for following the rules of any marketplace you sell on (Daraz, Shopify, Etsy, eBay, Amazon, social media and others).",
           "Describe products honestly, including where they ship from and their delivery times.",
           "Comply with the laws that apply to you, including tax and consumer-protection laws.",
-          "Do not use Flip Baz for unlawful, fraudulent or abusive purposes, and do not try to copy, scrape or resell our catalog data or interfere with the website's security.",
+          "Do not use Flip Baz for unlawful, fraudulent or abusive purposes, and do not try to copy, scrape or resell our inventory data or interfere with the website's security.",
         ] },
       ],
     },

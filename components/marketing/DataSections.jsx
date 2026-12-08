@@ -86,12 +86,12 @@ export async function CatalogPreview({ limit = 8 }) {
   } catch (err) {
     unstable_rethrow(err);
     logError("catalogpreview", err);
-    return <Unavailable what="the catalog" />;
+    return <Unavailable what="the inventory" />;
   }
   if (!products.length) {
     return (
       <p className="rounded-xl border border-dashed border-line p-6 text-center text-sm text-muted">
-        New products are being added to the catalog. Check back soon.
+        New products are being added to the inventory. Check back soon.
       </p>
     );
   }
@@ -109,12 +109,12 @@ export async function CatalogPreview({ limit = 8 }) {
       <div className="mt-12 text-center">
         {access.isMember ? (
           <Link href="/catalog" className="font-semibold text-brand-700 underline-offset-4 hover:underline dark:text-brand-400">
-            Browse the full catalog →
+            Browse the full inventory →
           </Link>
         ) : (
           <Link href={unlockCopy(access).primary.href} className={buttonClass({ variant: "accent", size: "lg" })}>
             <LockGlyph className="h-4 w-4" />
-            {access.state === "GUEST" ? "Create account to unlock the catalog" : unlockCopy(access).primary.label}
+            {access.state === "GUEST" ? "Create account to unlock the inventory" : unlockCopy(access).primary.label}
           </Link>
         )}
       </div>

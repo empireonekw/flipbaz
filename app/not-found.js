@@ -9,7 +9,7 @@ export default function NotFound() {
       <p className="mt-3 text-muted">The page you&apos;re looking for has moved or never existed.</p>
       <div className="mt-8 flex gap-3">
         <Link href="/catalog" className="inline-flex h-11 items-center rounded-xl bg-ink px-5 text-sm font-semibold text-page hover:bg-ink/85">
-          Browse the catalog
+          Browse the inventory
         </Link>
         <Link href="/" className="inline-flex h-11 items-center rounded-xl border border-line px-5 text-sm font-semibold hover:bg-surface-2">
           Go home

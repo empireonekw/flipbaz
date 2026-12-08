@@ -8,7 +8,7 @@ import HeaderFrame from "./HeaderFrame";
 import { getCurrentUser, homeForRole } from "@/lib/auth/dal";
 
 const NAV = [
-  { href: "/catalog", label: "Catalog" },
+  { href: "/catalog", label: "Inventory" },
   { href: "/how-it-works", label: "How it works" },
   { href: "/pricing", label: "Pricing" },
   { href: "/help", label: "Help" },

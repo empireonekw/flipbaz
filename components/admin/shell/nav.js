@@ -17,7 +17,7 @@ export const ADMIN_NAV = [
     ],
   },
   {
-    title: "Catalog",
+    title: "Inventory",
     items: [
       { href: "/admin/products", label: "Products", icon: "bag" },
       { href: "/admin/reviews", label: "Product reviews", icon: "review", badge: "reviews" },

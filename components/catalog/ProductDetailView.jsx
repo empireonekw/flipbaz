@@ -89,13 +89,13 @@ export default function ProductDetailView({ product, related, access, app = fals
         <svg viewBox="0 0 20 20" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
           <path d="M16 10H4m5-5-5 5 5 5" />
         </svg>
-        Back to catalog
+        Back to inventory
       </Link>
       <nav aria-label="Breadcrumb" className="mb-6 text-sm text-muted">
         <ol className="flex flex-wrap items-center gap-1.5">
           <li>
             <Link href={base} className="hover:text-ink hover:underline">
-              Catalog
+              Inventory
             </Link>
           </li>
           {product.category && (
