@@ -3,11 +3,13 @@ import Link from "next/link";
 import Form from "next/form";
 import { AdminHeader, EmptyState, Pagination, one, withQuery } from "@/components/admin/AdminUI";
 import UsersTabs from "@/components/admin/UsersTabs";
+import InlineAction from "@/components/admin/InlineAction";
 import { buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
 import { listUsers } from "@/lib/admin/users";
 import { formatDate } from "@/lib/format";
+import { deleteUserAction, setUserBlockedAction } from "./actions";
 
 export const metadata = { title: "Users · Admin" };
 
@@ -19,7 +21,7 @@ const ROLE = {
 };
 
 async function UsersList({ searchParams }) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const sp = await searchParams;
   const q = one(sp.q) ?? "";
   const admins = one(sp.role) === "admin";
@@ -48,7 +50,7 @@ async function UsersList({ searchParams }) {
         </div>
       ) : (
         <div className="mt-3 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
-          <table className="w-full min-w-[40rem] text-left text-sm">
+          <table className="w-full min-w-[52rem] text-left text-sm">
             <thead className="border-b border-line bg-surface-2/60 text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
@@ -62,6 +64,9 @@ async function UsersList({ searchParams }) {
                 </th>
                 <th scope="col" className="px-4 py-3 font-semibold">
                   Joined
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -80,7 +85,7 @@ async function UsersList({ searchParams }) {
                       )}
                       <span className="block text-xs text-muted">{u.email}</span>
                       {u.role === "SELLER" && u.storeName && <span className="block text-xs text-muted">Shop: {u.storeName}</span>}
-                      {u.isActive === false && <span className="text-xs font-semibold text-red-600 dark:text-red-400">Account disabled</span>}
+                      {u.isActive === false && <span className="text-xs font-semibold text-red-600 dark:text-red-400">Blocked</span>}
                     </td>
                     <td className="px-4 py-3">
                       <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${role.cls}`}>{role.label}</span>
@@ -90,6 +95,31 @@ async function UsersList({ searchParams }) {
                       <span className="block text-xs text-muted">{u.city}</span>
                     </td>
                     <td className="px-4 py-3 text-xs text-muted">{formatDate(u.createdAt)}</td>
+                    <td className="px-4 py-3">
+                      {u.role === "ADMIN" || u._id === me.id ? (
+                        <span className="block text-right text-xs text-muted">—</span>
+                      ) : (
+                        <div className="flex flex-wrap items-start justify-end gap-2">
+                          {u.isActive === false ? (
+                            <InlineAction action={setUserBlockedAction} fields={{ userId: u._id, blocked: "false" }} label="Unblock" />
+                          ) : (
+                            <InlineAction
+                              action={setUserBlockedAction}
+                              fields={{ userId: u._id, blocked: "true" }}
+                              label="Block"
+                              confirm={u.role === "SELLER" ? "Block + hide products?" : "Block?"}
+                            />
+                          )}
+                          <InlineAction
+                            action={deleteUserAction}
+                            fields={{ userId: u._id }}
+                            label="Delete"
+                            variant="danger"
+                            confirm="Delete forever?"
+                          />
+                        </div>
+                      )}
+                    </td>
                   </tr>
                 );
               })}
