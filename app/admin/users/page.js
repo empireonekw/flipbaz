@@ -4,12 +4,13 @@ import Form from "next/form";
 import { AdminHeader, EmptyState, Pagination, one, withQuery } from "@/components/admin/AdminUI";
 import UsersTabs from "@/components/admin/UsersTabs";
 import InlineAction from "@/components/admin/InlineAction";
+import DeleteUserButton from "@/components/admin/DeleteUserButton";
 import { buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
 import { listUsers } from "@/lib/admin/users";
 import { formatDate } from "@/lib/format";
-import { deleteUserAction, setUserBlockedAction } from "./actions";
+import { setUserBlockedAction } from "./actions";
 
 export const metadata = { title: "Users · Admin" };
 
@@ -110,13 +111,7 @@ async function UsersList({ searchParams }) {
                               confirm={u.role === "SELLER" ? "Block + hide products?" : "Block?"}
                             />
                           )}
-                          <InlineAction
-                            action={deleteUserAction}
-                            fields={{ userId: u._id }}
-                            label="Delete"
-                            variant="danger"
-                            confirm="Delete forever?"
-                          />
+                          <DeleteUserButton userId={u._id} name={u.name} />
                         </div>
                       )}
                     </td>
