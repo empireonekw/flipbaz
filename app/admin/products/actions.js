@@ -71,7 +71,10 @@ export async function toggleProductAction(_prev, formData) {
   return { ok: "Updated" };
 }
 
-/** Delete a never-ordered product. */
+/**
+ * Delete a never-ordered product. From the product page it goes back to the
+ * list; from a list row (`from=list`) it stays put so search and filters remain.
+ */
 export async function deleteProductAction(_prev, formData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
@@ -83,5 +86,6 @@ export async function deleteProductAction(_prev, formData) {
     return { error: GENERIC_ERROR };
   }
   refreshCatalog();
+  if (formData.get("from") === "list") return { ok: "Deleted" };
   redirect("/admin/products?deleted=1");
 }
