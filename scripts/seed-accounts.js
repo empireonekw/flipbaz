@@ -2,7 +2,7 @@
  * Permanent Flip Baz accounts: `npm run seed:accounts`
  *
  * These logins always exist, whatever .env.local says:
- *   - the official admin account
+ *   - the admin account
  *   - a buyer account for the owner, with a long complimentary membership
  *     (every buyer feature unlocked: prices, ordering, downloads, services…)
  *
@@ -32,14 +32,7 @@ const COMPLIMENTARY_YEARS = 10;
 /** @type {PermanentAccount[]} */
 export const PERMANENT_ACCOUNTS = [
   {
-    email: "flipbazofficial@gmail.com",
-    name: "Flip Baz Official",
-    role: "ADMIN",
-    passwordHash: "$2b$12$2t2v8Cq6OV7WY6j39S2Fuek/MwyDpdGtMrpycT4ABCITOK7ZOCHOW",
-    city: "Bahawalpur",
-  },
-  {
-    // Same password as the official admin account.
+    // The one admin account (others removed with `npm run admins:keep`).
     email: "letsrank69@gmail.com",
     name: "Flip Baz Admin",
     role: "ADMIN",

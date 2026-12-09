@@ -13,6 +13,7 @@
     "import:products": "node --env-file-if-exists=.env.local scripts/import-products.js",
     "cleanup:demo": "node --env-file-if-exists=.env.local scripts/remove-demo-products.js",
     "plans:regular-price": "node --env-file-if-exists=.env.local scripts/set-plan-regular-price.js",
+    "admins:keep": "node --env-file-if-exists=.env.local scripts/keep-one-admin.js",
     "migrate:buyers": "node --env-file-if-exists=.env.local scripts/migrate-buyers.js",
     "migrate:marketplace": "node --env-file-if-exists=.env.local scripts/migrate-marketplace.js",
     "seed:accounts": "node --env-file-if-exists=.env.local scripts/seed-accounts.js",
