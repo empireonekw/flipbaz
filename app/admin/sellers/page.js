@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Form from "next/form";
 import { AdminHeader, EmptyState, one } from "@/components/admin/AdminUI";
+import UsersTabs from "@/components/admin/UsersTabs";
 import InlineAction from "@/components/admin/InlineAction";
 import { buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
@@ -91,7 +92,8 @@ async function Sellers({ searchParams }) {
 export default function AdminSellersPage({ searchParams }) {
   return (
     <>
-      <AdminHeader title="Sellers" description="Accounts that list their own products and ship the orders for them." />
+      <AdminHeader title="Users" description="Sellers: accounts that list their own products and ship the orders for them." />
+      <UsersTabs active="sellers" />
       <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Sellers searchParams={searchParams} />
       </Suspense>
