@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import Form from "next/form";
 import { AdminHeader, EmptyState, FilterTabs, Pagination, one, withQuery } from "@/components/admin/AdminUI";
+import UsersTabs from "@/components/admin/UsersTabs";
 import { buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -107,7 +108,8 @@ async function Members({ searchParams }) {
 export default function AdminMembersPage({ searchParams }) {
   return (
     <>
-      <AdminHeader title="Buyers" description="Members who buy from us: their memberships and orders." />
+      <AdminHeader title="Users" description="Buyers: members who buy from us, with their memberships and orders." />
+      <UsersTabs active="buyers" />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Members searchParams={searchParams} />
       </Suspense>

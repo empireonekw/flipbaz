@@ -1,9 +1,8 @@
 /**
  * Admin sidebar navigation, grouped. `badge` names a live count from
- * getAdminBadges() shown next to the item. An item with `children` (and no
- * href) is a fold-out entry, e.g. Users → Buyers / Sellers.
- * @typedef {{ href: string, label: string, icon: string, exact?: boolean, badge?: string }} AdminNavLink
- * @type {{ title: string, items: (AdminNavLink | { label: string, icon: string, children: AdminNavLink[] })[] }[]}
+ * getAdminBadges() shown next to the item. `also` lists other paths that
+ * count as this item (Users also covers the Buyers and Sellers pages).
+ * @type {{ title: string, items: { href: string, label: string, icon: string, exact?: boolean, badge?: string, also?: string[] }[] }[]}
  */
 export const ADMIN_NAV = [
   {
@@ -12,14 +11,7 @@ export const ADMIN_NAV = [
       { href: "/admin", label: "Overview", icon: "grid", exact: true },
       { href: "/admin/orders", label: "Orders", icon: "orders" },
       { href: "/admin/payments", label: "Payments", icon: "cash", badge: "payments" },
-      {
-        label: "Users",
-        icon: "users",
-        children: [
-          { href: "/admin/members", label: "Buyers", icon: "user" },
-          { href: "/admin/sellers", label: "Sellers", icon: "box", badge: "sellers" },
-        ],
-      },
+      { href: "/admin/users", label: "Users", icon: "users", also: ["/admin/members", "/admin/sellers"], badge: "sellers" },
       { href: "/admin/payouts", label: "Seller payouts", icon: "wallet", badge: "payouts" },
       { href: "/admin/plans", label: "Plans", icon: "membership" },
     ],
