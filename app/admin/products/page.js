@@ -11,7 +11,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { listProducts } from "@/lib/admin/products";
 import { listCategoriesWithCounts } from "@/lib/admin/categories";
 import { formatPKR } from "@/lib/format";
-import { toggleProductAction } from "./actions";
+import { deleteProductAction, toggleProductAction } from "./actions";
 
 export const metadata = { title: "Products · Admin" };
 
@@ -70,7 +70,7 @@ async function ProductsTable({ searchParams }) {
         </div>
       ) : (
         <div className="mt-3 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
-          <table className="w-full min-w-[46rem] text-left text-sm">
+          <table className="w-full min-w-[56rem] text-left text-sm">
             <thead className="border-b border-line bg-surface-2/60 text-muted">
               <tr>
                 <th scope="col" className="px-4 py-3 font-semibold">
@@ -87,6 +87,9 @@ async function ProductsTable({ searchParams }) {
                 </th>
                 <th scope="col" className="px-4 py-3 font-semibold">
                   Visibility
+                </th>
+                <th scope="col" className="px-4 py-3 text-right font-semibold">
+                  Actions
                 </th>
               </tr>
             </thead>
@@ -115,6 +118,23 @@ async function ProductsTable({ searchParams }) {
                       {p.active ? "Visible" : "Hidden"}
                     </span>
                     <InlineAction action={toggleProductAction} fields={{ id: p._id }} label={p.active ? "Hide" : "Show"} />
+                  </td>
+                  <td className="px-4 py-3">
+                    <div className="flex flex-wrap items-start justify-end gap-2">
+                      <Link
+                        href={`/admin/products/${p._id}`}
+                        className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-semibold hover:bg-surface-2"
+                      >
+                        Edit
+                      </Link>
+                      <InlineAction
+                        action={deleteProductAction}
+                        fields={{ id: p._id, from: "list" }}
+                        label="Delete"
+                        confirm="Delete forever?"
+                        variant="danger"
+                      />
+                    </div>
                   </td>
                 </tr>
               ))}
