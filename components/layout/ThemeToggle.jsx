@@ -22,6 +22,8 @@ export default function ThemeToggle({ className }) {
   function toggle() {
     const next = !isDark;
     document.documentElement.classList.toggle("dark", next);
+    // Browser bar colour on phones (light default comes from app/layout.js).
+    document.querySelector('meta[name="theme-color"]')?.setAttribute("content", next ? "#0d1525" : "#fbf6ec");
     try {
       localStorage.setItem("fb-theme", next ? "dark" : "light");
     } catch {}

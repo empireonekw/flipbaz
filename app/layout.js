@@ -33,18 +33,15 @@ export const metadata = {
     "List products from makers around the world on your own store. We check, pack and ship every order to your customer, in Pakistan or abroad.",
 };
 
-export const viewport = {
-  themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#fbf6ec" },
-    { media: "(prefers-color-scheme: dark)", color: "#0d1525" },
-  ],
-};
+// Light by default; ThemeToggle switches this to the dark colour when chosen.
+export const viewport = { themeColor: "#fbf6ec" };
 
 /**
- * Runs before paint so the saved (or system) theme is applied without a flash.
- * Kept tiny and dependency-free on purpose.
+ * Runs before paint so a saved theme is applied without a flash. The site is
+ * light unless the user picked dark with the toggle (the device setting is
+ * ignored on purpose). Kept tiny and dependency-free.
  */
-const themeScript = `(function(){try{var t=localStorage.getItem('fb-theme');var d=t?t==='dark':matchMedia('(prefers-color-scheme: dark)').matches;document.documentElement.classList.toggle('dark',d);}catch(e){}})();`;
+const themeScript = `(function(){try{var d=localStorage.getItem('fb-theme')==='dark';document.documentElement.classList.toggle('dark',d);if(d)addEventListener('DOMContentLoaded',function(){var m=document.querySelector('meta[name="theme-color"]');if(m)m.content='#0d1525';});}catch(e){}})();`;
 
 export default function RootLayout({ children }) {
   return (
