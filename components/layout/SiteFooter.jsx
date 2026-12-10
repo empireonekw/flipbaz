@@ -154,7 +154,6 @@ export default function SiteFooter() {
           </nav>
         </div>
       </div>
-      <div aria-hidden="true" className="h-2 bg-brand-400" />
     </footer>
   );
 }
