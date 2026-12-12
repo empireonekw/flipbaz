@@ -59,14 +59,15 @@ function ShowcaseCard({ product, href, index, priority = false }) {
         0{index + 1}
       </span>
       <span className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-5">
-        {product.category?.name && <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-brand-300">{product.category.name}</span>}
-        <span className="mt-1 line-clamp-2 block font-display text-lg leading-tight sm:text-xl">{product.title}</span>
+        {product.category?.name && <span className="block truncate font-mono text-[10px] uppercase tracking-[0.16em] text-brand-300">{product.category.name}</span>}
+        {/* No `block` here: it would cancel line-clamp's display and let long titles run up the card. */}
+        <span className="mt-1 line-clamp-3 font-display text-[15px] leading-snug sm:line-clamp-2 sm:text-xl sm:leading-tight">{product.title}</span>
         <span className="mt-3 flex items-center justify-between gap-2">
-          <span aria-hidden="true" className="select-none text-sm font-semibold tracking-wider text-white/80 blur-[5px]">
+          <span aria-hidden="true" className="select-none text-sm font-semibold tracking-wider text-white/80 blur-[5px] max-sm:hidden">
             Rs 8,450
           </span>
           <span className="sr-only">Price hidden for non-members.</span>
-          <span className="inline-flex translate-y-2 items-center gap-1 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#14213d] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-lg:translate-y-0 max-lg:opacity-100">
+          <span className="inline-flex translate-y-2 items-center gap-1 whitespace-nowrap rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#14213d] opacity-0 transition duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100 max-lg:translate-y-0 max-lg:opacity-100">
             Unlock price
             <span aria-hidden="true">→</span>
           </span>

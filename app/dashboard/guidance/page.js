@@ -48,7 +48,7 @@ function VideoCard({ s, isMember }) {
   );
   const meta = (
     <>
-      <span className="mt-2.5 line-clamp-2 block text-sm font-medium leading-snug">{s.title}</span>
+      <span className="mt-2.5 line-clamp-2 text-sm font-medium leading-snug">{s.title}</span>
       <span className="mt-0.5 block text-xs text-muted">
         {!ready ? "Recording coming soon" : isMember ? `Watch the recording${s.host ? ` · ${s.host}` : ""}` : "Members only"}
       </span>
