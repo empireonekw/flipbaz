@@ -15,7 +15,7 @@ export const ADMIN_NAV = [
       { href: "/admin/users", label: "Users", icon: "users", also: ["/admin/members", "/admin/sellers"], badge: "sellers" },
       { href: "/admin/payouts", label: "Seller payouts", icon: "wallet", badge: "payouts" },
       { href: "/admin/plans", label: "Plans", icon: "membership" },
-      { href: "/admin/dropshipping", label: "Dropshipping", icon: "truck" },
+      { href: "/admin/dropshipping", label: "Instagram Dropshipping", icon: "truck" },
     ],
   },
   {
