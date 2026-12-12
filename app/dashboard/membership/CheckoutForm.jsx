@@ -1,104 +1,173 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { submitMembershipPaymentAction } from "./actions";
-import PaymentProofFields from "@/components/dashboard/PaymentProofFields";
+import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
+import { submitMembershipPaymentAction } from "./actions";
+import { HowToPay, MethodPicker, PayTo, ProofInputs, StepTitle } from "@/components/dashboard/payment/LocalPayment";
 import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
 import { formatPKR } from "@/lib/format";
 import { hasRegularPrice, planSavingPercent } from "@/lib/pricing";
 
+/** Gently bring the next step into view once it has rendered. */
+function scrollSoon(ref) {
+  setTimeout(() => ref.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+}
+
 /**
- * Membership checkout: pick a plan, pay to one of our accounts, upload proof.
- * @param {{ plans: Object[], accounts: Object[], defaultPlanId?: string }} props
+ * Membership checkout in three steps, each shown after the one before:
+ *   1. How do you want to pay? (Bank transfer / JazzCash)
+ *   2. Choose your plan
+ *   3. Send the payment (order summary, account details / QR, steps), attach
+ *      the screenshot and submit. An admin checks it in Admin → Payments and
+ *      approving it turns the plan on.
+ * @param {{ plans: Object[], accounts: Object[], defaultPlanId?: string, buyer: { name: string, email: string } }} props
  */
-export default function CheckoutForm({ plans, accounts, defaultPlanId }) {
+export default function CheckoutForm({ plans, accounts, defaultPlanId, buyer }) {
   const [state, formAction] = useActionState(submitMembershipPaymentAction, {});
   const errors = state.errors ?? {};
   const values = state.values ?? {};
-  // Radios are uncontrolled on purpose: React 19 resets a form after its action
-  // runs, restoring each input to its default. Deriving defaultChecked from the
-  // values the action echoes back makes that reset land on the buyer's choice.
-  const initialPlanId = values.planId || defaultPlanId || plans[0]?._id;
-  const [planId, setPlanId] = useState(initialPlanId);
+
+  const [method, setMethod] = useState(values.method || null);
+  const [planId, setPlanId] = useState(values.planId || defaultPlanId || null);
+  // The answer the screenshot was picked under: after an error the file box
+  // starts empty again (it remounts), so the button locks until a new pick.
+  const [fileFor, setFileFor] = useState(null);
+  const hasFile = fileFor === state;
+  const step2 = useRef(null);
+  const step3 = useRef(null);
+
+  const account = accounts.find((a) => a.method === method);
   const plan = plans.find((p) => p._id === planId);
   const base = plans.find((p) => p.months === 1)?.pricePerMonth;
 
+  if (!accounts.length) {
+    return (
+      <p className="rounded-xl border border-dashed border-line p-4 text-sm text-muted">
+        Payment details aren&apos;t set up yet. Please contact support on WhatsApp to pay.
+      </p>
+    );
+  }
+
   return (
-    <form action={formAction} className="space-y-8" noValidate>
+    <form action={formAction} className="space-y-6" noValidate>
       {state.message && <Alert tone="error">{state.message}</Alert>}
 
-      <fieldset>
-        <legend className="mb-3 text-base font-semibold">1. Choose your plan</legend>
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          {plans.map((p) => {
-            const save = planSavingPercent(p, base);
-            return (
-              <label
-                key={p._id}
-                className="relative flex cursor-pointer items-start gap-3 rounded-2xl border border-line bg-surface p-4 has-[:checked]:border-brand-600 has-[:checked]:ring-2 has-[:checked]:ring-brand-600/30 dark:has-[:checked]:border-brand-400"
-              >
-                <input
-                  type="radio"
-                  name="planId"
-                  value={p._id}
-                  defaultChecked={initialPlanId === p._id}
-                  onChange={() => setPlanId(p._id)}
-                  className="mt-1 accent-brand-700"
-                />
-                <span className="flex-1">
-                  <span className="flex flex-wrap items-center gap-2 font-semibold">
-                    {p.name}
-                    {p.isRecommended && (
-                      <span className="rounded-full bg-accent-100 px-2 py-0.5 text-xs font-semibold text-accent-800 dark:bg-accent-900/40 dark:text-accent-200">
-                        Most popular
-                      </span>
-                    )}
-                  </span>
-                  <span className="block text-sm text-muted">
-                    {p.months} {p.months === 1 ? "month" : "months"} · {formatPKR(p.pricePerMonth)}/month
-                    {save > 0 ? ` · save ${save}%` : ""}
-                  </span>
-                </span>
-                <span className="text-right">
-                  {hasRegularPrice(p) && (
-                    <s className="block text-xs text-muted">
-                      <span className="sr-only">Regular price </span>
-                      {formatPKR(p.regularPrice)}
-                    </s>
-                  )}
-                  <span className="font-semibold">{formatPKR(p.totalPrice)}</span>
-                </span>
-              </label>
-            );
-          })}
+      <section aria-labelledby="step-method" className="rounded-[1.5rem] border border-line bg-surface p-5 sm:p-6">
+        <StepTitle n={1} id="step-method">How do you want to pay?</StepTitle>
+        <div className="mt-5">
+          <MethodPicker
+            accounts={accounts}
+            method={method}
+            error={errors.method}
+            onPick={(m) => {
+              setMethod(m);
+              if (!method) scrollSoon(plan ? step3 : step2);
+            }}
+          />
         </div>
-        {errors.planId && <p className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">{errors.planId}</p>}
-      </fieldset>
-
-      <section aria-labelledby="pay-heading">
-        <h2 id="pay-heading" className="mb-3 text-base font-semibold">
-          2. Pay and upload proof
-        </h2>
-        <PaymentProofFields accounts={accounts} amount={plan?.totalPrice ?? 0} errors={errors} values={values} />
       </section>
 
-      <div className="flex flex-col gap-3 border-t border-line pt-6 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted">
-          Total: <strong className="text-lg text-ink">{formatPKR(plan?.totalPrice ?? 0)}</strong>
-          {plan ? ` for ${plan.months} ${plan.months === 1 ? "month" : "months"}` : ""}
-        </p>
-        <SubmitButton variant="accent" pendingText="Uploading…" disabled={!accounts.length}>
-          Submit payment for review
-        </SubmitButton>
-      </div>
-      <p className="text-xs text-muted">
-        By paying you agree to our{" "}
-        <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-ink">Terms &amp; Conditions</Link>,{" "}
-        <Link href="/refund-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Refund &amp; Return Policy</Link> and{" "}
-        <Link href="/cancellation-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Cancellation Policy</Link>.
-      </p>
+      {method && (
+        <section ref={step2} aria-labelledby="step-plan" className="scroll-mt-24 rounded-[1.5rem] border border-line bg-surface p-5 sm:p-6">
+          <StepTitle n={2} id="step-plan">Choose your plan</StepTitle>
+          <div role="radiogroup" aria-label="Plan" className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+            {plans.map((p) => {
+              const on = planId === p._id;
+              const save = planSavingPercent(p, base);
+              return (
+                <label
+                  key={p._id}
+                  className={`relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-2 bg-surface p-4 pt-5 transition-colors ${
+                    on ? "border-accent-500 ring-4 ring-accent-500/15" : "border-line hover:border-ink/30"
+                  }`}
+                >
+                  <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${p.isRecommended ? "bg-accent-500" : "bg-brand-600"}`} />
+                  <input
+                    type="radio"
+                    name="planId"
+                    value={p._id}
+                    checked={on}
+                    onChange={() => {
+                      setPlanId(p._id);
+                      if (!planId) scrollSoon(step3);
+                    }}
+                    className="sr-only"
+                  />
+                  <span className={`text-xs font-bold uppercase tracking-wider ${p.isRecommended ? "text-accent-600 dark:text-accent-400" : "text-brand-700 dark:text-brand-400"}`}>
+                    {p.name}
+                    {p.isRecommended ? " · Popular" : ""}
+                  </span>
+                  <span className="mt-2 flex flex-wrap items-baseline gap-x-2">
+                    <span className="text-2xl font-bold tracking-tight">{formatPKR(p.totalPrice)}</span>
+                    {hasRegularPrice(p) && (
+                      <s className="text-sm text-muted">
+                        <span className="sr-only">Regular price </span>
+                        {formatPKR(p.regularPrice)}
+                      </s>
+                    )}
+                  </span>
+                  <span className="mt-1 text-sm text-muted">
+                    {p.months} {p.months === 1 ? "month" : "months"} · {formatPKR(p.pricePerMonth)}/month
+                  </span>
+                  {save > 0 && (
+                    <span className="mt-3 inline-flex w-fit rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800 dark:bg-brand-950 dark:text-brand-300">
+                      Save {save}%
+                    </span>
+                  )}
+                </label>
+              );
+            })}
+          </div>
+          {errors.planId && <p className="mt-1.5 text-sm font-medium text-red-600 dark:text-red-400">{errors.planId}</p>}
+        </section>
+      )}
+
+      {account && plan && (
+        <section ref={step3} aria-labelledby="step-pay" className="scroll-mt-24 rounded-[1.5rem] border border-line bg-surface p-5 sm:p-6">
+          <StepTitle n={3} id="step-pay">Send the payment, then attach the screenshot</StepTitle>
+          <div className="mt-5 grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="rounded-2xl bg-surface-2/70 p-5">
+              <p className="text-xs font-semibold uppercase tracking-wider text-muted">Your order</p>
+              <dl className="mt-3 divide-y divide-line text-sm">
+                {[
+                  ["Name", buyer.name],
+                  ["Email", buyer.email],
+                  ["Plan", `${plan.name} (${plan.months} ${plan.months === 1 ? "month" : "months"})`],
+                  ["Method", account.label],
+                ].map(([k, v]) => (
+                  <div key={k} className="flex justify-between gap-4 py-2.5">
+                    <dt className="text-muted">{k}</dt>
+                    <dd className="min-w-0 break-all text-right font-medium">{v}</dd>
+                  </div>
+                ))}
+                <div className="flex items-center justify-between gap-4 py-3">
+                  <dt className="text-muted">Amount to send</dt>
+                  <dd className="text-2xl font-bold text-accent-600 dark:text-accent-400">{formatPKR(plan.totalPrice)}</dd>
+                </div>
+              </dl>
+              <div className="mt-4 border-t border-line pt-4">
+                <HowToPay account={account} amount={plan.totalPrice} />
+              </div>
+            </div>
+            <PayTo account={account} />
+          </div>
+
+          <div className="mt-6">
+            <ProofInputs key={JSON.stringify(state)} errors={errors} values={values} onFile={(has) => setFileFor(has ? state : null)} />
+          </div>
+
+          <SubmitButton variant="accent" size="lg" pendingText="Uploading…" disabled={!hasFile} className="mt-6 w-full">
+            Submit payment of {formatPKR(plan.totalPrice)}
+          </SubmitButton>
+          <p className="mt-3 text-center text-xs text-muted">
+            We check your payment and turn your plan on, usually within a few working hours. By paying you agree to our{" "}
+            <Link href="/terms" target="_blank" className="underline underline-offset-2 hover:text-ink">Terms</Link>,{" "}
+            <Link href="/refund-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Refund Policy</Link> and{" "}
+            <Link href="/cancellation-policy" target="_blank" className="underline underline-offset-2 hover:text-ink">Cancellation Policy</Link>.
+          </p>
+        </section>
+      )}
     </form>
   );
 }

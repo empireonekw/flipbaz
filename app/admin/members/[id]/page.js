@@ -159,7 +159,7 @@ async function Member({ params }) {
                     <span>
                       <strong className={payCls[p.status]}>{p.status}</strong> · {p.purpose === "MEMBERSHIP" ? "Membership" : `Order ${p.order?.orderNumber ?? ""}`}
                       <span className="block text-xs text-muted">
-                        {PAYMENT_METHOD_LABELS[p.method]} · {p.transactionId} · {formatDateTime(p.createdAt)}
+                        {PAYMENT_METHOD_LABELS[p.method]} · {p.transactionId || "No transaction ID"} · {formatDateTime(p.createdAt)}
                       </span>
                     </span>
                     <span className="flex items-center gap-3">

@@ -25,12 +25,11 @@ async function MembershipContent({ searchParams }) {
   const awaitingReview = pending?.payment?.status === "PENDING";
   const rejected = pending?.payment?.status === "REJECTED";
 
-  // Plan preselection: ?plan= from the pricing page, then the rejected attempt, then the recommended plan.
+  // Plan preselection: ?plan= from the pricing page, then the rejected attempt.
+  // Otherwise the buyer picks one in step 2.
   const requested = one(sp.plan);
   const defaultPlanId =
-    plans.find((p) => p._id === requested)?._id ??
-    plans.find((p) => p._id === pending?.membership?.plan)?._id ??
-    plans.find((p) => p.isRecommended)?._id;
+    plans.find((p) => p._id === requested)?._id ?? plans.find((p) => p._id === pending?.membership?.plan)?._id;
 
   return (
     <div className="space-y-6">
@@ -63,7 +62,7 @@ async function MembershipContent({ searchParams }) {
             </div>
             <div>
               <dt className="text-muted">Transaction ID</dt>
-              <dd className="font-mono font-semibold">{pending.payment.transactionId}</dd>
+              <dd className="font-mono font-semibold">{pending.payment.transactionId || "Not given"}</dd>
             </div>
             <div>
               <dt className="text-muted">Submitted</dt>
@@ -89,7 +88,7 @@ async function MembershipContent({ searchParams }) {
           </p>
         </section>
       ) : (
-        <section id="checkout" className="scroll-mt-24 rounded-[var(--radius-card)] border border-line bg-surface p-5 sm:p-6" aria-labelledby="checkout-heading">
+        <section id="checkout" className="scroll-mt-24" aria-labelledby="checkout-heading">
           <h2 id="checkout-heading" className="text-lg font-semibold tracking-tight">
             {access.state === "ACTIVE" ? "Extend your membership" : access.state === "EXPIRED" ? "Renew your membership" : "Get your membership"}
           </h2>
@@ -103,9 +102,12 @@ async function MembershipContent({ searchParams }) {
               again.
             </Alert>
           )}
-          <div className="mt-6">
+          <p className="mt-1 text-sm text-muted">
+            Pay by bank transfer or JazzCash, attach your payment screenshot, and we turn your plan on as soon as we verify it.
+          </p>
+          <div className="mt-5">
             {plans.length ? (
-              <CheckoutForm plans={plans} accounts={accounts} defaultPlanId={defaultPlanId} />
+              <CheckoutForm plans={plans} accounts={accounts} defaultPlanId={defaultPlanId} buyer={{ name: buyer.name, email: buyer.email }} />
             ) : (
               <p className="text-muted">No plans are available right now. Please check back soon.</p>
             )}

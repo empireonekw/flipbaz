@@ -140,7 +140,7 @@ async function AdminOrder({ params }) {
                   <li key={p._id} className="flex flex-wrap items-center justify-between gap-2 py-2.5">
                     <span>
                       <strong className={payBadge[p.status]}>{p.status}</strong> · {PAYMENT_METHOD_LABELS[p.method]} ·{" "}
-                      <span className="font-mono">{p.transactionId}</span>
+                      <span className="font-mono">{p.transactionId || "Not given"}</span>
                       {p.adminNote ? <span className="block text-xs text-muted">Note: {p.adminNote}</span> : null}
                     </span>
                     <span className="flex items-center gap-3">
