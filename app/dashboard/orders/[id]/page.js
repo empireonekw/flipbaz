@@ -51,7 +51,7 @@ function PaymentSection({ order, payment }) {
           </div>
           <div>
             <dt className="text-muted">Transaction ID</dt>
-            <dd className="font-mono font-semibold">{payment.transactionId}</dd>
+            <dd className="font-mono font-semibold">{payment.transactionId || "Not given"}</dd>
           </div>
           {payment.screenshotUrl && (
             <div>

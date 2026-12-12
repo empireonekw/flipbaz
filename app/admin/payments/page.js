@@ -87,7 +87,7 @@ async function PaymentsQueue({ searchParams }) {
                     </div>
                     <div>
                       <dt className="text-muted">Transaction ID</dt>
-                      <dd className="font-mono font-semibold">{p.transactionId}</dd>
+                      <dd className="font-mono font-semibold">{p.transactionId || "Not given"}</dd>
                     </div>
                     <div>
                       <dt className="text-muted">Submitted</dt>
@@ -132,7 +132,7 @@ export default function AdminPaymentsPage({ searchParams }) {
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Payments</h1>
-      <p className="mt-1 mb-6 text-muted">Check each screenshot against your JazzCash, EasyPaisa or bank statement before approving.</p>
+      <p className="mt-1 mb-6 text-muted">Check each screenshot against your JazzCash or Allied Bank statement before approving. Approving a membership payment turns the plan on.</p>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-2xl bg-surface-2" />}>
         <PaymentsQueue searchParams={searchParams} />
       </Suspense>
