@@ -11,6 +11,7 @@ export const ADMIN_NAV = [
       { href: "/admin", label: "Overview", icon: "grid", exact: true },
       { href: "/admin/orders", label: "Orders", icon: "orders" },
       { href: "/admin/payments", label: "Payments", icon: "cash", badge: "payments" },
+      { href: "/admin/earnings", label: "Earnings", icon: "analytics" },
       { href: "/admin/users", label: "Users", icon: "users", also: ["/admin/members", "/admin/sellers"], badge: "sellers" },
       { href: "/admin/payouts", label: "Seller payouts", icon: "wallet", badge: "payouts" },
       { href: "/admin/plans", label: "Plans", icon: "membership" },
