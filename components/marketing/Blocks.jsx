@@ -166,10 +166,43 @@ export function BenefitsGrid() {
   );
 }
 
-/** "On your own vs. with Flip Baz" table; scrolls sideways on narrow phones. */
+/**
+ * "On your own vs. with Flip Baz". Phones get a stacked list (each topic with
+ * both answers under it) so nothing is cut off; from `sm` up it's a table.
+ */
 export function ComparisonTable() {
   return (
-    <div className="reveal overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
+    <>
+      <ul className="reveal divide-y divide-line overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface sm:hidden">
+        {comparison.map((row) => (
+          <li key={row.label} className="px-4 py-4">
+            <p className="font-semibold">{row.label}</p>
+            <p className="mt-2 flex items-start gap-2 text-sm text-muted">
+              <Icon name="cross" className="mt-0.5 h-4 w-4 shrink-0 text-red-500/80" />
+              <span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wide text-muted">Doing it yourself</span>
+                {row.diy}
+              </span>
+            </p>
+            <p className="mt-2 flex items-start gap-2 rounded-xl bg-brand-50/70 px-3 py-2 text-sm font-medium dark:bg-brand-950/40">
+              <Icon name="check" className="mt-0.5 h-4 w-4 shrink-0 text-brand-600 dark:text-brand-400" />
+              <span>
+                <span className="block text-[11px] font-semibold uppercase tracking-wide text-brand-800 dark:text-brand-300">With Flip Baz</span>
+                {row.flipbaz}
+              </span>
+            </p>
+          </li>
+        ))}
+      </ul>
+      <ComparisonGrid />
+    </>
+  );
+}
+
+/** The table version of ComparisonTable (tablets and up). */
+function ComparisonGrid() {
+  return (
+    <div className="reveal hidden overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface sm:block">
       <table className="w-full min-w-[34rem] text-left text-sm">
         <caption className="sr-only">Selling on your own compared with selling through Flip Baz</caption>
         <thead>
