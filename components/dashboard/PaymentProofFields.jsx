@@ -40,7 +40,7 @@ export default function PaymentProofFields({ accounts, amount, errors, values = 
           <div className="rounded-2xl bg-surface-2/70 p-5">
             <div className="flex items-center justify-between gap-4 border-b border-line pb-3">
               <span className="text-sm text-muted">Amount to send</span>
-              <span className="text-2xl font-bold text-accent-600 dark:text-accent-400">{formatPKR(amount)}</span>
+              <span className="text-2xl font-bold text-plum-700 dark:text-plum-300">{formatPKR(amount)}</span>
             </div>
             <div className="mt-4">
               <HowToPay account={account} amount={amount} />

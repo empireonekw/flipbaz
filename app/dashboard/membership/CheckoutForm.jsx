@@ -79,10 +79,10 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId, buyer }) 
                 <label
                   key={p._id}
                   className={`relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border-2 bg-surface p-4 pt-5 transition-colors ${
-                    on ? "border-accent-500 ring-4 ring-accent-500/15" : "border-line hover:border-ink/30"
+                    on ? "border-plum-700 ring-4 ring-plum-500/15 dark:border-plum-300" : "border-line hover:border-ink/30"
                   }`}
                 >
-                  <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${p.isRecommended ? "bg-accent-500" : "bg-brand-600"}`} />
+                  <span aria-hidden="true" className={`absolute inset-x-0 top-0 h-1.5 ${p.isRecommended ? "bg-plum-900 dark:bg-plum-400" : "bg-plum-300 dark:bg-plum-700"}`} />
                   <input
                     type="radio"
                     name="planId"
@@ -94,7 +94,7 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId, buyer }) 
                     }}
                     className="sr-only"
                   />
-                  <span className={`text-xs font-bold uppercase tracking-wider ${p.isRecommended ? "text-accent-600 dark:text-accent-400" : "text-brand-700 dark:text-brand-400"}`}>
+                  <span className={`text-xs font-bold uppercase tracking-wider ${p.isRecommended ? "text-plum-900 dark:text-plum-200" : "text-plum-600 dark:text-plum-300"}`}>
                     {p.name}
                     {p.isRecommended ? " · Popular" : ""}
                   </span>
@@ -111,7 +111,7 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId, buyer }) 
                     {p.months} {p.months === 1 ? "month" : "months"} · {formatPKR(p.pricePerMonth)}/month
                   </span>
                   {save > 0 && (
-                    <span className="mt-3 inline-flex w-fit rounded-full bg-brand-50 px-2.5 py-0.5 text-xs font-semibold text-brand-800 dark:bg-brand-950 dark:text-brand-300">
+                    <span className="mt-3 inline-flex w-fit rounded-full bg-plum-50 px-2.5 py-0.5 text-xs font-semibold text-plum-800 dark:bg-plum-900 dark:text-plum-200">
                       Save {save}%
                     </span>
                   )}
@@ -143,7 +143,7 @@ export default function CheckoutForm({ plans, accounts, defaultPlanId, buyer }) 
                 ))}
                 <div className="flex items-center justify-between gap-4 py-3">
                   <dt className="text-muted">Amount to send</dt>
-                  <dd className="text-2xl font-bold text-accent-600 dark:text-accent-400">{formatPKR(plan.totalPrice)}</dd>
+                  <dd className="text-2xl font-bold text-plum-700 dark:text-plum-300">{formatPKR(plan.totalPrice)}</dd>
                 </div>
               </dl>
               <div className="mt-4 border-t border-line pt-4">

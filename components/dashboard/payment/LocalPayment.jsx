@@ -19,7 +19,7 @@ const errorText = "mt-1.5 text-sm font-medium text-red-600 dark:text-red-400";
 export function StepTitle({ n, children, id }) {
   return (
     <h2 id={id} className="flex items-center gap-3 text-lg font-semibold tracking-tight">
-      <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent-500 text-sm font-bold text-white">
+      <span aria-hidden="true" className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-plum-900 text-sm font-bold text-white dark:bg-plum-500">
         {n}
       </span>
       {children}
@@ -67,7 +67,7 @@ export function MethodPicker({ accounts, method, onPick, error }) {
               aria-checked={on}
               onClick={() => onPick(a.method)}
               className={`flex items-center gap-4 rounded-2xl border-2 bg-surface p-4 text-left transition-colors sm:p-5 ${
-                on ? "border-accent-500 ring-4 ring-accent-500/15" : "border-line hover:border-ink/30"
+                on ? "border-plum-700 ring-4 ring-plum-500/15 dark:border-plum-300" : "border-line hover:border-ink/30"
               }`}
             >
               <MethodLogo method={a.method} className="h-11 w-11" />
@@ -77,7 +77,7 @@ export function MethodPicker({ accounts, method, onPick, error }) {
               </span>
               <span
                 aria-hidden="true"
-                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-accent-500 bg-accent-500" : "border-line"}`}
+                className={`inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 ${on ? "border-plum-700 bg-plum-700 dark:border-plum-300 dark:bg-plum-300" : "border-line"}`}
               >
                 {on && <span className="h-2 w-2 rounded-full bg-white" />}
               </span>
@@ -96,7 +96,7 @@ function withAmount(text, amount) {
   return parts.map((p, i) => (
     <span key={i}>
       {p}
-      {i < parts.length - 1 && <strong className="text-accent-600 dark:text-accent-400">{formatPKR(amount)}</strong>}
+      {i < parts.length - 1 && <strong className="text-plum-700 dark:text-plum-300">{formatPKR(amount)}</strong>}
     </span>
   ));
 }
@@ -218,8 +218,8 @@ export function ProofInputs({ errors, values = {}, onFile }) {
       <div>
         <label
           htmlFor={fileId}
-          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500 ${
-            file ? "border-brand-500 bg-brand-50/50 dark:bg-brand-950/30" : "border-line bg-surface-2/50 hover:border-ink/30"
+          className={`flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl border-2 border-dashed px-4 py-6 text-center transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-plum-500 ${
+            file ? "border-plum-500 bg-plum-50/60 dark:bg-plum-900/40" : "border-line bg-surface-2/50 hover:border-ink/30"
           }`}
         >
           {file?.url ? (
