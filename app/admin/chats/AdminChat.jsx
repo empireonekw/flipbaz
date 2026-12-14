@@ -16,6 +16,19 @@ const ago = (iso) => {
   return new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short" }).format(new Date(iso));
 };
 
+
+/** Upload a photo to the chat; resolves to the saved message. */
+async function postChatImage(file, caption, conversationId) {
+  const fd = new FormData();
+  fd.append("image", file);
+  if (caption) fd.append("caption", caption);
+  if (conversationId) fd.append("conversationId", conversationId);
+  const res = await fetch("/api/chat-image", { method: "POST", body: fd });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.message) throw new Error(data.error || "Couldn't send the photo. Please try again.");
+  return data.message;
+}
+
 /**
  * Admin support inbox: conversation list + live thread.
  * @param {{ initial: Object[] }} props  conversations rendered on the server
@@ -122,6 +135,21 @@ export default function AdminChat({ initial }) {
     }
   }
 
+  async function sendImage(file, caption) {
+    setError("");
+    if (!(await ensureRole("ADMIN"))) {
+      setIsAdminSession(false);
+      throw new Error("Not signed in as admin");
+    }
+    try {
+      const m = await postChatImage(file, caption, activeId);
+      setMessages((list) => (list.some((x) => x._id === m._id) ? list : [...list, m]));
+    } catch (e) {
+      setError(e.message);
+      throw e;
+    }
+  }
+
   async function search(e) {
     e.preventDefault();
     try {
@@ -213,6 +241,7 @@ export default function AdminChat({ initial }) {
             <ChatComposer
               key={active._id}
               onSend={send}
+              onSendImage={sendImage}
               onTyping={() => getSocket().emit("chat:typing", { conversationId: active._id })}
               disabled={!connected || !isAdminSession}
               placeholder={`Reply to ${active.buyer?.name?.split(" ")[0] ?? "buyer"}…`}

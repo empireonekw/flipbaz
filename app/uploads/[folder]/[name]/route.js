@@ -1,15 +1,21 @@
 import { connectDB } from "@/lib/db";
-import { Payment, ProductRequest, User } from "@/lib/models";
+import { ChatMessage, Conversation, Payment, ProductRequest, User } from "@/lib/models";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { PRIVATE_FOLDERS, isVideoName, openUploadStream, readUpload } from "@/lib/storage";
 import { canViewQcVideo } from "@/lib/qc";
+
+/** A chat photo is the buyer's to see if it sits in their own conversation. */
+async function canViewChatPhoto(url, userId) {
+  const conv = await Conversation.findOne({ buyer: userId }).select("_id").lean();
+  return conv ? ChatMessage.exists({ conversation: conv._id, image: url }) : null;
+}
 
 /**
  * GET /uploads/[folder]/[name]
  * Serves files saved by lib/storage.js. Product and category images are
  * public; payment screenshots, custom-request photos and seller ID photos
  * (ID + selfie) are visible only to the account that uploaded them and to
- * admins; quality-check videos to that order's buyer, seller and admins.
+ * admins; chat photos to the buyer whose chat they are in and to admins; quality-check videos to that order's buyer, seller and admins.
  * Videos are streamed with byte ranges (phones need them to play and seek).
  */
 export async function GET(request, { params }) {
@@ -39,7 +45,9 @@ export async function GET(request, { params }) {
                 })
               : folder === "qc"
                 ? await canViewQcVideo(url, user)
-                : null;
+                : folder === "chat"
+                  ? await canViewChatPhoto(url, user.id)
+                  : null;
       if (!owns) return new Response("Not found", { status: 404 });
     }
   }

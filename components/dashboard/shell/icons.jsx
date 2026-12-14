@@ -34,6 +34,7 @@ const paths = {
   bookmark: "M7 4h10v16l-5-3.5L7 20V4Z",
   request: "M12 4v16M4 12h16M5.5 5.5h13v13h-13z",
   chevronDown: "m6 9 6 6 6-6",
+  clip: "M20 11.5 12 19.5a5 5 0 0 1-7-7l8.5-8.5a3.5 3.5 0 0 1 5 5L10 17.5a2 2 0 0 1-3-3l7.5-7.5",
   image: "M4 5h16v14H4zM4 16l4.5-4.5 4 4 2.5-2.5L20 18M15.5 9.5h.01",
   copy: "M9 9h11v11H9zM5 15H4V4h11v1",
   download: "M12 4v11m0 0-4-4m4 4 4-4M5 19h14",
