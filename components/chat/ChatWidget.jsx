@@ -7,6 +7,19 @@ import ChatComposer from "./ChatComposer";
 import ShellIcon from "@/components/dashboard/shell/icons";
 import { ensureRole, getSocket, request } from "@/lib/socket-client";
 
+
+/** Upload a photo to the chat; resolves to the saved message. */
+async function postChatImage(file, caption, conversationId) {
+  const fd = new FormData();
+  fd.append("image", file);
+  if (caption) fd.append("caption", caption);
+  if (conversationId) fd.append("conversationId", conversationId);
+  const res = await fetch("/api/chat-image", { method: "POST", body: fd });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok || !data.message) throw new Error(data.error || "Couldn't send the photo. Please try again.");
+  return data.message;
+}
+
 /**
  * Buyer support chat: floating bubble + panel, live over Socket.IO.
  * Opens automatically when the URL has ?chat=open (used by "Support replied"
@@ -128,6 +141,20 @@ export default function ChatWidget({ firstName }) {
     }
   }
 
+  async function sendImage(file, caption) {
+    setError("");
+    if (!(await ensureRole("BUYER"))) {
+      setError("This browser is signed in to a different account now. Reload the page to continue.");
+      throw new Error("wrong account");
+    }
+    try {
+      addMessage(await postChatImage(file, caption));
+    } catch (e) {
+      setError(e.message);
+      throw e;
+    }
+  }
+
   function toggle() {
     setOpen((o) => !o);
     setUnread(0);
@@ -181,7 +208,7 @@ export default function ChatWidget({ firstName }) {
               {error}
             </p>
           )}
-          <ChatComposer onSend={send} onTyping={() => getSocket().emit("chat:typing", {})} disabled={!connected} autoFocus />
+          <ChatComposer onSend={send} onSendImage={sendImage} onTyping={() => getSocket().emit("chat:typing", {})} disabled={!connected} autoFocus />
         </div>
       )}
 

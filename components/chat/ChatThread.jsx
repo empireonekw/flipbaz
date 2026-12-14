@@ -81,14 +81,20 @@ export default function ChatThread({ messages, mine, typing, empty, onLoadOlder,
             <div className={`flex max-w-[78%] flex-col ${own ? "items-end" : "items-start"}`}>
               {!own && first && <p className="mb-1 ml-1 text-[11px] font-medium text-muted">{m.senderName}</p>}
               <div
-                className={`whitespace-pre-wrap break-words px-3.5 py-2 text-[14px] leading-relaxed shadow-xs ${
+                className={`whitespace-pre-wrap break-words text-[14px] leading-relaxed shadow-xs ${m.image ? "p-1" : "px-3.5 py-2"} ${
                   own
                     ? `bg-brand-600 text-white ${last ? "rounded-2xl rounded-br-md" : "rounded-2xl"}`
                     : `bg-surface text-ink ring-1 ring-line ${last ? "rounded-2xl rounded-bl-md" : "rounded-2xl"}`
                 }`}
               >
                 <span className="sr-only">{own ? "You" : m.senderName}: </span>
-                {m.body}
+                {m.image && (
+                  <a href={m.image} target="_blank" rel="noopener" className="block overflow-hidden rounded-xl" title="Open full size">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- private upload served by /uploads */}
+                    <img src={m.image} alt={m.body ? `Photo: ${m.body}` : "Photo"} loading="lazy" className="max-h-72 w-auto max-w-full bg-surface-2 object-contain sm:max-w-64" />
+                  </a>
+                )}
+                {m.body && <span className={m.image ? "block px-2.5 pb-1.5 pt-1.5" : undefined}>{m.body}</span>}
               </div>
               {last && (
                 <p className={`mt-1 text-[10.5px] text-muted ${own ? "mr-1" : "ml-1"}`}>
