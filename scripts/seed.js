@@ -46,6 +46,7 @@ import {
   ProductRequest,
   ServiceRequest,
   SellerPayout,
+  DropProduct,
   addMonths,
   generateOrderNumber,
 } from "../lib/models/index.js";
@@ -59,7 +60,7 @@ const SEED_DIR = path.join(ROOT, "public", "seed");
 const OWNED_MODELS = [
   User, Plan, Membership, Payment, Category, Product, Order, ContactMessage,
   Notification, LiveSession, Conversation, ChatMessage, SecurityBlock,
-  SavedProduct, ProductRequest, ServiceRequest, SellerPayout,
+  SavedProduct, ProductRequest, ServiceRequest, SellerPayout, DropProduct,
 ];
 
 /** Read a required env var or exit with a helpful message (never prints values). */
