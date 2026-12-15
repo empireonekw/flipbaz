@@ -4,6 +4,7 @@ import ProductDetailView from "@/components/catalog/ProductDetailView";
 import { LockedProduct } from "@/components/catalog/LockedCatalog";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { getMemberAccess } from "@/lib/membership";
+import { getUsdRate } from "@/lib/settings";
 
 /** Title only: the description is members-only. */
 export async function generateMetadata({ params }) {
@@ -19,8 +20,8 @@ async function ProductDetail({ params }) {
   const product = await getProductBySlug(slug, { isMember: access.isMember });
   if (!product) notFound();
   if (!access.isMember) return <LockedProduct product={product} access={access} backHref="/catalog" />;
-  const related = await getRelatedProducts(product.category?._id, product._id, { isMember: access.isMember });
-  return <ProductDetailView product={product} related={related} access={access} />;
+  const [related, usdRate] = await Promise.all([getRelatedProducts(product.category?._id, product._id, { isMember: access.isMember }), getUsdRate()]);
+  return <ProductDetailView product={product} related={related} access={access} usdRate={usdRate} />;
 }
 
 export default function ProductPage({ params }) {

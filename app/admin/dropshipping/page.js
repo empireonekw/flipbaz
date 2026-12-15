@@ -10,6 +10,8 @@ import { listDropProducts } from "@/lib/admin/dropship";
 import { deleteDropProductAction, toggleDropLiveAction } from "./actions";
 import BulkBar, { BULK_FORM } from "./BulkBar";
 import PhotoFetcher from "./PhotoFetcher";
+import RateForm from "./RateForm";
+import { getUsdRate } from "@/lib/settings";
 import { dropPrice } from "./price";
 
 export const metadata = { title: "Instagram Dropshipping · Admin" };
@@ -21,12 +23,13 @@ async function DropList({ searchParams }) {
   const sp = await searchParams;
   const q = one(sp.q) ?? "";
   const status = one(sp.status) ?? "";
-  const { items, total, page, pages, counts } = await listDropProducts({ q, status, page: one(sp.page) });
+  const [{ items, total, page, pages, counts }, rate] = await Promise.all([listDropProducts({ q, status, page: one(sp.page) }), getUsdRate()]);
   const href = (extra) => withQuery(BASE, { q: q || undefined, status: status || undefined, ...extra });
 
   return (
     <div className="space-y-5">
       {one(sp.deleted) && <Alert tone="success">Product deleted.</Alert>}
+      <RateForm rate={rate} inInventory={counts.inInventory} />
       <PhotoFetcher pending={counts.pending} failed={counts.failed} />
 
       <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
@@ -111,7 +114,9 @@ async function DropList({ searchParams }) {
                   <p className="text-xs text-muted">
                     {p.code}
                     {p.brand && ` · ${p.brand}`}
+                    {p.live && !p.publishError && p.product && <span className="font-medium text-plum-700 dark:text-plum-300"> · In inventory</span>}
                   </p>
+                  {p.live && p.publishError && <p className="text-xs font-medium text-red-600 dark:text-red-400">Not in inventory: {p.publishError}</p>}
                 </div>
                 <div className="w-28 text-right text-sm tabular-nums">
                   <p className="font-semibold">{dropPrice(p.price, p.currency)}</p>

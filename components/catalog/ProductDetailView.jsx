@@ -68,7 +68,7 @@ const ICON = {
  * @param {boolean} [props.app]         inside the buyer app
  * @param {Set<string>} [props.saved]   buyer's saved product ids (app only)
  */
-export default function ProductDetailView({ product, related, access, app = false, saved }) {
+export default function ProductDetailView({ product, related, access, app = false, saved, usdRate = 0 }) {
   const base = app ? "/dashboard/catalog" : "/catalog";
   const mode = access.isAdmin ? "admin" : app ? "buyer" : "public";
   const buyerView = mode === "buyer";
@@ -122,6 +122,7 @@ export default function ProductDetailView({ product, related, access, app = fals
           <ProductOrderBox
             product={{ _id: product._id, slug: product.slug, title: product.title, costPrice: product.costPrice, processingDays: days }}
             shippingFee={DEFAULT_SHIPPING_FEE}
+            usdRate={usdRate}
             abroadFrom={abroadFrom}
             mode={mode}
             saved={saved?.has(product._id) ?? false}

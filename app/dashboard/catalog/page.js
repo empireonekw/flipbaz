@@ -9,6 +9,8 @@ import { requireBuyer } from "@/lib/auth/dal";
 import { countActiveProducts, getPreviewProducts, listCategories, listProducts, SORTS } from "@/lib/catalog";
 import { getSavedProductIds } from "@/lib/listings";
 import { getMemberAccess } from "@/lib/membership";
+import { getUsdRate } from "@/lib/settings";
+import { CurrencySwitch } from "@/components/catalog/Money";
 
 export const metadata = { title: "Inventory" };
 
@@ -33,10 +35,11 @@ async function Results({ searchParams }) {
     const [teaser, total] = await Promise.all([getPreviewProducts({ isMember: false }, 8), countActiveProducts()]);
     return <LockedCatalog app products={teaser} total={total} access={access} />;
   }
-  const [categories, result, saved] = await Promise.all([
+  const [categories, result, saved, usdRate] = await Promise.all([
     listCategories(),
     listProducts(current, { isMember: access.isMember }),
     getSavedProductIds(buyer.id),
+    getUsdRate(),
   ]);
   const sorts = Object.entries(SORTS)
     .filter(([, s]) => !s.memberOnly || access.isMember)
@@ -45,6 +48,7 @@ async function Results({ searchParams }) {
 
   return (
     <>
+      <CurrencySwitch rate={usdRate} className="mb-3" />
       <SellerCatalogFilters basePath={BASE} categories={categories} sorts={sorts} current={{ ...current, sort: result.sort }} total={result.total} />
 
       {result.items.length ? (

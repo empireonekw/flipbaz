@@ -209,3 +209,23 @@ export async function bulkEditDropAction(_prev, formData) {
     return { error: GENERIC_ERROR, at: Date.now() };
   }
 }
+
+/** Save the dollar rate and re-price/refresh every published product. */
+export async function saveRateAction(_prev, formData) {
+  await requireAdmin();
+  const raw = String(formData.get("rate") ?? "").trim();
+  const rate = Number(raw);
+  if (!raw || !Number.isFinite(rate) || rate < 1 || rate > 10000) return { error: "Enter the rupees for 1 dollar, e.g. 280.", at: Date.now() };
+  try {
+    const { setUsdRate } = await import("@/lib/settings");
+    const { syncDropToInventory } = await import("@/lib/admin/dropship-publish");
+    await setUsdRate(Math.round(rate * 100) / 100);
+    const r = await syncDropToInventory();
+    revalidatePath(BASE);
+    revalidatePath("/dashboard/catalog");
+    return { ok: `Saved. ${r.published} product${r.published === 1 ? "" : "s"} in the inventory${r.blocked ? `, ${r.blocked} not shown (see each product)` : ""}.`, at: Date.now() };
+  } catch (err) {
+    logError("drop-rate", err);
+    return { error: GENERIC_ERROR, at: Date.now() };
+  }
+}
