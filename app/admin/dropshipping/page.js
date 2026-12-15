@@ -8,6 +8,7 @@ import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
 import { listDropProducts } from "@/lib/admin/dropship";
 import { deleteDropProductAction, toggleDropLiveAction } from "./actions";
+import BulkBar, { BULK_FORM } from "./BulkBar";
 import PhotoFetcher from "./PhotoFetcher";
 import { dropPrice } from "./price";
 
@@ -71,13 +72,22 @@ async function DropList({ searchParams }) {
         </EmptyState>
       ) : (
         <section className={`${adminCard} p-0`}>
-          <p className="px-5 pt-4 text-sm text-muted">
+          <BulkBar total={total} q={q} status={status} />
+          <p className="px-5 pb-3 text-sm text-muted">
             {total} product{total === 1 ? "" : "s"}
-            {pages > 1 && ` · page ${page} of ${pages}`}
+            {pages > 1 && ` · page ${page} of ${pages} (Select all ticks this page)`}
           </p>
-          <ul className="mt-3 divide-y divide-line border-t border-line">
+          <ul className="divide-y divide-line border-t border-line">
             {items.map((p) => (
               <li key={p._id} className="flex flex-wrap items-center gap-3 px-4 py-3 sm:flex-nowrap sm:px-5">
+                <input
+                  type="checkbox"
+                  form={BULK_FORM}
+                  name="ids"
+                  value={p._id}
+                  aria-label={`Select ${p.title}`}
+                  className="h-5 w-5 shrink-0 rounded accent-plum-700"
+                />
                 <Link href={`${BASE}/${p._id}`} className="shrink-0">
                   {p.images[0] ? (
                     // eslint-disable-next-line @next/next/no-img-element -- stored upload
