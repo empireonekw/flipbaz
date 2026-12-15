@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { AdminError } from "@/lib/admin/common";
 import {
   bulkDropAction,
+  bulkEditDrop,
   deleteDropProduct,
   fetchQueuedPhotos,
   fetchSheetCsv,
@@ -153,6 +154,58 @@ export async function bulkDropActionForm(_prev, formData) {
   } catch (err) {
     if (err instanceof AdminError) return { error: err.message, at: Date.now() };
     logError("drop-bulk", err);
+    return { error: GENERIC_ERROR, at: Date.now() };
+  }
+}
+
+/** Read one bulk-edit money rule from the form ("" mode = leave as is). */
+function moneyRule(formData, name, allowClear) {
+  const mode = String(formData.get(`${name}Mode`) ?? "");
+  if (allowClear && mode === "clear") return { mode };
+  if (!["set", "percent", "add"].includes(mode)) return undefined;
+  const raw = String(formData.get(`${name}Value`) ?? "").trim();
+  const value = Number(raw);
+  if (!raw || !Number.isFinite(value)) throw new AdminError("Enter a number for the price change.");
+  if (mode === "set" && value < 0) throw new AdminError("Prices can't be negative.");
+  if (mode === "percent" && (value < -95 || value > 1000)) throw new AdminError("Use a percentage between -95 and 1000.");
+  return { mode, value };
+}
+
+/** Bulk edit: the ticked products, or (scope=all) every product in the view. */
+export async function bulkEditDropAction(_prev, formData) {
+  await requireAdmin();
+  const text = (k, max) => String(formData.get(k) ?? "").slice(0, max);
+  try {
+    const edits = {};
+    const codeFind = text("codeFind", 40);
+    if (codeFind) edits.code = { find: codeFind, replace: text("codeReplace", 40) };
+    const titleFind = text("titleFind", 100);
+    if (titleFind) edits.title = { find: titleFind, replace: text("titleReplace", 100) };
+    const brandMode = text("brandMode", 10);
+    if (brandMode === "set") edits.brand = { mode: "set", value: text("brand", 60).trim() };
+    if (brandMode === "clear") edits.brand = { mode: "clear" };
+    const currency = text("currency", 5);
+    if (currency === "USD" || currency === "PKR") edits.currency = currency;
+    edits.price = moneyRule(formData, "price", false);
+    edits.comparePrice = moneyRule(formData, "compare", true);
+    if (!edits.code && !edits.title && !edits.brand && !edits.currency && !edits.price && !edits.comparePrice) {
+      throw new AdminError("Choose at least one change.");
+    }
+    const r = await bulkEditDrop({
+      edits,
+      all: formData.get("scope") === "all",
+      ids: formData.getAll("ids").map(String),
+      q: text("q", 60),
+      status: text("status", 20),
+    });
+    revalidatePath(BASE);
+    const msg = r.changed
+      ? `${r.changed} product${r.changed === 1 ? "" : "s"} updated${r.example ? ` (e.g. ${r.example})` : ""}.`
+      : "Nothing needed changing.";
+    return { ok: msg, at: Date.now() };
+  } catch (err) {
+    if (err instanceof AdminError) return { error: err.message, at: Date.now() };
+    logError("drop-bulk-edit", err);
     return { error: GENERIC_ERROR, at: Date.now() };
   }
 }

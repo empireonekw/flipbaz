@@ -52,6 +52,13 @@ async function DropList({ searchParams }) {
         </form>
       </div>
 
+      {/* Outside the list so its result message stays after an edit empties this view. */}
+      {counts.all > 0 && (
+        <div className={`${adminCard} p-0`}>
+          <BulkBar total={total} q={q} status={status} />
+        </div>
+      )}
+
       {items.length === 0 ? (
         <EmptyState>
           {counts.all === 0 ? (
@@ -72,8 +79,7 @@ async function DropList({ searchParams }) {
         </EmptyState>
       ) : (
         <section className={`${adminCard} p-0`}>
-          <BulkBar total={total} q={q} status={status} />
-          <p className="px-5 pb-3 text-sm text-muted">
+          <p className="px-5 pb-3 pt-4 text-sm text-muted">
             {total} product{total === 1 ? "" : "s"}
             {pages > 1 && ` · page ${page} of ${pages} (Select all ticks this page)`}
           </p>
