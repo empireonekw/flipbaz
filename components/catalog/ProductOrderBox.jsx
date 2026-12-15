@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import SaveButton from "./SaveButton";
 import CopyListingButton from "./CopyListingButton";
-import { formatPKR } from "@/lib/format";
+import { CurrencySwitch, Money } from "./Money";
 import { SERVICE_CHARGE } from "@/lib/pricing";
 
 const pill = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-full border border-line bg-surface px-5 text-[15px] font-medium transition-colors hover:bg-surface-2";
@@ -23,7 +23,7 @@ const pill = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-
  * @param {string} props.listingText     ready-to-paste listing text
  * @param {string} [props.editHref]      admin: link to edit the product
  */
-export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode, saved = false, listingText, editHref }) {
+export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode, saved = false, listingText, editHref, usdRate = 0 }) {
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState(false);
   const [shared, setShared] = useState(false);
@@ -46,8 +46,9 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
 
   return (
     <div className="@container">
+      {usdRate > 0 && <CurrencySwitch rate={usdRate} className="mb-3" />}
       <p>
-        <span className="text-4xl font-semibold tracking-tight tabular-nums">{formatPKR(product.costPrice)}</span>
+        <span className="text-4xl font-semibold tracking-tight tabular-nums"><Money pkr={product.costPrice} /></span>
         <span className="text-base text-muted"> / unit</span>
       </p>
       <div className="mt-2 flex items-start justify-between gap-4">
@@ -90,25 +91,25 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
               <path d="m5 8 5 5 5-5" />
             </svg>
           </span>
-          <span className="shrink-0 whitespace-nowrap text-xl font-semibold tabular-nums">{formatPKR(total)}</span>
+          <span className="shrink-0 whitespace-nowrap text-xl font-semibold tabular-nums"><Money pkr={total} /></span>
         </button>
         {open && (
           <dl className="mt-3 space-y-1.5 rounded-xl bg-surface-2/60 p-3 text-sm">
             <div className="flex justify-between">
               <dt className="text-muted">
-                {qty} × {formatPKR(product.costPrice)}
+                {qty} × <Money pkr={product.costPrice} />
               </dt>
-              <dd className="tabular-nums">{formatPKR(items)}</dd>
+              <dd className="tabular-nums"><Money pkr={items} /></dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Service charge (per order)</dt>
-              <dd className="tabular-nums">{formatPKR(SERVICE_CHARGE)}</dd>
+              <dd className="tabular-nums"><Money pkr={SERVICE_CHARGE} /></dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-muted">Shipping within Pakistan (per order)</dt>
-              <dd className="tabular-nums">{formatPKR(shippingFee)}</dd>
+              <dd className="tabular-nums"><Money pkr={shippingFee} /></dd>
             </div>
-            <p className="pt-1 text-xs text-muted">Shipping abroad starts at {formatPKR(abroadFrom)} per order and is shown when you place it.</p>
+            <p className="pt-1 text-xs text-muted">Shipping abroad starts at <Money pkr={abroadFrom} /> per order and is shown when you place it.</p>
           </dl>
         )}
         <p className="mt-2 text-sm text-muted">Made to order</p>

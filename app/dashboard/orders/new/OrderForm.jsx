@@ -10,6 +10,7 @@ import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import PaymentProofFields from "@/components/dashboard/PaymentProofFields";
 import { formatPKR } from "@/lib/format";
+import { Money } from "@/components/catalog/Money";
 import { computeOrderTotals } from "@/lib/pricing";
 import { HOME_COUNTRY, SHIPPING_ZONES, isInternational, postcodeRequired, shippingFeeFor } from "@/lib/shipping";
 import { MARKETPLACES } from "@/lib/models/constants";
@@ -171,7 +172,7 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
                     </div>
                     <div className="flex flex-col justify-end">
                       <p className="text-xs text-muted">Line total</p>
-                      <p className="text-base font-semibold">{formatPKR(p.costPrice * line.qty)}</p>
+                      <p className="text-base font-semibold"><Money pkr={p.costPrice * line.qty} /></p>
                     </div>
                   </div>
                 )}
@@ -317,19 +318,19 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
         <dl className="mt-4 space-y-2 rounded-2xl bg-surface-2/70 p-4 text-sm">
           <div className="flex justify-between">
             <dt className="text-muted">Items ({priced.reduce((n, l) => n + l.qty, 0)})</dt>
-            <dd className="font-medium">{formatPKR(totals.subtotal)}</dd>
+            <dd className="font-medium"><Money pkr={totals.subtotal} /></dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted">Service charge</dt>
-            <dd className="font-medium">{formatPKR(totals.serviceCharge)}</dd>
+            <dd className="font-medium"><Money pkr={totals.serviceCharge} /></dd>
           </div>
           <div className="flex justify-between">
             <dt className="text-muted">Shipping to {abroad ? country : "your customer"}</dt>
-            <dd className="font-medium">{formatPKR(totals.shippingFee)}</dd>
+            <dd className="font-medium"><Money pkr={totals.shippingFee} /></dd>
           </div>
           <div className="flex justify-between border-t border-line pt-2 text-base">
             <dt className="font-semibold">Total to pay</dt>
-            <dd className="font-semibold">{formatPKR(totals.total)}</dd>
+            <dd className="font-semibold"><Money pkr={totals.total} /></dd>
           </div>
         </dl>
         <div className="mt-6">

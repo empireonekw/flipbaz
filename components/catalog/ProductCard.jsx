@@ -1,7 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import PriceLock from "./PriceLock";
-import { formatPKR } from "@/lib/format";
+import { Money } from "./Money";
 
 /**
  * Catalog tile: a large photo on a white card, the title and the price per
@@ -51,7 +51,7 @@ export default function ProductCard({ product, isMember = false, state = "GUEST"
       <div className="mt-2">
         {isMember && product.costPrice != null ? (
           <p>
-            <span className="text-lg font-semibold tabular-nums">{formatPKR(product.costPrice)}</span>
+            <span className="text-lg font-semibold tabular-nums"><Money pkr={product.costPrice} /></span>
             <span className="text-sm text-muted"> / unit</span>
           </p>
         ) : (

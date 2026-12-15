@@ -33,6 +33,15 @@ async function EditProduct({ params, searchParams }) {
           )
         }
       />
+      {product.dropProduct && (
+        <Alert tone="warning" className="mb-4">
+          This product comes from{" "}
+          <Link href={`/admin/dropshipping/${product.dropProduct}`} className="font-semibold underline underline-offset-2">
+            Instagram Dropshipping
+          </Link>
+          . Edit it there: changes made here are replaced the next time it syncs.
+        </Alert>
+      )}
       {one(sp.saved) && (
         <Alert tone="success" className="mb-4">
           Saved.
