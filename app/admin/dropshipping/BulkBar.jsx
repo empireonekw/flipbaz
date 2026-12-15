@@ -1,7 +1,8 @@
 "use client";
 
-import { startTransition, useActionState, useEffect, useState } from "react";
+import { startTransition, useActionState, useCallback, useEffect, useState } from "react";
 import { bulkDropActionForm } from "./actions";
+import BulkEditPanel from "./BulkEditPanel";
 
 export const BULK_FORM = "drop-bulk";
 const boxes = () => [...document.querySelectorAll(`input[type=checkbox][form="${BULK_FORM}"][name="ids"]`)];
@@ -18,6 +19,14 @@ export default function BulkBar({ total, q, status }) {
   const [count, setCount] = useState(0);
   const [onPage, setOnPage] = useState(0);
   const [confirming, setConfirming] = useState(null); // "delete" | "all-live" | "all-hide"
+  const [editing, setEditing] = useState(null); // null | "selected" | "all"
+  const [editMsg, setEditMsg] = useState("");
+  const editDone = useCallback((message) => {
+    boxes().forEach((b) => (b.checked = false));
+    document.dispatchEvent(new Event("change"));
+    setEditing(null);
+    setEditMsg(message);
+  }, []);
 
   useEffect(() => {
     const sync = () => {
@@ -95,6 +104,9 @@ export default function BulkBar({ total, q, status }) {
               <button type="button" onClick={() => run("hide")} disabled={pending} className={outline}>
                 Hide
               </button>
+              <button type="button" onClick={() => setEditing("selected")} disabled={pending} className={outline}>
+                Edit
+              </button>
               <button type="button" onClick={() => setConfirming("delete")} disabled={pending} className={`${btn} text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40`}>
                 Delete
               </button>
@@ -122,17 +134,37 @@ export default function BulkBar({ total, q, status }) {
               <button type="button" onClick={() => setConfirming("all-hide")} disabled={pending} className={outline}>
                 Hide {scopeText}
               </button>
+              <button type="button" onClick={() => setEditing("all")} disabled={pending} className={outline}>
+                Edit {scopeText}
+              </button>
             </>
           ))
         )}
 
         {pending && <span className="text-sm text-muted">Working…</span>}
+        {editMsg && !pending && !state.ok && !state.error && (
+          <span role="status" className="text-sm font-medium text-plum-700 dark:text-plum-300">
+            {editMsg}
+          </span>
+        )}
         {!pending && (state.ok || state.error) && (
           <span role={state.error ? "alert" : "status"} className={`text-sm font-medium ${state.error ? "text-red-600 dark:text-red-400" : "text-plum-700 dark:text-plum-300"}`}>
             {state.ok ?? state.error}
           </span>
         )}
       </div>
+      {editing && (
+        <BulkEditPanel
+          key={editing}
+          scope={editing === "all" ? "all" : "selected"}
+          count={editing === "all" ? total : count}
+          ids={() => boxes().filter((b) => b.checked).map((b) => b.value)}
+          q={q}
+          status={status}
+          onClose={() => setEditing(null)}
+          onDone={editDone}
+        />
+      )}
     </div>
   );
 }
