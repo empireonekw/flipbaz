@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/dal";
 import { AdminError } from "@/lib/admin/common";
 import {
+  bulkDropAction,
   deleteDropProduct,
   fetchQueuedPhotos,
   fetchSheetCsv,
@@ -128,4 +129,30 @@ export async function retryPhotosAction() {
   const n = await retryFailedPhotos();
   revalidatePath(BASE);
   return { ok: `${n} product${n === 1 ? "" : "s"} queued again` };
+}
+
+/**
+ * Bulk: make live / hide / delete the ticked products, or (scope=all) every
+ * product in the current tab + search.
+ */
+export async function bulkDropActionForm(_prev, formData) {
+  await requireAdmin();
+  const op = String(formData.get("op") ?? "");
+  const all = formData.get("scope") === "all";
+  try {
+    const n = await bulkDropAction({
+      op,
+      all,
+      ids: formData.getAll("ids").map(String),
+      q: String(formData.get("q") ?? ""),
+      status: String(formData.get("status") ?? ""),
+    });
+    revalidatePath(BASE);
+    const verb = op === "live" ? "made live" : op === "hide" ? "hidden" : "deleted";
+    return { ok: `${n} product${n === 1 ? "" : "s"} ${verb}.`, at: Date.now() };
+  } catch (err) {
+    if (err instanceof AdminError) return { error: err.message, at: Date.now() };
+    logError("drop-bulk", err);
+    return { error: GENERIC_ERROR, at: Date.now() };
+  }
 }
