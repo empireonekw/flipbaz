@@ -1,32 +1,50 @@
+import { readFile } from "node:fs/promises";
+import path from "node:path";
 import { zipSync } from "fflate";
 import { connectDB } from "@/lib/db";
 import { LIVE_PRODUCT, Product } from "@/lib/models";
 import { getMemberAccess } from "@/lib/membership";
 import { LIMITS } from "@/lib/security/config";
 import { hit } from "@/lib/security/limiter";
+import { parseUploadUrl, readUpload } from "@/lib/storage";
 
 /** Max total zip size we'll build in memory (25 MB). */
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
 
+const EXT = /\.(svg|jpe?g|png|webp|gif)$/i;
+
 /**
- * Fetch one image by URL. Relative URLs resolve against this site, so this
- * works the same for /public files, local uploads and (later) CDN URLs, and on
- * hosts where /public isn't on the server's disk (e.g. Vercel).
+ * Load one listing photo. Uploaded photos (/uploads/…) are read straight from
+ * storage and seeded ones (/seed/…) from /public, so the server never has to
+ * download from its own public address (that fails behind nginx/HTTPS and
+ * can trip the per-IP limits). Other https URLs (a CDN later) are fetched.
  * @param {string} url
- * @param {string} origin
  * @returns {Promise<{ bytes: Uint8Array, ext: string } | null>}
  */
-async function fetchImage(url, origin) {
-  if (typeof url !== "string" || !(url.startsWith("/") || url.startsWith("https://"))) return null;
+async function loadImage(url) {
+  if (typeof url !== "string") return null;
+  const ext = (url.split("?")[0].match(EXT)?.[0] ?? ".jpg").toLowerCase();
   try {
-    const target = new URL(url, origin);
-    const res = await fetch(target, { cache: "no-store" });
-    if (!res.ok) return null;
-    const ext = (target.pathname.match(/\.(svg|jpe?g|png|webp|gif)$/i)?.[0] ?? ".jpg").toLowerCase();
-    return { bytes: new Uint8Array(await res.arrayBuffer()), ext };
+    const upload = parseUploadUrl(url);
+    if (upload) {
+      const file = await readUpload(upload.folder, upload.name);
+      return file ? { bytes: new Uint8Array(file.bytes), ext } : null;
+    }
+    if (url.startsWith("/")) {
+      const publicDir = path.join(process.cwd(), "public");
+      const target = path.normalize(path.join(publicDir, decodeURIComponent(url.split("?")[0])));
+      if (!target.startsWith(publicDir + path.sep) || !EXT.test(target)) return null;
+      return { bytes: new Uint8Array(await readFile(target)), ext };
+    }
+    if (url.startsWith("https://")) {
+      const res = await fetch(url, { cache: "no-store", signal: AbortSignal.timeout(20_000) });
+      if (!res.ok) return null;
+      return { bytes: new Uint8Array(await res.arrayBuffer()), ext };
+    }
   } catch {
     return null;
   }
+  return null;
 }
 
 /**
@@ -58,8 +76,7 @@ export async function GET(request, { params }) {
   const product = await Product.findOne({ slug, ...LIVE_PRODUCT }).select("slug images").lean();
   if (!product) return Response.json({ error: "Product not found." }, { status: 404 });
 
-  const origin = new URL(request.url).origin;
-  const images = await Promise.all((product.images ?? []).map((url) => fetchImage(url, origin)));
+  const images = await Promise.all((product.images ?? []).map(loadImage));
 
   const files = {};
   let total = 0;
