@@ -17,7 +17,7 @@ async function Inbox() {
 export default function AdminChatsPage() {
   return (
     <>
-      <AdminHeader title="Chats" description="Live support conversations with buyers." />
+      <AdminHeader title="Chats" description="Live support conversations with buyers and sellers." />
       <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
         <Inbox />
       </Suspense>

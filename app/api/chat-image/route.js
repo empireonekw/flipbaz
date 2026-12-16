@@ -12,7 +12,7 @@ const fail = (error, status = 400) => Response.json({ error }, { status });
 
 /**
  * POST /api/chat-image  (multipart form: image, caption?, conversationId?)
- * Send a photo (e.g. a screenshot) in support chat. Buyers always post into
+ * Send a photo (e.g. a screenshot) in support chat. Buyers and sellers post into
  * their own chat; admins name the conversation. The image is checked from its
  * bytes (JPG/PNG/WebP/GIF, max 5 MB) and saved to the private `chat` folder;
  * the message is then pushed live to both sides like a typed one.
@@ -32,7 +32,7 @@ export async function POST(request) {
   if (ip && blockStatus(ip).blocked) return fail("Too many requests. Please try again later.", 429);
 
   const user = await getCurrentUser();
-  if (!user || (user.role !== "BUYER" && user.role !== "ADMIN")) return fail("Not found.", 404);
+  if (!user || !["BUYER", "SELLER", "ADMIN"].includes(user.role)) return fail("Not found.", 404);
   if (!hit(`chat-image:${user.id}`, LIMITS.chatImageUpload).ok || !hit(`chat:${user.id}`, LIMITS.chatPerUser).ok) {
     return fail("You're sending too fast. Please wait a moment.", 429);
   }

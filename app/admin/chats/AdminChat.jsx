@@ -36,6 +36,7 @@ async function postChatImage(file, caption, conversationId) {
 export default function AdminChat({ initial }) {
   const [convs, setConvs] = useState(initial);
   const [activeId, setActiveId] = useState(null);
+  const [tab, setTab] = useState("BUYER");
   const [messages, setMessages] = useState([]);
   const [hasMore, setHasMore] = useState(false);
   const [typing, setTyping] = useState({});
@@ -69,14 +70,14 @@ export default function AdminChat({ initial }) {
     const onMessage = (m) => {
       if (m.conversation === activeRef.current) {
         setMessages((list) => (list.some((x) => x._id === m._id) ? list : [...list, m]));
-        if (m.role === "BUYER") request("chat:read", { conversationId: m.conversation }).catch(() => {});
+        if (m.role !== "ADMIN") request("chat:read", { conversationId: m.conversation }).catch(() => {});
       }
       setTyping((t) => ({ ...t, [m.conversation]: null }));
     };
     const onConv = (c) => upsertConv(c);
     const onTyping = (t) => {
-      if (t.role !== "BUYER") return;
-      setTyping((all) => ({ ...all, [t.conversationId]: `${t.name ?? "Buyer"} is typing…` }));
+      if (t.role === "ADMIN") return;
+      setTyping((all) => ({ ...all, [t.conversationId]: `${t.name ?? "Someone"} is typing…` }));
       clearTimeout(timers.current[t.conversationId]);
       timers.current[t.conversationId] = setTimeout(() => setTyping((all) => ({ ...all, [t.conversationId]: null })), 3500);
     };
@@ -161,6 +162,10 @@ export default function AdminChat({ initial }) {
   }
 
   const active = convs.find((c) => c._id === activeId);
+  // Buyers and sellers are answered separately: one tab each, with unread counts.
+  const kindOf = (c) => (c.kind === "SELLER" ? "SELLER" : "BUYER");
+  const unreadFor = (k) => convs.filter((c) => kindOf(c) === k).reduce((n, c) => n + (c.adminUnread || 0), 0);
+  const shown = convs.filter((c) => kindOf(c) === tab);
 
   return (
     <div className="grid h-[calc(100dvh-14rem)] min-h-[28rem] grid-cols-1 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
@@ -169,17 +174,38 @@ export default function AdminChat({ initial }) {
           <label htmlFor="chat-search" className="sr-only">
             Search conversations
           </label>
-          <input id="chat-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search buyers…" className={inputClass} />
+          <input id="chat-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === "SELLER" ? "Search sellers…" : "Search buyers…"} className={inputClass} />
         </form>
+        <div role="tablist" aria-label="Who the chat is with" className="grid grid-cols-2 gap-1 border-b border-line p-2">
+          {[
+            ["BUYER", "Buyers"],
+            ["SELLER", "Sellers"],
+          ].map(([k, label]) => {
+            const n = unreadFor(k);
+            return (
+              <button
+                key={k}
+                type="button"
+                role="tab"
+                aria-selected={tab === k}
+                onClick={() => setTab(k)}
+                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ${tab === k ? "bg-ink text-page" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
+              >
+                {label}
+                {n > 0 && <span className="rounded-full bg-accent-500 px-1.5 text-[11px] leading-5 text-white">{n}</span>}
+              </button>
+            );
+          })}
+        </div>
         <p className="flex items-center gap-1.5 px-4 py-2 text-xs text-muted">
           <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500" : "bg-stone-400"}`} aria-hidden="true" />
           {connected ? "Live" : "Connecting…"}
         </p>
-        {convs.length === 0 ? (
-          <p className="p-6 text-center text-sm text-muted">No conversations yet.</p>
+        {shown.length === 0 ? (
+          <p className="p-6 text-center text-sm text-muted">No {tab === "SELLER" ? "seller" : "buyer"} conversations yet.</p>
         ) : (
           <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
-            {convs.map((c) => (
+            {shown.map((c) => (
               <li key={c._id}>
                 <button
                   type="button"
@@ -188,7 +214,7 @@ export default function AdminChat({ initial }) {
                   className={`block w-full px-4 py-3 text-left hover:bg-surface-2 ${c._id === activeId ? "bg-surface-2" : ""}`}
                 >
                   <span className="flex items-center justify-between gap-2">
-                    <span className={`truncate text-sm ${c.adminUnread ? "font-bold text-ink" : "font-medium"}`}>{c.buyer?.name ?? "Buyer"}</span>
+                    <span className={`truncate text-sm ${c.adminUnread ? "font-bold text-ink" : "font-medium"}`}>{c.buyer?.storeName && kindOf(c) === "SELLER" ? `${c.buyer.storeName} · ${c.buyer.name}` : (c.buyer?.name ?? "Buyer")}</span>
                     <span className="shrink-0 text-xs text-muted">{ago(c.lastMessage?.at)}</span>
                   </span>
                   <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -221,7 +247,7 @@ export default function AdminChat({ initial }) {
                 </p>
               </div>
               {active.buyer?._id && (
-                <Link href={`/admin/members/${active.buyer._id}`} className="ml-auto shrink-0 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
+                <Link href={active.kind === "SELLER" ? `/admin/sellers/${active.buyer._id}` : `/admin/members/${active.buyer._id}`} className="ml-auto shrink-0 text-sm font-semibold text-brand-700 hover:underline dark:text-brand-400">
                   Profile
                 </Link>
               )}
