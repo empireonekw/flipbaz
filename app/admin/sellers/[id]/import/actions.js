@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/dal";
 import { AdminError } from "@/lib/admin/common";
 import { fetchSheetCsv } from "@/lib/admin/dropship";
-import { fetchSellerPhotos, importSellerProducts } from "@/lib/admin/seller-import";
+import { fetchSellerPhotos, importSellerProducts, retrySellerPhotos } from "@/lib/admin/seller-import";
 import { parseCsv } from "@/lib/csv";
 import { readSheetFile } from "@/lib/sheet";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
@@ -76,6 +76,20 @@ export async function fetchSellerPhotosAction(sellerId) {
   } catch (err) {
     if (err instanceof AdminError) return { error: err.message };
     logError("seller-photos", err);
+    return { error: GENERIC_ERROR };
+  }
+}
+
+/** Queue failed (or missing) photos again for this seller. */
+export async function retrySellerPhotosAction(sellerId) {
+  await requireAdmin();
+  try {
+    const n = await retrySellerPhotos(String(sellerId ?? ""));
+    revalidatePath(`/admin/sellers/${sellerId}/import`);
+    return { queued: n };
+  } catch (err) {
+    if (err instanceof AdminError) return { error: err.message };
+    logError("seller-photos-retry", err);
     return { error: GENERIC_ERROR };
   }
 }

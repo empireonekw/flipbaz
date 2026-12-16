@@ -28,7 +28,7 @@ async function Import({ params }) {
       />
       <div className="grid gap-6 lg:grid-cols-[1fr_19rem]">
         <section className={adminCard}>
-          <SellerImportForm sellerId={id} categories={cats.map((c) => ({ _id: String(c._id), name: c.name }))} waiting={stats.waiting} rate={rate} />
+          <SellerImportForm sellerId={id} categories={cats.map((c) => ({ _id: String(c._id), name: c.name }))} waiting={stats.waiting} failed={stats.failed + stats.incomplete} reasons={stats.reasons} rate={rate} />
         </section>
         <aside className={`${adminCard} h-fit text-sm`}>
           <h2 className="font-semibold">What the sheet needs</h2>
