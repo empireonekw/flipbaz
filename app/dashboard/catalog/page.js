@@ -53,7 +53,7 @@ async function Results({ searchParams }) {
       <SellerCatalogFilters basePath={BASE} categories={categories} sorts={sorts} current={{ ...current, sort: result.sort }} total={result.total} />
 
       {result.items.length ? (
-        <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-6 sm:grid-cols-3 xl:grid-cols-4">
+        <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">
           {result.items.map((p, i) => (
             <SellerProductCard key={p._id} product={p} isMember={access.isMember} state={access.state} saved={saved.has(p._id)} priority={i < 4} />
           ))}

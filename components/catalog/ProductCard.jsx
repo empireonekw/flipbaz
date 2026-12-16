@@ -43,12 +43,12 @@ export default function ProductCard({ product, isMember = false, state = "GUEST"
       </Link>
       {action && <div className="absolute right-5 top-5">{action}</div>}
 
-      <h3 className="mt-3 line-clamp-2 min-h-[2.75em] text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
+      <h3 className="mt-3 line-clamp-2 text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
         <Link href={url} className="underline-offset-2 hover:underline">
           {product.title}
         </Link>
       </h3>
-      <div className="mt-2">
+      <div className="mt-1">
         {isMember && product.costPrice != null ? (
           <p className="flex flex-wrap items-baseline gap-x-1">
             <span className="whitespace-nowrap text-base font-semibold tabular-nums sm:text-lg">
