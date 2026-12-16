@@ -9,7 +9,7 @@ import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
 import { SELLER_FILTERS, countSellersByFilter, listSellers } from "@/lib/admin/sellers";
 import { formatDate } from "@/lib/format";
-import { setSellerActiveAction } from "./actions";
+import { setSellerActiveAction, remindUnverifiedAction } from "./actions";
 
 export const metadata = { title: "Sellers · Admin" };
 
@@ -52,6 +52,14 @@ async function Sellers({ searchParams }) {
           })),
         ]}
       />
+      {counts.unverified > 0 && (
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface-2/60 p-3 text-sm">
+          <p>
+            <strong>{counts.unverified}</strong> seller{counts.unverified === 1 ? " hasn't" : "s haven't"} verified yet.
+          </p>
+          <InlineAction action={remindUnverifiedAction} fields={{}} label="Send verify reminder" confirm={`Send a reminder to ${counts.unverified}?`} />
+        </div>
+      )}
       <p className="mt-3 text-sm text-muted">{items.length} {items.length === 1 ? "seller" : "sellers"}</p>
       {items.length === 0 ? (
         <div className="mt-3">

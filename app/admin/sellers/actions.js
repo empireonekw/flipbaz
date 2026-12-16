@@ -4,7 +4,7 @@ import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/dal";
 import { AdminError } from "@/lib/admin/common";
-import { setSellerActive } from "@/lib/admin/sellers";
+import { remindUnverifiedSellers, setSellerActive } from "@/lib/admin/sellers";
 import { reviewVerification, VerificationError } from "@/lib/seller-verification";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
 
@@ -43,4 +43,16 @@ export async function reviewSellerAction(_prev, formData) {
   revalidatePath(`/admin/sellers/${userId}`);
   revalidatePath("/admin", "layout");
   redirect(`/admin/sellers/${userId}`);
+}
+
+/** Remind every unverified seller to verify (Updates feed alert). */
+export async function remindUnverifiedAction() {
+  await requireAdmin();
+  try {
+    const n = await remindUnverifiedSellers();
+    return { ok: n ? `Reminder sent to ${n} seller${n === 1 ? "" : "s"}.` : "No unverified sellers to remind." };
+  } catch (err) {
+    logError("admin-seller-remind", err);
+    return { error: GENERIC_ERROR };
+  }
 }
