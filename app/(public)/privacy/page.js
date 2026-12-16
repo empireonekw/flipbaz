@@ -101,5 +101,5 @@ export default function PrivacyPage() {
       body: ["We may update this policy. The date at the top shows the latest version."],
     },
   ];
-  return <LegalPage title="Privacy Policy" updated="1 December 2026" intro="Your privacy matters to us. This policy explains how we handle your information and your customers' information." sections={sections} />;
+  return <LegalPage path="/privacy" title="Privacy Policy" updated="1 December 2026" intro="Your privacy matters to us. This policy explains how we handle your information and your customers' information." sections={sections} />;
 }

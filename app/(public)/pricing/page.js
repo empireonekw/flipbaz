@@ -5,6 +5,7 @@ import FaqList from "@/components/marketing/FaqList";
 import { BenefitsGrid } from "@/components/marketing/Blocks";
 import { GridSkeleton, PricingPlans } from "@/components/marketing/DataSections";
 import { faqs } from "@/lib/content";
+import JsonLd, { breadcrumbLd } from "@/components/seo/JsonLd";
 
 export const metadata = {
   title: "Pricing",
@@ -16,6 +17,7 @@ const pricingFaqs = faqs.filter((f) => /membership|pay|ends/i.test(f.q));
 export default function PricingPage() {
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "Pricing", path: "/pricing" }])} />
       <Section
         titleAs="h1"
         eyebrow="Pricing"

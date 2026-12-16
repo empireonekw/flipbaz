@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Pager from "@/components/ui/Pager";
 import ProductCard from "@/components/catalog/ProductCard";
 import CatalogFilters from "@/components/catalog/CatalogFilters";
 import LockedCatalog from "@/components/catalog/LockedCatalog";
@@ -89,22 +90,12 @@ export default async function CatalogResults({ searchParams, basePath = "/catalo
         </div>
       )}
 
-      {result.pages > 1 && (
-        <nav aria-label="Pagination" className="mt-10 flex items-center justify-center gap-2">
-          {Array.from({ length: result.pages }, (_, i) => i + 1).map((n) => (
-            <Link
-              key={n}
-              href={catalogHref(basePath, { ...current, sort: result.sort, page: n })}
-              aria-current={n === result.page ? "page" : undefined}
-              className={`flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-semibold ${
-                n === result.page ? "border-ink bg-ink text-page" : "border-line bg-surface hover:bg-surface-2"
-              }`}
-            >
-              {n}
-            </Link>
-          ))}
-        </nav>
-      )}
+      <Pager
+        page={result.page}
+        pages={result.pages}
+        hrefFor={(n) => catalogHref(basePath, { ...current, sort: result.sort, page: n })}
+        className="mt-10"
+      />
     </>
   );
 }

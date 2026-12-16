@@ -9,6 +9,7 @@ import Button from "@/components/ui/Button";
 import VideoShowcase from "@/components/marketing/VideoShowcase";
 import HeroMarquee from "@/components/marketing/HeroMarquee";
 import { faqs } from "@/lib/content";
+import JsonLd, { faqLd } from "@/components/seo/JsonLd";
 
 /**
  * Landing page. Static sections prerender; the catalog preview and plans
@@ -18,6 +19,7 @@ import { faqs } from "@/lib/content";
 export default function HomePage() {
   return (
     <>
+      <JsonLd data={faqLd(faqs.slice(0, 8))} />
       {/* Hero */}
       <section className="relative -mt-16 overflow-hidden pt-16">
         <div aria-hidden="true" className="dot-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_at_top,#000_30%,transparent_75%)]" />

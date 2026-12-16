@@ -124,7 +124,7 @@ export default function TermsPage() {
     },
   ];
   return (
-    <LegalPage
+    <LegalPage path="/terms"
       title="Terms & Conditions"
       updated="1 December 2026"
       intro="Please read these terms carefully. They explain how Flip Baz works, what you can expect from us, and what we expect from you."

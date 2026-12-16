@@ -1,3 +1,4 @@
+import { siteConfig } from "@/lib/config";
 import { Fraunces, IBM_Plex_Mono, Inter } from "next/font/google";
 import "./globals.css";
 
@@ -25,6 +26,10 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata = {
+  metadataBase: new URL(siteConfig.url),
+  applicationName: "Flip Baz",
+  openGraph: { type: "website", siteName: "Flip Baz", locale: "en_PK" },
+  twitter: { card: "summary_large_image" },
   title: {
     default: "Flip Baz | Sell products from around the world without stock",
     template: "%s | Flip Baz",

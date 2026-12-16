@@ -1,3 +1,4 @@
+import JsonLd, { breadcrumbLd } from "@/components/seo/JsonLd";
 import Section from "@/components/marketing/Section";
 import { AudienceGrid, ComparisonTable, ContactBlock, StepsList } from "@/components/marketing/Blocks";
 import Button from "@/components/ui/Button";
@@ -19,6 +20,7 @@ const orderJourney = [
 export default function HowItWorksPage() {
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "How it works", path: "/how-it-works" }])} />
       <Section
         titleAs="h1"
         eyebrow="How it works"

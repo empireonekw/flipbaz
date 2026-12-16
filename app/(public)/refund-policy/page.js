@@ -82,5 +82,5 @@ const sections = [
 ];
 
 export default function RefundPolicyPage() {
-  return <LegalPage title="Refund & Return Policy" updated="1 December 2026" intro="We want you and your customers to be happy with every order. Here is exactly when and how refunds and returns work." sections={sections} />;
+  return <LegalPage path="/refund-policy" title="Refund & Return Policy" updated="1 December 2026" intro="We want you and your customers to be happy with every order. Here is exactly when and how refunds and returns work." sections={sections} />;
 }

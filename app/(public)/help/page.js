@@ -3,6 +3,7 @@ import Section from "@/components/marketing/Section";
 import FaqList from "@/components/marketing/FaqList";
 import { ContactBlock } from "@/components/marketing/Blocks";
 import { faqs } from "@/lib/content";
+import JsonLd, { breadcrumbLd, faqLd } from "@/components/seo/JsonLd";
 
 export const metadata = {
   title: "Help & FAQ",
@@ -12,6 +13,7 @@ export const metadata = {
 export default function HelpPage() {
   return (
     <>
+      <JsonLd data={[faqLd(faqs), breadcrumbLd([{ name: "Help & FAQ", path: "/help" }])]} />
       <Section
         titleAs="h1"
         eyebrow="Help centre"
