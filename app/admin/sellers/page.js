@@ -1,13 +1,13 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import Form from "next/form";
-import { AdminHeader, EmptyState, one } from "@/components/admin/AdminUI";
+import { AdminHeader, EmptyState, one, FilterTabs, withQuery } from "@/components/admin/AdminUI";
 import UsersTabs from "@/components/admin/UsersTabs";
 import InlineAction from "@/components/admin/InlineAction";
 import { buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
-import { listSellers } from "@/lib/admin/sellers";
+import { SELLER_FILTERS, countSellersByFilter, listSellers } from "@/lib/admin/sellers";
 import { formatDate } from "@/lib/format";
 import { setSellerActiveAction } from "./actions";
 
@@ -26,7 +26,9 @@ async function Sellers({ searchParams }) {
   await requireAdmin();
   const sp = await searchParams;
   const q = one(sp.q) ?? "";
-  const items = await listSellers({ q });
+  const filter = SELLER_FILTERS[one(sp.v)] ? one(sp.v) : undefined;
+  const [items, counts] = await Promise.all([listSellers({ q, filter }), countSellersByFilter()]);
+  const all = Object.values(counts).reduce((a, b) => a + b, 0);
 
   return (
     <>
@@ -39,7 +41,18 @@ async function Sellers({ searchParams }) {
           Search
         </button>
       </Form>
-      <p className="text-sm text-muted">{items.length} {items.length === 1 ? "seller" : "sellers"}</p>
+      <FilterTabs
+        label="Verification"
+        tabs={[
+          { href: withQuery("/admin/sellers", { q: q || undefined }), label: `All (${all})`, active: !filter },
+          ...Object.entries(SELLER_FILTERS).map(([k, f]) => ({
+            href: withQuery("/admin/sellers", { q: q || undefined, v: k }),
+            label: `${f.label} (${counts[k]})`,
+            active: filter === k,
+          })),
+        ]}
+      />
+      <p className="mt-3 text-sm text-muted">{items.length} {items.length === 1 ? "seller" : "sellers"}</p>
       {items.length === 0 ? (
         <div className="mt-3">
           <EmptyState>No sellers yet. They sign up on the Create account page by choosing “Seller”.</EmptyState>
