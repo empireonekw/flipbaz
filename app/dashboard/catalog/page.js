@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import Link from "next/link";
+import Pager from "@/components/ui/Pager";
 import SellerProductCard from "@/components/catalog/SellerProductCard";
 import SellerCatalogFilters from "@/components/catalog/SellerCatalogFilters";
 import LockedCatalog from "@/components/catalog/LockedCatalog";
@@ -77,23 +78,12 @@ async function Results({ searchParams }) {
       )}
 
       {result.pages > 1 && (
-        <nav aria-label="Pagination" className="mt-8 flex items-center justify-between text-sm">
-          <span className="text-muted">
-            Page {result.page} of {result.pages}
-          </span>
-          <span className="flex gap-2">
-            {result.page > 1 && (
-              <Link href={pageHref({ ...current, sort: result.sort, page: result.page - 1 })} className={pagerLink}>
-                Previous
-              </Link>
-            )}
-            {result.page < result.pages && (
-              <Link href={pageHref({ ...current, sort: result.sort, page: result.page + 1 })} className={pagerLink}>
-                Next
-              </Link>
-            )}
-          </span>
-        </nav>
+        <>
+          <p className="mt-8 text-center text-sm text-muted">
+            Page {result.page} of {result.pages} · {result.total.toLocaleString("en-US")} products
+          </p>
+          <Pager page={result.page} pages={result.pages} hrefFor={(n) => pageHref({ ...current, sort: result.sort, page: n })} className="mt-3" />
+        </>
       )}
     </>
   );

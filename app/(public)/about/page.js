@@ -1,3 +1,4 @@
+import JsonLd, { breadcrumbLd } from "@/components/seo/JsonLd";
 import Link from "next/link";
 import Section from "@/components/marketing/Section";
 import { siteConfig, whatsappDisplay, whatsappLink } from "@/lib/config";
@@ -19,6 +20,7 @@ export default function AboutPage() {
   const b = siteConfig.business;
   return (
     <>
+      <JsonLd data={breadcrumbLd([{ name: "About us", path: "/about" }])} />
       <Section titleAs="h1" eyebrow="About us" title="We stock the products. You run the store." intro={`${b.legalName} helps people across Pakistan run online stores without buying stock. Our members list our products, and when they make a sale, we prepare the item, check it and ship it straight to their customer.`}>
         <div className="mx-auto max-w-3xl space-y-5 text-pretty leading-relaxed text-muted">
           <p>

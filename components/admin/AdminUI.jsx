@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Pager from "@/components/ui/Pager";
 
 /**
  * Small presentational building blocks shared by admin pages (server-safe).
@@ -50,23 +51,7 @@ export function FilterTabs({ label, tabs }) {
  * @param {{ page: number, pages: number, hrefFor: (n: number) => string }} props
  */
 export function Pagination({ page, pages, hrefFor }) {
-  if (pages <= 1) return null;
-  return (
-    <nav aria-label="Pagination" className="mt-6 flex flex-wrap justify-center gap-2">
-      {Array.from({ length: pages }, (_, i) => i + 1).map((n) => (
-        <Link
-          key={n}
-          href={hrefFor(n)}
-          aria-current={n === page ? "page" : undefined}
-          className={`flex h-10 min-w-10 items-center justify-center rounded-xl border px-3 text-sm font-semibold ${
-            n === page ? "border-ink bg-ink text-page" : "border-line bg-surface"
-          }`}
-        >
-          {n}
-        </Link>
-      ))}
-    </nav>
-  );
+  return <Pager page={page} pages={pages} hrefFor={hrefFor} className="mt-6" />;
 }
 
 /** Empty-state box. */

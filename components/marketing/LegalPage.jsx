@@ -1,3 +1,4 @@
+import JsonLd, { breadcrumbLd } from "@/components/seo/JsonLd";
 import Link from "next/link";
 import { siteConfig, whatsappDisplay, whatsappLink } from "@/lib/config";
 
@@ -23,10 +24,11 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g
  * @param {string} [props.intro]
  * @param {{ heading: string, body: (string | { list: string[] } | { table: { head: string[], rows: string[][] } })[] }[]} props.sections
  */
-export default function LegalPage({ title, updated, intro, sections }) {
+export default function LegalPage({ title, updated, intro, sections, path }) {
   const b = siteConfig.business;
   return (
     <article className="mx-auto max-w-3xl px-4 py-12 sm:px-6 lg:py-16">
+      {path && <JsonLd data={breadcrumbLd([{ name: title, path }])} />}
       <h1 className="text-3xl font-display font-normal tracking-tight sm:text-4xl">{title}</h1>
       <p className="mt-2 text-sm text-muted">Last updated: {updated}</p>
       {intro && <p className="mt-6 text-pretty text-lg leading-relaxed text-muted">{intro}</p>}

@@ -76,5 +76,5 @@ export default function ShippingPolicyPage() {
       ],
     },
   ];
-  return <LegalPage title="Shipping & Delivery Policy" updated="1 December 2026" intro="How and when orders reach your customers, in Pakistan and abroad." sections={sections} />;
+  return <LegalPage path="/shipping-policy" title="Shipping & Delivery Policy" updated="1 December 2026" intro="How and when orders reach your customers, in Pakistan and abroad." sections={sections} />;
 }

@@ -98,6 +98,17 @@
 body {
   background: var(--page);
   color: var(--ink);
+  /* Long words, codes and links wrap instead of pushing past the screen edge. */
+  overflow-wrap: break-word;
+}
+
+/*
+ * Safety net: nothing may make the whole page scroll sideways. `clip` (unlike
+ * `hidden`) doesn't create a scroll container, so sticky headers keep working.
+ */
+html,
+body {
+  overflow-x: clip;
 }
 
 /*

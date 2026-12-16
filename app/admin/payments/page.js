@@ -7,6 +7,9 @@ import { Payment } from "@/lib/models";
 import { PAYMENT_METHOD_LABELS, PAYMENT_STATUSES } from "@/lib/models/constants";
 import { serialize } from "@/lib/serialize";
 import { formatDateTime, formatPKR } from "@/lib/format";
+import Pager from "@/components/ui/Pager";
+
+const PER_PAGE = 25;
 
 export const metadata = { title: "Payments" };
 
@@ -21,12 +24,14 @@ async function PaymentsQueue({ searchParams }) {
   await requireAdmin();
   const sp = await searchParams;
   const status = PAYMENT_STATUSES.includes(one(sp.status)) ? one(sp.status) : "PENDING";
+  const page = Math.max(1, Math.floor(Number(one(sp.page))) || 1);
 
   await connectDB();
   const [payments, counts] = await Promise.all([
     Payment.find({ status })
       .sort({ createdAt: status === "PENDING" ? 1 : -1 })
-      .limit(100)
+      .skip((page - 1) * PER_PAGE)
+      .limit(PER_PAGE)
       .populate("user", "name email phone whatsapp city")
       .populate("membership", "planSnapshot")
       .populate("order", "orderNumber total")
@@ -35,6 +40,7 @@ async function PaymentsQueue({ searchParams }) {
   ]);
   const count = Object.fromEntries(counts.map((c) => [c._id, c.n]));
   const list = serialize(payments);
+  const pages = Math.ceil((count[status] ?? 0) / PER_PAGE);
 
   return (
     <>
@@ -123,6 +129,9 @@ async function PaymentsQueue({ searchParams }) {
             </li>
           ))}
         </ul>
+      )}
+      {pages > 1 && (
+        <Pager page={Math.min(page, pages)} pages={pages} hrefFor={(n) => `/admin/payments?status=${status}&page=${n}`} className="mt-6" />
       )}
     </>
   );

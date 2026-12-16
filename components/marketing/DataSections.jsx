@@ -9,6 +9,7 @@ import { getActivePlans, getPreviewProducts } from "@/lib/catalog";
 import { getCurrentUser } from "@/lib/auth/dal";
 import { getMemberAccess } from "@/lib/membership";
 import { logError } from "@/lib/security/log";
+import JsonLd, { membershipLd } from "@/components/seo/JsonLd";
 
 /**
  * Database-backed sections. They render at request time behind <Suspense>,
@@ -134,7 +135,12 @@ export async function PricingPlans() {
     logError("pricingplans", err);
     return <Unavailable what="our plans" />;
   }
-  return <PlanCards plans={plans} signedIn={Boolean(user)} />;
+  return (
+    <>
+      <JsonLd data={membershipLd(plans)} />
+      <PlanCards plans={plans} signedIn={Boolean(user)} />
+    </>
+  );
 }
 
 /** Skeleton grid used as a Suspense fallback. */

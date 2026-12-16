@@ -48,5 +48,5 @@ const sections = [
 ];
 
 export default function CancellationPolicyPage() {
-  return <LegalPage title="Cancellation Policy" updated="1 December 2026" intro="When and how memberships and orders can be cancelled." sections={sections} />;
+  return <LegalPage path="/cancellation-policy" title="Cancellation Policy" updated="1 December 2026" intro="When and how memberships and orders can be cancelled." sections={sections} />;
 }

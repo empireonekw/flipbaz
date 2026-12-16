@@ -16,7 +16,7 @@ export default function ProductCard({ product, isMember = false, state = "GUEST"
   const url = href ?? `/catalog/${product.slug}`;
   const src = product.images?.[0];
   return (
-    <article className="group relative flex flex-col">
+    <article className="group relative flex min-w-0 flex-col">
       <Link href={url} tabIndex={-1} aria-hidden="true" className="relative block overflow-hidden rounded-2xl border border-line bg-white p-3 transition-shadow group-hover:shadow-md dark:bg-surface">
         <span className="relative block aspect-square overflow-hidden rounded-lg bg-[#f6f0e3]">
           {src ? (
@@ -43,16 +43,18 @@ export default function ProductCard({ product, isMember = false, state = "GUEST"
       </Link>
       {action && <div className="absolute right-5 top-5">{action}</div>}
 
-      <h3 className="mt-3 line-clamp-2 min-h-[2.75em] text-[15px] leading-snug text-ink">
+      <h3 className="mt-3 line-clamp-2 min-h-[2.75em] text-[15px] leading-snug text-ink [overflow-wrap:anywhere]">
         <Link href={url} className="underline-offset-2 hover:underline">
           {product.title}
         </Link>
       </h3>
       <div className="mt-2">
         {isMember && product.costPrice != null ? (
-          <p>
-            <span className="text-lg font-semibold tabular-nums"><Money pkr={product.costPrice} /></span>
-            <span className="text-sm text-muted"> / unit</span>
+          <p className="flex flex-wrap items-baseline gap-x-1">
+            <span className="whitespace-nowrap text-base font-semibold tabular-nums sm:text-lg">
+              <Money pkr={product.costPrice} />
+            </span>
+            <span className="text-sm text-muted">/ unit</span>
           </p>
         ) : (
           <PriceLock state={state} compact />
