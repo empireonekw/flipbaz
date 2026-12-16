@@ -1,0 +1,145 @@
+"use client";
+
+import { useRouter } from "next/navigation";
+import { startTransition, useActionState, useRef, useState } from "react";
+import Field from "@/components/ui/Field";
+import Alert from "@/components/ui/Alert";
+import { buttonClass } from "@/components/ui/Button";
+import { useHydrated } from "@/components/ui/useHydrated";
+import { fetchSellerPhotosAction, importSellerSheetAction } from "./actions";
+
+/**
+ * Import a supplier sheet for one seller, then download the photos.
+ * @param {{ sellerId: string, categories: { _id: string, name: string }[], waiting: number, rate: number }} props
+ */
+export default function SellerImportForm({ sellerId, categories, waiting, rate }) {
+  const router = useRouter();
+  const [state, formAction, isPending] = useActionState(importSellerSheetAction, {});
+  const hydrated = useHydrated();
+  const v = state.values ?? {};
+  const r = state.result;
+  const [categoryId, setCategoryId] = useState(v.categoryId ?? "");
+  const [photo, setPhoto] = useState(null); // { done, total, saved, failed, running }
+  const stop = useRef(false);
+
+  function submit(e) {
+    e.preventDefault();
+    const fd = new FormData(e.currentTarget);
+    startTransition(() => formAction(fd));
+  }
+
+  async function fetchPhotos(total) {
+    stop.current = false;
+    let done = 0;
+    let saved = 0;
+    let failed = 0;
+    setPhoto({ done, total, saved, failed, running: true });
+    try {
+      while (!stop.current) {
+        const res = await fetchSellerPhotosAction(sellerId);
+        if (res.error) {
+          setPhoto((p) => ({ ...p, running: false, error: res.error }));
+          return router.refresh();
+        }
+        done += res.processed;
+        saved += res.saved;
+        failed += res.failed;
+        setPhoto({ done, total: Math.max(total, done + res.remaining), saved, failed, running: true });
+        if (!res.remaining || !res.processed) break;
+      }
+    } catch {
+      setPhoto((p) => ({ ...p, error: "Connection dropped. Press the button again to continue." }));
+    }
+    setPhoto((p) => ({ ...p, running: false }));
+    router.refresh();
+  }
+
+  const queued = photo?.running ? photo.total - photo.done : waiting;
+  const pct = photo?.total ? Math.round((photo.done / photo.total) * 100) : 0;
+
+  return (
+    <div className="space-y-6">
+      {state.error && <Alert tone="error">{state.error}</Alert>}
+      {r && (
+        <Alert tone="success">
+          <p className="font-semibold">
+            Imported: {r.added} new, {r.updated} updated{r.skipped ? `, ${r.skipped} skipped` : ""}.
+            {v.currency === "USD" ? ` Dollar rate used: Rs ${r.rate}.` : ""}
+          </p>
+          {r.photosQueued > 0 && <p className="mt-1">New products stay hidden until their photos download. Press “Fetch photos” below.</p>}
+          {r.problems.length > 0 && (
+            <ul className="mt-2 list-disc space-y-0.5 pl-5 text-xs">
+              {r.problems.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
+            </ul>
+          )}
+        </Alert>
+      )}
+
+      {(queued > 0 || photo) && (
+        <section className="rounded-2xl border border-plum-200 bg-plum-50/60 p-4 dark:border-plum-800 dark:bg-plum-950/40" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-3 text-sm">
+            <p>
+              {photo?.running
+                ? `Downloading photos… ${photo.done} of ${photo.total} products (${photo.saved} photos saved${photo.failed ? `, ${photo.failed} failed` : ""})`
+                : photo
+                  ? `Done: ${photo.saved} photos saved${photo.failed ? `, ${photo.failed} failed` : ""}.${photo.error ? ` ${photo.error}` : ""}`
+                  : `${queued} product${queued === 1 ? " has" : "s have"} photos waiting to download.`}
+            </p>
+            {photo?.running ? (
+              <button type="button" onClick={() => (stop.current = true)} className="h-10 rounded-xl border border-line bg-surface px-4 text-sm font-semibold hover:bg-surface-2">
+                Stop
+              </button>
+            ) : (
+              queued > 0 && (
+                <button type="button" onClick={() => fetchPhotos(queued)} className="h-10 rounded-xl bg-plum-900 px-4 text-sm font-semibold text-white hover:bg-plum-800 dark:bg-plum-300 dark:text-plum-950">
+                  Fetch photos
+                </button>
+              )
+            )}
+          </div>
+          {photo && (
+            <div className="mt-3 h-2 overflow-hidden rounded-full bg-plum-100 dark:bg-plum-900" role="progressbar" aria-valuenow={pct} aria-valuemin={0} aria-valuemax={100} aria-label="Photo download progress">
+              <div className="h-full rounded-full bg-plum-700 transition-[width] dark:bg-plum-300" style={{ width: `${pct}%` }} />
+            </div>
+          )}
+        </section>
+      )}
+
+      <form onSubmit={submit} method="post" className="space-y-5" noValidate>
+        <input type="hidden" name="sellerId" value={sellerId} />
+        <Field label="Excel or CSV file" name="file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hint="The first sheet is read. Max 5 MB." />
+        <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-muted">
+          <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
+        </div>
+        <Field label="Google Sheets link" name="sheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" defaultValue={v.sheet ?? ""} hint='Shared as "Anyone with the link". Used only when no file is chosen.' />
+
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <Field as="select" label="Prices in the sheet are in" name="currency" defaultValue={v.currency ?? "USD"} hint={`Dollars become rupees at Rs ${rate} per $1 (set in Instagram Dropshipping).`}>
+            <option value="USD">US dollars ($)</option>
+            <option value="PKR">Pakistani rupees (Rs)</option>
+          </Field>
+          <Field label="Add to the price, %" name="markup" inputMode="decimal" defaultValue={v.markup ?? "15"} hint="What buyers pay = sheet price + this %." />
+          <Field label="Suggested selling price, % above" name="retail" inputMode="decimal" defaultValue={v.retail ?? "30"} hint="Shown to buyers as the price to sell at." />
+          <Field label="Days to dispatch" name="days" inputMode="numeric" defaultValue={v.days ?? "5"} />
+          <Field as="select" label="Category" name="categoryId" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+            <option value="">New category…</option>
+            {categories.map((c) => (
+              <option key={c._id} value={c._id}>
+                {c.name}
+              </option>
+            ))}
+          </Field>
+          {!categoryId && <Field label="New category name" name="newCategory" defaultValue={v.newCategory ?? "Rugs"} />}
+        </div>
+
+        <div className="border-t border-line pt-5">
+          <button type="submit" disabled={!hydrated || isPending} className={buttonClass({ size: "lg" })}>
+            {isPending ? "Importing…" : "Import products"}
+          </button>
+        </div>
+      </form>
+    </div>
+  );
+}

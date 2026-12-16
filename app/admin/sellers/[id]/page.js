@@ -52,7 +52,15 @@ async function Review({ params }) {
 
   return (
     <>
-      <AdminHeader title={s.storeName || s.name} description={`${s.name} · ${s.email} · ${s.phone}${s.city ? ` · ${s.city}` : ""}`} />
+      <AdminHeader
+        title={s.storeName || s.name}
+        description={`${s.name} · ${s.email} · ${s.phone}${s.city ? ` · ${s.city}` : ""}`}
+        action={
+          <Link href={`/admin/sellers/${s._id}/import`} className="inline-flex h-10 items-center rounded-xl bg-plum-900 px-4 text-sm font-semibold text-white hover:bg-plum-800 dark:bg-plum-300 dark:text-plum-950">
+            Import products
+          </Link>
+        }
+      />
       <Alert tone={status === "PENDING" ? "info" : status === "REJECTED" ? "error" : "success"} className="mb-5">
         {STATUS_TEXT[status]}
         {v.reviewedAt && status !== "PENDING" ? ` Reviewed ${formatDateTime(v.reviewedAt)}${v.reviewedBy?.name ? ` by ${v.reviewedBy.name}` : ""}.` : ""}
