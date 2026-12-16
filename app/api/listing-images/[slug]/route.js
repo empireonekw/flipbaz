@@ -1,12 +1,16 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
-import { zipSync } from "fflate";
+import { strToU8, zipSync } from "fflate";
 import { connectDB } from "@/lib/db";
 import { LIVE_PRODUCT, Product } from "@/lib/models";
 import { getMemberAccess } from "@/lib/membership";
 import { LIMITS } from "@/lib/security/config";
 import { hit } from "@/lib/security/limiter";
 import { parseUploadUrl, readUpload } from "@/lib/storage";
+import { buildListingText } from "@/lib/listing";
+import { DEFAULT_SHIPPING_FEE, estimateProfit } from "@/lib/pricing";
+import { formatPKR } from "@/lib/format";
+import { siteConfig } from "@/lib/config";
 
 /** Max total zip size we'll build in memory (25 MB). */
 const MAX_TOTAL_BYTES = 25 * 1024 * 1024;
@@ -47,9 +51,74 @@ async function loadImage(url) {
   return null;
 }
 
+/** Everything about the product, for the member's own records. */
+function detailsText(p, photoNames) {
+  const profit = estimateProfit(p);
+  const rows = [
+    ["Title", p.title],
+    ["SKU", p.sku],
+    ["Category", p.category?.name],
+    ["Your price (what you pay Flip Baz)", p.costPrice != null ? `${formatPKR(p.costPrice)} per unit` : ""],
+    ["Suggested selling price", p.suggestedRetailPrice != null ? formatPKR(p.suggestedRetailPrice) : ""],
+    ["Estimated profit", `${formatPKR(profit)} per unit (after ${formatPKR(DEFAULT_SHIPPING_FEE)} shipping in Pakistan)`],
+    ["Sizes", p.sizes?.join(", ")],
+    ["Colours", p.colors?.join(", ")],
+    ["Material", p.material],
+    ["Dimensions", p.dimensions],
+    ["Weight", p.weightKg ? `${p.weightKg} kg` : ""],
+    ["Ships in", p.processingDays ? `${p.processingDays}–${p.processingDays + 2} working days` : ""],
+    ["Product page", new URL(`/dashboard/catalog/${p.slug}`, siteConfig.url).toString()],
+  ].filter(([, v]) => v);
+  const width = Math.max(...rows.map(([k]) => k.length));
+  return [
+    p.title,
+    "=".repeat(Math.min(60, p.title.length)),
+    "",
+    ...rows.map(([k, v]) => `${k.padEnd(width)}  ${v}`),
+    "",
+    "Description",
+    "-----------",
+    p.description,
+    "",
+    `Photos (${photoNames.length})`,
+    "------",
+    ...photoNames,
+    "",
+    "listing.txt has ready-to-paste text for your store (no Flip Baz prices).",
+  ].join("\n");
+}
+
+/** One-row CSV with the same details (for spreadsheets / bulk uploads). */
+function detailsCsv(p, photoNames) {
+  const cell = (v) => {
+    const s = v == null ? "" : String(v);
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
+  const head = ["Title", "SKU", "Category", "Description", "Your price (PKR)", "Suggested price (PKR)", "Estimated profit (PKR)", "Sizes", "Colours", "Material", "Dimensions", "Weight (kg)", "Ships in (days)", "Photos"];
+  const row = [
+    p.title,
+    p.sku,
+    p.category?.name,
+    p.description,
+    p.costPrice,
+    p.suggestedRetailPrice,
+    estimateProfit(p),
+    p.sizes?.join(" | "),
+    p.colors?.join(" | "),
+    p.material,
+    p.dimensions,
+    p.weightKg,
+    p.processingDays,
+    photoNames.join(" | "),
+  ];
+  return `${head.map(cell).join(",")}\n${row.map(cell).join(",")}\n`;
+}
+
 /**
  * GET /api/listing-images/[slug]
- * Zip of a product's listing photos. Active members and admins only.
+ * Listing pack: the product's photos plus listing.txt (ready to paste),
+ * product-details.txt and product.csv (all details, incl. prices). Active
+ * members and admins only.
  */
 export async function GET(request, { params }) {
   const { slug } = await params;
@@ -73,28 +142,41 @@ export async function GET(request, { params }) {
   }
 
   await connectDB();
-  const product = await Product.findOne({ slug, ...LIVE_PRODUCT }).select("slug images").lean();
+  const product = await Product.findOne({ slug, ...LIVE_PRODUCT })
+    .select("slug images title description sku sizes colors material dimensions weightKg processingDays costPrice suggestedRetailPrice category")
+    .populate("category", "name")
+    .lean();
   if (!product) return Response.json({ error: "Product not found." }, { status: 404 });
 
   const images = await Promise.all((product.images ?? []).map(loadImage));
 
   const files = {};
+  const photoNames = [];
   let total = 0;
   images.forEach((img, i) => {
     if (!img || total + img.bytes.length > MAX_TOTAL_BYTES) return;
     total += img.bytes.length;
-    files[`${product.slug}-${i + 1}${img.ext}`] = img.bytes;
+    const name = `${product.slug}-${i + 1}${img.ext}`;
+    files[name] = img.bytes;
+    photoNames.push(name);
   });
-  if (!Object.keys(files).length) {
+  if (!photoNames.length) {
     return Response.json({ error: "This product has no images yet." }, { status: 404 });
   }
+
+  // Text files next to the photos (UTF-8 with BOM and Windows line endings, so
+  // Notepad and Excel show them correctly).
+  const text = (s) => strToU8(`\uFEFF${s.replace(/\r?\n/g, "\r\n")}`);
+  files["listing.txt"] = text(buildListingText(product));
+  files["product-details.txt"] = text(detailsText(product, photoNames));
+  files["product.csv"] = text(detailsCsv(product, photoNames));
 
   // Photos are already compressed, so store them without re-compressing.
   const zip = zipSync(files, { level: 0 });
   return new Response(zip, {
     headers: {
       "Content-Type": "application/zip",
-      "Content-Disposition": `attachment; filename="${product.slug}-images.zip"`,
+      "Content-Disposition": `attachment; filename="${product.slug}-listing-pack.zip"`,
       "Cache-Control": "private, no-store",
     },
   });

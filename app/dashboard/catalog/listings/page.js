@@ -30,7 +30,7 @@ function MemberActions({ p }) {
       <CopyListingButton compact text={buildListingText(p)} />
       <a href={`/api/listing-images/${p.slug}`} download className={small}>
         <ShellIcon name="download" className="h-3.5 w-3.5" />
-        Images<span className="sr-only"> for {p.title}</span>
+        Listing pack<span className="sr-only"> for {p.title}</span>
       </a>
       <Link
         href={`/dashboard/orders/new?product=${p.slug}`}
