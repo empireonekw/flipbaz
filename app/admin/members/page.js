@@ -11,7 +11,7 @@ import { formatDate } from "@/lib/format";
 
 export const metadata = { title: "Buyers · Admin" };
 
-const stateLabel = { ACTIVE: "Active", PENDING: "Pending", EXPIRED: "Expired", NONE: "No plan" };
+const stateLabel = { ACTIVE: "Paid (active)", PENDING: "Payment pending", EXPIRED: "Expired", NONE: "Not paid" };
 const stateCls = {
   ACTIVE: "bg-brand-100 text-brand-800 dark:bg-brand-950 dark:text-brand-300",
   PENDING: "bg-accent-100 text-accent-800 dark:bg-accent-900/40 dark:text-accent-200",
