@@ -6,13 +6,13 @@ import Field from "@/components/ui/Field";
 import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import { useHydrated } from "@/components/ui/useHydrated";
-import { fetchSellerPhotosAction, importSellerSheetAction } from "./actions";
+import { fetchSellerPhotosAction, importSellerSheetAction, retrySellerPhotosAction } from "./actions";
 
 /**
  * Import a supplier sheet for one seller, then download the photos.
- * @param {{ sellerId: string, categories: { _id: string, name: string }[], waiting: number, rate: number }} props
+ * @param {{ sellerId: string, categories: { _id: string, name: string }[], waiting: number, failed: number, reasons: { reason: string, n: number }[], rate: number }} props
  */
-export default function SellerImportForm({ sellerId, categories, waiting, rate }) {
+export default function SellerImportForm({ sellerId, categories, waiting, failed = 0, reasons = [], rate }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(importSellerSheetAction, {});
   const hydrated = useHydrated();
@@ -55,6 +55,17 @@ export default function SellerImportForm({ sellerId, categories, waiting, rate }
   }
 
   const queued = photo?.running ? photo.total - photo.done : waiting;
+  const [retrying, setRetrying] = useState(false);
+
+  /** Re-queue failed/missing photos, then start downloading right away. */
+  async function retry() {
+    setRetrying(true);
+    const res = await retrySellerPhotosAction(sellerId);
+    setRetrying(false);
+    if (res.error) return setPhoto({ done: 0, total: 0, saved: 0, failed: 0, running: false, error: res.error });
+    if (res.queued) await fetchPhotos(res.queued + waiting);
+    else router.refresh();
+  }
   const pct = photo?.total ? Math.round((photo.done / photo.total) * 100) : 0;
 
   return (
@@ -75,6 +86,27 @@ export default function SellerImportForm({ sellerId, categories, waiting, rate }
             </ul>
           )}
         </Alert>
+      )}
+
+      {failed > 0 && !photo?.running && (
+        <section className="rounded-2xl border border-red-200 bg-red-50/60 p-4 text-sm dark:border-red-900/60 dark:bg-red-950/30" aria-live="polite">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <p className="font-semibold">
+                {failed} product{failed === 1 ? " is" : "s are"} missing photos.
+              </p>
+              {reasons.map((r) => (
+                <p key={r.reason} className="text-muted">
+                  {r.n} × {r.reason}
+                </p>
+              ))}
+              <p className="text-muted">Big photos are now shrunk automatically, so most of these work on a retry.</p>
+            </div>
+            <button type="button" onClick={retry} disabled={retrying} className="h-10 rounded-xl bg-plum-900 px-4 text-sm font-semibold text-white hover:bg-plum-800 disabled:opacity-50 dark:bg-plum-300 dark:text-plum-950">
+              {retrying ? "Queuing…" : "Retry failed photos"}
+            </button>
+          </div>
+        </section>
       )}
 
       {(queued > 0 || photo) && (
