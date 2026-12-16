@@ -24,9 +24,9 @@ async function postChatImage(file, caption, conversationId) {
  * Buyer support chat: floating bubble + panel, live over Socket.IO.
  * Opens automatically when the URL has ?chat=open (used by "Support replied"
  * updates).
- * @param {{ firstName: string }} props
+ * @param {{ firstName: string, role?: "BUYER"|"SELLER" }} props
  */
-export default function ChatWidget({ firstName }) {
+export default function ChatWidget({ firstName, role = "BUYER" }) {
   const openFromUrl = useSearchParams().get("chat") === "open";
   const [open, setOpen] = useState(openFromUrl);
   const [connected, setConnected] = useState(false);
@@ -128,7 +128,7 @@ export default function ChatWidget({ firstName }) {
 
   async function send(body) {
     setError("");
-    if (!(await ensureRole("BUYER"))) {
+    if (!(await ensureRole(role))) {
       setError("This browser is signed in to a different account now. Reload the page to continue.");
       throw new Error("wrong account");
     }
@@ -143,7 +143,7 @@ export default function ChatWidget({ firstName }) {
 
   async function sendImage(file, caption) {
     setError("");
-    if (!(await ensureRole("BUYER"))) {
+    if (!(await ensureRole(role))) {
       setError("This browser is signed in to a different account now. Reload the page to continue.");
       throw new Error("wrong account");
     }
@@ -188,7 +188,7 @@ export default function ChatWidget({ firstName }) {
 
           <ChatThread
             messages={messages}
-            mine="BUYER"
+            mine={role}
             typing={typing}
             hasMore={hasMore}
             onLoadOlder={loadOlder}

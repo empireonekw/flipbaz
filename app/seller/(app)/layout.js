@@ -5,6 +5,7 @@ import SidebarNav, { SidebarNavFallback } from "@/components/dashboard/shell/Sid
 import SidebarUser from "@/components/dashboard/shell/SidebarUser";
 import MobileShell from "@/components/dashboard/shell/MobileShell";
 import LiveRefresh from "@/components/dashboard/shell/LiveRefresh";
+import ChatWidgetLoader from "@/components/chat/ChatWidgetLoader";
 
 const UserFallback = () => <div className="h-24 animate-pulse rounded-xl bg-ink/5" aria-hidden="true" />;
 
@@ -40,6 +41,9 @@ export default function SellerLayout({ children }) {
           {children}
         </main>
       </div>
+      <Suspense fallback={null}>
+        <ChatWidgetLoader />
+      </Suspense>
       <LiveRefresh />
     </div>
   );
