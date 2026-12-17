@@ -234,3 +234,29 @@ body {
     animation: none !important;
   }
 }
+
+/*
+ * Loading feedback (see lib/top-line.js): the line at the top of the page, and the
+ * clicked button or link, which stays pressed in and locked until its data shows.
+ */
+#top-line {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 100;
+  height: 3px;
+  background: var(--color-brand-500);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.dark #top-line {
+  background: var(--color-brand-400);
+}
+#top-line[hidden] {
+  display: none;
+}
+[data-busy] {
+  opacity: 0.6;
+  scale: 0.97;
+  cursor: progress;
+  pointer-events: none;
+}

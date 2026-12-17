@@ -54,7 +54,11 @@ export default function RootLayout({ children }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className="flex min-h-full flex-col font-sans">{children}</body>
+      <body className="flex min-h-full flex-col font-sans">
+        {/* Loading line, moved by lib/top-line.js. */}
+        <div id="top-line" role="progressbar" aria-label="Loading" hidden suppressHydrationWarning />
+        {children}
+      </body>
     </html>
   );
 }
