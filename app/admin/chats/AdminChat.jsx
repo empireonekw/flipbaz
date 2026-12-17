@@ -6,6 +6,8 @@ import ChatThread from "@/components/chat/ChatThread";
 import ChatComposer from "@/components/chat/ChatComposer";
 import { inputClass } from "@/components/ui/Field";
 import { ensureRole, getSocket, request } from "@/lib/socket-client";
+import ReplyInChat from "@/app/admin/messages/ReplyInChat";
+import { whatsappLinkTo } from "@/lib/config";
 
 const ago = (iso) => {
   if (!iso) return "";
@@ -33,10 +35,11 @@ async function postChatImage(file, caption, conversationId) {
  * Admin support inbox: conversation list + live thread.
  * @param {{ initial: Object[] }} props  conversations rendered on the server
  */
-export default function AdminChat({ initial }) {
+export default function AdminChat({ initial, forms = [], formsUnread = 0 }) {
   const [convs, setConvs] = useState(initial);
   const [activeId, setActiveId] = useState(null);
   const [tab, setTab] = useState("BUYER");
+  const [formId, setFormId] = useState(null);
   const [messages, setMessages] = useState([]);
   const [hasMore, setHasMore] = useState(false);
   const [typing, setTyping] = useState({});
@@ -166,6 +169,7 @@ export default function AdminChat({ initial }) {
   const kindOf = (c) => (c.kind === "SELLER" ? "SELLER" : "BUYER");
   const unreadFor = (k) => convs.filter((c) => kindOf(c) === k).reduce((n, c) => n + (c.adminUnread || 0), 0);
   const shown = convs.filter((c) => kindOf(c) === tab);
+  const form = forms.find((f) => f._id === formId);
 
   return (
     <div className="grid h-[calc(100dvh-14rem)] min-h-[28rem] grid-cols-1 overflow-hidden rounded-[var(--radius-card)] border border-line bg-surface md:grid-cols-[minmax(0,18rem)_minmax(0,1fr)] xl:grid-cols-[20rem_minmax(0,1fr)]">
@@ -176,12 +180,13 @@ export default function AdminChat({ initial }) {
           </label>
           <input id="chat-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={tab === "SELLER" ? "Search sellers…" : "Search buyers…"} className={inputClass} />
         </form>
-        <div role="tablist" aria-label="Who the chat is with" className="grid grid-cols-2 gap-1 border-b border-line p-2">
+        <div role="tablist" aria-label="Who the chat is with" className="grid grid-cols-3 gap-1 border-b border-line p-2">
           {[
             ["BUYER", "Buyers"],
             ["SELLER", "Sellers"],
+            ["FORM", "Contact"],
           ].map(([k, label]) => {
-            const n = unreadFor(k);
+            const n = k === "FORM" ? formsUnread : unreadFor(k);
             return (
               <button
                 key={k}
@@ -189,7 +194,7 @@ export default function AdminChat({ initial }) {
                 role="tab"
                 aria-selected={tab === k}
                 onClick={() => setTab(k)}
-                className={`flex items-center justify-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-semibold ${tab === k ? "bg-ink text-page" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
+                className={`flex items-center justify-center gap-1 rounded-lg px-1.5 py-1.5 text-[13px] font-semibold ${tab === k ? "bg-ink text-page" : "text-muted hover:bg-surface-2 hover:text-ink"}`}
               >
                 {label}
                 {n > 0 && <span className="rounded-full bg-accent-500 px-1.5 text-[11px] leading-5 text-white">{n}</span>}
@@ -201,7 +206,36 @@ export default function AdminChat({ initial }) {
           <span className={`h-2 w-2 rounded-full ${connected ? "bg-emerald-500" : "bg-stone-400"}`} aria-hidden="true" />
           {connected ? "Live" : "Connecting…"}
         </p>
-        {shown.length === 0 ? (
+        {tab === "FORM" ? (
+          forms.length === 0 ? (
+            <p className="p-6 text-center text-sm text-muted">No contact form messages.</p>
+          ) : (
+            <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
+              {forms.map((f) => (
+                <li key={f._id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setFormId(f._id);
+                      setActiveId(null);
+                    }}
+                    aria-current={f._id === formId ? "true" : undefined}
+                    className={`block w-full px-4 py-3 text-left hover:bg-surface-2 ${f._id === formId ? "bg-surface-2" : ""}`}
+                  >
+                    <span className="flex items-center justify-between gap-2">
+                      <span className={`truncate text-sm ${f.read ? "font-medium" : "font-bold text-ink"}`}>{f.name}</span>
+                      <span className="shrink-0 text-xs text-muted">{ago(f.createdAt)}</span>
+                    </span>
+                    <span className="mt-0.5 flex items-center justify-between gap-2">
+                      <span className={`truncate text-xs ${f.read ? "text-muted" : "font-medium text-ink"}`}>{f.message}</span>
+                      <span className="shrink-0 rounded-full bg-surface-2 px-1.5 text-[10px] font-semibold text-muted">{f.who === "seller" ? "Seller" : f.who === "buyer" ? "Buyer" : "Visitor"}</span>
+                    </span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )
+        ) : shown.length === 0 ? (
           <p className="p-6 text-center text-sm text-muted">No {tab === "SELLER" ? "seller" : "buyer"} conversations yet.</p>
         ) : (
           <ul className="min-h-0 flex-1 divide-y divide-line overflow-y-auto">
@@ -232,8 +266,53 @@ export default function AdminChat({ initial }) {
         )}
       </aside>
 
-      <section className={`min-h-0 min-w-0 flex-col ${activeId ? "flex" : "hidden md:flex"}`} aria-label="Conversation">
-        {active ? (
+      <section className={`min-h-0 min-w-0 flex-col ${activeId || (tab === "FORM" && formId) ? "flex" : "hidden md:flex"}`} aria-label="Conversation">
+        {tab === "FORM" && form ? (
+          <div className="min-h-0 flex-1 overflow-y-auto p-5">
+            <button type="button" onClick={() => setFormId(null)} className="mb-3 rounded-lg px-2 py-1 text-sm font-semibold md:hidden" aria-label="Back to messages">
+              ←
+            </button>
+            <p className="text-base font-semibold">
+              {form.name}{" "}
+              <span className="ml-1 rounded-full bg-surface-2 px-2 py-0.5 align-middle text-[11px] font-semibold text-muted">
+                {form.who === "seller" ? `Seller${form.account?.storeName ? ` · ${form.account.storeName}` : ""}` : form.who === "buyer" ? "Buyer" : "Visitor"}
+              </span>
+            </p>
+            <p className="mt-1 text-sm text-muted">
+              <a href={`mailto:${form.email}`} className="underline">
+                {form.email}
+              </a>
+              {form.phone && (
+                <>
+                  {" · "}
+                  <a href={whatsappLinkTo(form.phone)} target="_blank" rel="noopener noreferrer" className="underline">
+                    {form.phone} (WhatsApp)
+                  </a>
+                </>
+              )}
+            </p>
+            <p className="mt-4 whitespace-pre-line rounded-2xl bg-surface-2/70 p-4 text-sm">{form.message}</p>
+            <div className="mt-4 flex flex-wrap items-start gap-2">
+              {form.who === "buyer" || form.who === "seller" ? (
+                <ReplyInChat id={form._id} firstName={String(form.name ?? "").split(" ")[0] || "there"} />
+              ) : (
+                <>
+                  <a href={`mailto:${form.email}`} className="inline-flex h-9 items-center rounded-xl bg-plum-900 px-3 text-sm font-semibold text-white hover:bg-plum-800 dark:bg-plum-300 dark:text-plum-950">
+                    Reply by email
+                  </a>
+                  {form.phone && (
+                    <a href={whatsappLinkTo(form.phone)} target="_blank" rel="noopener noreferrer" className="inline-flex h-9 items-center rounded-xl border border-line px-3 text-sm font-semibold hover:bg-surface-2">
+                      WhatsApp
+                    </a>
+                  )}
+                </>
+              )}
+              <Link href="/admin/messages" className="inline-flex h-9 items-center rounded-xl px-3 text-sm text-muted hover:bg-surface-2 hover:text-ink">
+                Open in Messages
+              </Link>
+            </div>
+          </div>
+        ) : active ? (
           <>
             <div className="flex items-center gap-3 border-b border-line px-4 py-3">
               <button type="button" onClick={() => setActiveId(null)} className="rounded-lg px-2 py-1 text-sm font-semibold md:hidden" aria-label="Back to conversations">

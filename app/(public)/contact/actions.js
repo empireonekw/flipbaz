@@ -2,6 +2,9 @@
 
 import { connectDB } from "@/lib/db";
 import { ContactMessage } from "@/lib/models";
+import { getCurrentUser } from "@/lib/auth/dal";
+import { sendMessage } from "@/lib/chat";
+import { ADMIN_ROOM, getIO, userRoom } from "@/lib/realtime";
 import { contactSchema } from "@/lib/validators/contact";
 import { email, fieldErrors, formToObject } from "@/lib/validators/common";
 import { LIMITS } from "@/lib/security/config";
@@ -11,6 +14,27 @@ import { checkBlocked, checkLimit, requestIp } from "@/lib/security/guard";
 const ECHO = ["name", "email", "phone", "message"];
 import { logError } from "@/lib/security/log";
 import { CAPTCHA_ERROR, verifyCaptcha } from "@/lib/security/captcha";
+
+/**
+ * A signed-in buyer or seller sending the form with their own account email
+ * also gets the message in their support chat, so admins see it in Chats and
+ * can answer there. (Only for the signed-in account itself: anyone can type
+ * any email into the form.) Never fails the form.
+ */
+async function copyToChat(email, message) {
+  try {
+    const user = await getCurrentUser();
+    if (!user || (user.role !== "BUYER" && user.role !== "SELLER")) return;
+    if (String(user.email).toLowerCase() !== String(email).toLowerCase()) return;
+    const sent = await sendMessage({ id: user.id, role: user.role, name: user.name }, { body: `📩 Contact form:\n${message}`.slice(0, 2000) });
+    const io = getIO();
+    io?.to(userRoom(sent.buyerId)).emit("chat:message", sent.message);
+    io?.to(ADMIN_ROOM).emit("chat:message", sent.message);
+    io?.to(ADMIN_ROOM).emit("chat:conversation", sent.conversation);
+  } catch (err) {
+    logError("contact-to-chat", err);
+  }
+}
 
 /**
  * Save a contact-form message for the admin inbox.
@@ -36,6 +60,7 @@ export async function sendContactMessage(_prev, formData) {
     await connectDB();
     const { name, email, phone, message } = parsed.data;
     await ContactMessage.create({ name, email, phone, message });
+    await copyToChat(email, message);
   } catch (err) {
     logError("contact-message", err);
     return {

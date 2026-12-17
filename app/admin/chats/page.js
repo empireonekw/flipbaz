@@ -4,14 +4,15 @@ import { AdminHeader } from "@/components/admin/AdminUI";
 import { requireAdmin } from "@/lib/auth/dal";
 import { connectDB } from "@/lib/db";
 import { listConversations } from "@/lib/chat";
+import { listMessages } from "@/lib/admin/messages";
 
 export const metadata = { title: "Chats · Admin" };
 
 async function Inbox() {
   const admin = await requireAdmin();
   await connectDB();
-  const initial = await listConversations({ id: admin.id, role: "ADMIN" });
-  return <AdminChat initial={initial} />;
+  const [initial, forms] = await Promise.all([listConversations({ id: admin.id, role: "ADMIN" }), listMessages({ page: 1 })]);
+  return <AdminChat initial={initial} forms={forms.items} formsUnread={forms.unread} />;
 }
 
 export default function AdminChatsPage() {
