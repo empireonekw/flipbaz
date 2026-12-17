@@ -33,6 +33,9 @@ original. Never copy their text or assets.
   `/uploads/[folder]/[name]` route; payment screenshots are owner/admin only. The module is swappable
   for Cloudinary/S3 later.
 - Light/dark toggle, fully responsive, mobile-first (most users are on phones).
+- Loading feedback is site-wide (`lib/top-line.js`, started by `instrumentation-client.js`): page changes and
+  Server Actions show a line at the top until no loading blocks are left, and the clicked button gets
+  `data-busy` (pressed in, locked). Nothing to add per button; keep skeletons as `animate-pulse bg-surface-2`.
 - Currency PKR, formatted `Rs 1,500` (`lib/format.js`).
 - Real-time: Socket.IO on a custom server (`server.js` + `lib/socket-server.js`). `npm run dev` /
   `npm start` run it (plain `next dev` works but without live chat). Needs a long-running Node
