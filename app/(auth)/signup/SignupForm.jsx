@@ -329,17 +329,17 @@ export default function SignupForm({ google, googleEnabled = false }) {
               <Req />
             </>
           ) : (
-            "Company name"
+            "Shop or business name"
           )
         }
         name="company"
         autoComplete="organization"
         required={isSeller}
-        placeholder={isSeller ? "e.g. Bahawalpur Leather Works" : undefined}
+        placeholder={isSeller ? "e.g. Bahawalpur Leather Works" : "e.g. Ali's Online Store"}
         hint={
           isSeller
             ? "Buyers see this name on your products."
-            : "Optional. Fill it in if you want it on your invoices."
+            : "Optional. The name of your online store or business."
         }
         defaultValue={v.company}
         error={errors.company}

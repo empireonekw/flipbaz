@@ -144,7 +144,7 @@ export async function signupAction(_prev, formData) {
       whatsapp: whatsapp || phone,
       country,
       city,
-      // Buyers may add a company name (for invoices); sellers' is their shop name.
+      // Optional shop or business name for buyers; required for sellers (shown on their products).
       ...(storeName ? { storeName } : {}),
       passwordHash: await hashPassword(password),
       role: isSeller ? "SELLER" : "BUYER",
