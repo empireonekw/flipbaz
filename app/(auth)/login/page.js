@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import LoginForm from "./LoginForm";
+import { googleEnabled } from "@/lib/auth/google";
 
 export const metadata = { title: "Log in" };
 
@@ -12,7 +13,7 @@ export default function LoginPage() {
       <div className="mt-8">
         {/* LoginForm reads ?next= from the URL, so it renders at request time. */}
         <Suspense fallback={<div className="h-72 animate-pulse rounded-2xl bg-surface-2" />}>
-          <LoginForm />
+          <LoginForm googleEnabled={googleEnabled()} />
         </Suspense>
       </div>
       <p className="mt-8 text-center text-sm text-muted">

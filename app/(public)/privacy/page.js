@@ -23,6 +23,7 @@ export default function PrivacyPage() {
           "Your customers' delivery details that you enter when placing an order: name, phone, address, city, postcode and country.",
           "Payment records: amount, method, transaction ID and, for manual payments, the receipt screenshot you upload.",
           "Seller accounts only: the number and photos of your ID document (CNIC or driving licence front and back, or your passport photo page) and a live selfie, used to verify your identity before you can list products.",
+          "If you use \u201cContinue with Google\u201d: your name, email address and Google account ID from Google. We don't get your Google password, contacts or anything else in your Google account.",
           "Messages you send us through the contact form, support chat or custom-request and service forms, including any photos you attach.",
           "Technical data needed to run and protect the website, such as your IP address, browser type and the pages requested.",
         ] },
@@ -64,6 +65,7 @@ export default function PrivacyPage() {
           "Courier and logistics partners receive the end customer's name, phone and address to deliver the parcel.",
           "PayFast and banks or wallet providers receive what they need to process a payment or refund.",
           "Hosting and database providers store data on our behalf under confidentiality obligations.",
+          "Google, only if you choose \u201cContinue with Google\u201d: it confirms who you are to us. We don't send Google your Flip Baz data.",
           "Authorities, when required by law or to protect our rights and users against fraud.",
         ] },
       ],
@@ -71,7 +73,7 @@ export default function PrivacyPage() {
     {
       heading: "Cookies",
       body: [
-        "We use one essential cookie to keep you signed in, and store your light or dark theme choice in your browser. We do not use advertising or tracking cookies.",
+        "We use one essential cookie to keep you signed in (plus two short-lived ones while you sign in with Google), and store your light or dark theme choice in your browser. We do not use advertising or tracking cookies.",
       ],
     },
     {
