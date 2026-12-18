@@ -4,7 +4,7 @@ import { User } from "@/lib/models";
 import {
   GOOGLE_SIGNUP_COOKIE,
   GOOGLE_SIGNUP_TTL,
-  GOOGLE_STATE_COOKIE,
+  googleStateCookie,
   GoogleAuthError,
   finishGoogleSignIn,
   googleEnabled,
@@ -15,6 +15,7 @@ import { homeForRole } from "@/lib/auth/dal";
 import { checkAccount, checkBlocked, userIdentity } from "@/lib/security/guard";
 import { ipFromHeaders } from "@/lib/security/ip";
 import { logError } from "@/lib/security/log";
+import { siteUrl } from "@/lib/site-url";
 
 const cookieBase = { httpOnly: true, secure: process.env.NODE_ENV === "production", sameSite: "lax" };
 
@@ -29,18 +30,24 @@ const cookieBase = { httpOnly: true, secure: process.env.NODE_ENV === "productio
  */
 export async function GET(request) {
   const url = new URL(request.url);
+  const stateCookie = googleStateCookie(url.searchParams.get("state"));
   const go = (path) => {
-    const res = NextResponse.redirect(new URL(path, url));
-    res.cookies.set(GOOGLE_STATE_COOKIE, "", { ...cookieBase, path: "/auth/google", maxAge: 0 });
+    const res = NextResponse.redirect(siteUrl(path, request));
+    if (stateCookie) res.cookies.set(stateCookie, "", { ...cookieBase, path: "/auth/google", maxAge: 0 });
     res.headers.set("Cache-Control", "no-store");
     return res;
   };
   if (!googleEnabled()) return go("/login?google=off");
   if (url.searchParams.get("error")) return go("/login?google=cancelled");
 
-  const saved = await verifyPurposeToken(request.cookies.get(GOOGLE_STATE_COOKIE)?.value, "google-login");
+  const raw = stateCookie ? request.cookies.get(stateCookie)?.value : undefined;
+  const saved = await verifyPurposeToken(raw, "google-login");
   const code = url.searchParams.get("code");
-  if (!saved || !code || url.searchParams.get("state") !== saved.state) return go("/login?google=expired");
+  if (!saved || !code || url.searchParams.get("state") !== saved.state) {
+    // The reason only (no values), so a failed sign-in can be traced in the server log.
+    console.warn(`[google] sign-in expired: ${!stateCookie ? "bad state" : !raw ? "no state cookie" : !saved ? "state cookie invalid or old" : !code ? "no code" : "state mismatch"}`);
+    return go("/login?google=expired");
+  }
 
   const ip = ipFromHeaders(request.headers);
   if (checkBlocked(ip)) return go("/login?google=busy");
@@ -49,7 +56,11 @@ export async function GET(request) {
   try {
     person = await finishGoogleSignIn({ code, verifier: String(saved.verifier), nonce: String(saved.nonce) });
   } catch (err) {
-    if (err instanceof GoogleAuthError) return go(`/login?google=${err.message.includes("verified") ? "unverified" : "expired"}`);
+    if (err instanceof GoogleAuthError) {
+      const unverified = err.message.includes("verified");
+      console.warn(`[google] sign-in refused: ${unverified ? "email not verified" : "nonce mismatch"}`);
+      return go(`/login?google=${unverified ? "unverified" : "expired"}`);
+    }
     logError("google-callback", err);
     return go("/login?google=failed");
   }
