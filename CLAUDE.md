@@ -24,7 +24,10 @@ original. Never copy their text or assets.
 - Auth: email + password (bcrypt), httpOnly cookie session holding a JWT signed with `jose`.
   Roles: `BUYER` (members: membership, catalog with prices, orders for their own customers, `/dashboard`),
   `SELLER` (lists their own products, free for now, and ships the orders for them, `/seller`), `ADMIN`.
-  Sign-up asks "Buyer or Seller". Members were called sellers before; `npm run migrate:buyers`
+  Sign-up asks "Buyer or Seller". "Continue with Google" (`lib/auth/google.js`, routes `app/auth/google/`,
+  env GOOGLE_CLIENT_ID/SECRET; hidden when unset): known Google id or email → signed in (email accounts get
+  `googleId` linked); new people finish on `/signup/google` (same form, no email/password). Every BUYER and
+  SELLER needs a phone: `requireBuyer`/`requireSeller` send accounts without one to `/account/phone`. Members were called sellers before; `npm run migrate:buyers`
   (run by `scripts/deploy.sh`) converts old data (role SELLER → BUYER, field `seller` → `buyer`).
 - Validation: zod. Mutations via Server Actions or route handlers.
 - JSDoc on key functions and models.

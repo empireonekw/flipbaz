@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import SignupForm from "./SignupForm";
+import { googleEnabled } from "@/lib/auth/google";
 
 export const metadata = { title: "Create your account" };
 
@@ -15,7 +16,7 @@ export default function SignupPage() {
       </div>
       <div className="mt-8">
         <Suspense fallback={<div className="h-[40rem] animate-pulse rounded-2xl bg-surface-2" />}>
-          <SignupForm />
+          <SignupForm googleEnabled={googleEnabled()} />
         </Suspense>
       </div>
       <p className="mt-6 text-center text-sm text-muted">

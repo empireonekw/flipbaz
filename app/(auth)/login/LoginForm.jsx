@@ -8,16 +8,41 @@ import Field from "@/components/ui/Field";
 import SubmitButton from "@/components/ui/SubmitButton";
 import Alert from "@/components/ui/Alert";
 import Captcha from "@/components/ui/Captcha";
+import GoogleButton, { OrDivider } from "@/components/auth/GoogleButton";
 
-/** Email + password login form wired to the `loginAction` Server Action. */
-export default function LoginForm() {
+/** Messages for /login?google=… after "Continue with Google" (codes only, never text from the URL). */
+const GOOGLE_MESSAGES = {
+  cancelled: "Google sign-in was cancelled. You can try again, or log in with your email.",
+  expired: "That Google sign-in took too long or was opened in another tab. Please try again.",
+  unverified: "Your Google account's email isn't verified, so we can't use it. Please log in with email instead.",
+  disabled: "This account has been disabled. Please contact support.",
+  busy: "Too many attempts from this network. Please wait a few minutes and try again.",
+  failed: "We couldn't sign you in with Google just now. Please try again in a minute.",
+  off: "Google sign-in isn't available right now. Please log in with your email.",
+};
+
+/**
+ * Email + password login form wired to the `loginAction` Server Action, with
+ * "Continue with Google" above it when that's set up.
+ * @param {{ googleEnabled?: boolean }} props
+ */
+export default function LoginForm({ googleEnabled = false }) {
   const [state, formAction] = useActionState(loginAction, {});
-  const next = useSearchParams().get("next") ?? "";
+  const params = useSearchParams();
+  const next = params.get("next") ?? "";
+  const googleMessage = GOOGLE_MESSAGES[params.get("google") ?? ""];
   const errors = state.errors ?? {};
 
   return (
     <form action={formAction} className="space-y-5" noValidate>
+      {googleMessage && !state.message && <Alert tone="error">{googleMessage}</Alert>}
       {state.message && <Alert tone="error">{state.message}</Alert>}
+      {googleEnabled && (
+        <>
+          <GoogleButton next={next} />
+          <OrDivider text="or log in with email" />
+        </>
+      )}
       <input type="hidden" name="next" value={next} />
       <Field
         label="Email"

@@ -3,7 +3,8 @@
 import { startTransition, useActionState, useId, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { signupAction } from "../actions";
+import { googleSignupAction, signupAction } from "../actions";
+import GoogleButton, { OrDivider } from "@/components/auth/GoogleButton";
 import Field, { inputClass } from "@/components/ui/Field";
 import { buttonClass } from "@/components/ui/Button";
 import Alert from "@/components/ui/Alert";
@@ -45,7 +46,7 @@ function Req() {
  * @param {{ label: React.ReactNode, prefix: string, code: string, onCode: (v: string) => void,
  *   number?: string, error?: string, required?: boolean }} props
  */
-function PhoneRow({ label, prefix, code, onCode, number, error, required }) {
+export function PhoneRow({ label, prefix, code, onCode, number, error, required }) {
   const id = useId();
   const errorId = error ? `${id}-error` : undefined;
   return (
@@ -109,9 +110,15 @@ function PhoneRow({ label, prefix, code, onCode, number, error, required }) {
  * show/hide button. Sellers' identity check comes later (/seller/verify).
  * Submitted through startTransition rather than <form action>, so nothing is
  * wiped after an error.
+ *
+ * With `google` (finishing a "Continue with Google" sign-up on /signup/google)
+ * the name is prefilled, the email is Google's and can't be changed, and there
+ * is no password or captcha. `googleEnabled` shows the Google button.
+ *
+ * @param {{ google?: { email: string, firstName: string, lastName: string, type?: string }, googleEnabled?: boolean }} props
  */
-export default function SignupForm() {
-  const [state, formAction, isPending] = useActionState(signupAction, {});
+export default function SignupForm({ google, googleEnabled = false }) {
+  const [state, formAction, isPending] = useActionState(google ? googleSignupAction : signupAction, {});
   const params = useSearchParams();
   const next = params.get("next") ?? "";
   const errors = state.errors ?? {};
@@ -119,7 +126,7 @@ export default function SignupForm() {
 
   const [type, setType] = useState(
     () =>
-      v.accountType || (params.get("type") === "seller" ? "SELLER" : "BUYER"),
+      v.accountType || google?.type || (params.get("type") === "seller" ? "SELLER" : "BUYER"),
   );
   const [country, setCountry] = useState(v.country || DEFAULT_COUNTRY);
   const [city, setCity] = useState(v.city || "");
@@ -198,6 +205,13 @@ export default function SignupForm() {
         )}
       </fieldset>
 
+      {!google && googleEnabled && (
+        <>
+          <GoogleButton next={next} type={type} label={`Continue with Google as ${isSeller ? "a seller" : "a buyer"}`} />
+          <OrDivider text="or sign up with email" />
+        </>
+      )}
+
       <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
         <Field
           label={
@@ -209,7 +223,7 @@ export default function SignupForm() {
           name="firstName"
           autoComplete="given-name"
           required
-          defaultValue={v.firstName}
+          defaultValue={v.firstName ?? google?.firstName}
           error={errors.firstName}
         />
         <Field
@@ -222,7 +236,7 @@ export default function SignupForm() {
           name="lastName"
           autoComplete="family-name"
           required
-          defaultValue={v.lastName}
+          defaultValue={v.lastName ?? google?.lastName}
           error={errors.lastName}
         />
       </div>
@@ -331,6 +345,13 @@ export default function SignupForm() {
         error={errors.company}
       />
 
+      {google ? (
+        <div>
+          <p className="mb-1.5 text-sm font-medium text-ink">Email</p>
+          <p className="rounded-2xl border border-line bg-surface-2 px-4 py-2.5 text-base text-ink">{google.email}</p>
+          <p className="mt-1.5 text-xs text-muted">From your Google account. You&apos;ll log in with Google.</p>
+        </div>
+      ) : (
       <Field
         label={
           <>
@@ -346,6 +367,7 @@ export default function SignupForm() {
         defaultValue={v.email}
         error={errors.email}
       />
+      )}
 
       <PhoneRow
         label={
@@ -385,6 +407,7 @@ export default function SignupForm() {
         )}
       </div>
 
+      {!google && (
       <div>
         <label
           htmlFor={passwordId}
@@ -436,6 +459,7 @@ export default function SignupForm() {
           {errors.password ?? "At least 8 characters."}
         </p>
       </div>
+      )}
 
       <div>
         <label className="flex items-start gap-3 text-sm text-muted">
@@ -468,7 +492,7 @@ export default function SignupForm() {
         {errors.terms && <p className={errorText}>{errors.terms}</p>}
       </div>
 
-      <Captcha resetKey={state} error={errors.captcha} />
+      {!google && <Captcha resetKey={state} error={errors.captcha} />}
 
       <button
         type="submit"
@@ -476,7 +500,7 @@ export default function SignupForm() {
         aria-disabled={isPending}
         className={buttonClass({ size: "lg", className: "w-full" })}
       >
-        {isPending ? "Creating your account…" : "Create account"}
+        {isPending ? "Creating your account…" : google ? "Finish sign-up" : "Create account"}
       </button>
     </form>
   );

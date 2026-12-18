@@ -1,12 +1,17 @@
 "use server";
 
+import { randomBytes } from "node:crypto";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
-import { homeForRole } from "@/lib/auth/dal";
-import { loginSchema, signupSchema, safeNextPath } from "@/lib/validators/auth";
+import { homeForRole, requireUser } from "@/lib/auth/dal";
+import { googleSignupSchema, loginSchema, signupSchema, safeNextPath } from "@/lib/validators/auth";
+import { verifyPurposeToken } from "@/lib/auth/token";
+import { GOOGLE_SIGNUP_COOKIE } from "@/lib/auth/google";
+import { joinPhone } from "@/lib/validators/common";
 import { fieldErrors, formToObject } from "@/lib/validators/common";
 import { LIMITS } from "@/lib/security/config";
 import {
@@ -159,6 +164,101 @@ export async function signupAction(_prev, formData) {
   await createSession(user);
   if (isSeller) redirect("/seller");
   redirect(safeNextPath(raw.next) ?? "/dashboard");
+}
+
+/**
+ * Finish a "Continue with Google" sign-up (/signup/google). The name, email
+ * and Google id come from the signed cookie the Google callback set (never
+ * from the form); the form adds Buyer/Seller, phone, country, city and shop
+ * name. The account gets no usable password (a hash of a random secret), so
+ * they sign in with Google.
+ * @param {FormState} _prev
+ * @param {FormData} formData
+ * @returns {Promise<FormState>}
+ */
+export async function googleSignupAction(_prev, formData) {
+  const raw = formToObject(formData);
+  const values = Object.fromEntries(SIGNUP_ECHO.map((k) => [k, String(raw[k] ?? "").slice(0, 120)]));
+  const store = await cookies();
+  const google = await verifyPurposeToken(store.get(GOOGLE_SIGNUP_COOKIE)?.value, "google-signup");
+  if (!google?.email || !google?.googleId) {
+    return { message: "Your Google sign-in timed out. Please go back and click \u201cContinue with Google\u201d again.", values };
+  }
+
+  const ip = await requestIp();
+  const gate = checkBlocked(ip);
+  if (gate) return { ...gate, values };
+
+  const parsed = googleSignupSchema.safeParse({ ...raw, city: raw.city === "__other" ? raw.cityOther : raw.city });
+  if (!parsed.success) {
+    const errors = fieldErrors(parsed.error);
+    if (errors.city && raw.city === "__other") errors.cityOther = errors.city;
+    return { errors, values };
+  }
+  const limited = checkLimit("signup-ip", ip, LIMITS.signupPerIp);
+  if (limited) return { ...limited, values };
+
+  const { name, phone, whatsapp, country, city, accountType, storeName } = parsed.data;
+  const isSeller = accountType === "SELLER";
+  const email = String(google.email);
+  let user;
+  try {
+    await connectDB();
+    if (await User.exists({ $or: [{ email }, { googleId: String(google.googleId) }] })) {
+      return { message: "You already have an account. Go to Log in and click \u201cContinue with Google\u201d.", values };
+    }
+    user = await User.create({
+      name,
+      email,
+      googleId: String(google.googleId),
+      phone,
+      whatsapp: whatsapp || phone,
+      country,
+      city,
+      ...(storeName ? { storeName } : {}),
+      passwordHash: await hashPassword(randomBytes(32).toString("hex")),
+      role: isSeller ? "SELLER" : "BUYER",
+      ...(isSeller ? { sellerSince: new Date(), sellerVerification: { status: "NOT_STARTED" } } : {}),
+    });
+  } catch (err) {
+    if (err?.code === 11000) return { message: "You already have an account. Go to Log in and click \u201cContinue with Google\u201d.", values };
+    logError("google-signup", err);
+    return { message: GENERIC_ERROR, values };
+  }
+  store.delete(GOOGLE_SIGNUP_COOKIE);
+
+  const abuse = checkAccount(ip, userIdentity(String(user._id)));
+  if (abuse) return { ...abuse, values };
+
+  await createSession(user);
+  if (isSeller) redirect("/seller");
+  redirect(safeNextPath(google.next) ?? "/dashboard");
+}
+
+/**
+ * Add the missing phone number to the signed-in account (/account/phone).
+ * Buyers and sellers without one are sent there before their dashboard.
+ * @param {FormState} _prev
+ * @param {FormData} formData
+ * @returns {Promise<FormState>}
+ */
+export async function addPhoneAction(_prev, formData) {
+  const user = await requireUser("/account/phone");
+  const raw = formToObject(formData);
+  const values = { phoneCode: String(raw.phoneCode ?? "").slice(0, 6), phoneNumber: String(raw.phoneNumber ?? "").slice(0, 25) };
+  const limited = checkLimit("profile", user.id, LIMITS.profileUpdate);
+  if (limited) return { ...limited, values };
+  const phone = joinPhone(values.phoneCode, values.phoneNumber);
+  if (!phone) return { errors: { phoneNumber: "Enter a valid phone number (e.g. +92 300 1234567)" }, values };
+  try {
+    await connectDB();
+    const doc = await User.findById(user.id).select("whatsapp").lean();
+    await User.updateOne({ _id: user.id }, { $set: { phone, ...(doc?.whatsapp ? {} : { whatsapp: phone }) } });
+  } catch (err) {
+    logError("add-phone", err);
+    return { message: GENERIC_ERROR, values };
+  }
+  redirect(safeNextPath(raw.next) ?? homeForRole(user.role));
 }
 
 /** Sign out and go back to the home page. */
