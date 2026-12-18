@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { siteUrl } from "@/lib/site-url";
 import mongoose from "mongoose";
 import { connectDB } from "@/lib/db";
 import { LiveSession } from "@/lib/models";
@@ -11,11 +12,11 @@ import { getMemberAccess } from "@/lib/membership";
  */
 export async function GET(request, { params }) {
   const { id } = await params;
-  const back = new URL("/dashboard/guidance", request.url);
+  const back = siteUrl("/dashboard/guidance", request);
 
   const access = await getMemberAccess();
-  if (!access.user) return NextResponse.redirect(new URL("/login?next=/dashboard/guidance", request.url));
-  if (!access.isMember) return NextResponse.redirect(new URL("/dashboard/membership", request.url));
+  if (!access.user) return NextResponse.redirect(siteUrl("/login?next=/dashboard/guidance", request));
+  if (!access.isMember) return NextResponse.redirect(siteUrl("/dashboard/membership", request));
   if (!mongoose.isValidObjectId(id)) return NextResponse.redirect(back);
 
   await connectDB();
