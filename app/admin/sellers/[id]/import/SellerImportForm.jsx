@@ -6,19 +6,23 @@ import Field from "@/components/ui/Field";
 import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import { useHydrated } from "@/components/ui/useHydrated";
+import { SHEET_CURRENCIES } from "@/lib/currency";
+import { formatPKR } from "@/lib/format";
 import { fetchSellerPhotosAction, importSellerSheetAction, retrySellerPhotosAction } from "./actions";
 
 /**
  * Import a supplier sheet for one seller, then download the photos.
- * @param {{ sellerId: string, categories: { _id: string, name: string }[], waiting: number, failed: number, reasons: { reason: string, n: number }[], rate: number }} props
+ * @param {{ sellerId: string, categories: { _id: string, name: string }[], waiting: number, failed: number, reasons: { reason: string, n: number }[], rate: number, dollarRates: { GBP: number|null, EUR: number|null, live: boolean } }} props
  */
-export default function SellerImportForm({ sellerId, categories, waiting, failed = 0, reasons = [], rate }) {
+export default function SellerImportForm({ sellerId, categories, waiting, failed = 0, reasons = [], rate, dollarRates }) {
   const router = useRouter();
   const [state, formAction, isPending] = useActionState(importSellerSheetAction, {});
   const hydrated = useHydrated();
   const v = state.values ?? {};
   const r = state.result;
   const [categoryId, setCategoryId] = useState(v.categoryId ?? "");
+  const [currency, setCurrency] = useState(v.currency ?? "AUTO");
+  const ex = r?.example;
   const [photo, setPhoto] = useState(null); // { done, total, saved, failed, running }
   const stop = useRef(false);
 
@@ -75,7 +79,12 @@ export default function SellerImportForm({ sellerId, categories, waiting, failed
         <Alert tone="success">
           <p className="font-semibold">
             Imported: {r.added} new, {r.updated} updated{r.skipped ? `, ${r.skipped} skipped` : ""}.
-            {v.currency === "USD" ? ` Dollar rate used: Rs ${r.rate}.` : ""}
+          </p>
+          <p className="mt-1">
+            Price check: {SHEET_CURRENCIES[ex.currency].symbol}
+            {ex.price} in the sheet
+            {ex.toDollars ? ` = $${ex.dollars} (at ${ex.toDollars})` : ""}
+            {ex.usdRate ? ` = ${formatPKR(ex.rupees)} (at Rs ${ex.usdRate} per $1)` : ""}. Buyers pay {formatPKR(ex.final)} with your added %.
           </p>
           {r.photosQueued > 0 && <p className="mt-1">New products stay hidden until their photos download. Press “Fetch photos” below.</p>}
           {r.problems.length > 0 && (
@@ -100,7 +109,7 @@ export default function SellerImportForm({ sellerId, categories, waiting, failed
                   {r.n} × {r.reason}
                 </p>
               ))}
-              <p className="text-muted">Big photos are now shrunk automatically, so most of these work on a retry.</p>
+              <p className="text-muted">If the photo links were changed or not understood before, import the sheet again instead of retrying.</p>
             </div>
             <button type="button" onClick={retry} disabled={retrying} className="h-10 rounded-xl bg-plum-900 px-4 text-sm font-semibold text-white hover:bg-plum-800 disabled:opacity-50 dark:bg-plum-300 dark:text-plum-950">
               {retrying ? "Queuing…" : "Retry failed photos"}
@@ -148,10 +157,27 @@ export default function SellerImportForm({ sellerId, categories, waiting, failed
         <Field label="Google Sheets link" name="sheet" type="url" placeholder="https://docs.google.com/spreadsheets/d/…" defaultValue={v.sheet ?? ""} hint='Shared as "Anyone with the link". Used only when no file is chosen.' />
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <Field as="select" label="Prices in the sheet are in" name="currency" defaultValue={v.currency ?? "USD"} hint={`Dollars become rupees at Rs ${rate} per $1 (set in Instagram Dropshipping).`}>
-            <option value="USD">US dollars ($)</option>
-            <option value="PKR">Pakistani rupees (Rs)</option>
+          <Field as="select" label="Prices in the sheet are in" name="currency" value={currency} onChange={(e) => setCurrency(e.target.value)} hint={`Dollars become rupees at Rs ${rate} per $1 (set in Instagram Dropshipping).`}>
+            <option value="AUTO">Read it from the sheet (£, €, $ or Rs)</option>
+            {Object.entries(SHEET_CURRENCIES).map(([code, c]) => (
+              <option key={code} value={code}>
+                {c.label}
+              </option>
+            ))}
           </Field>
+          {["GBP", "EUR"].map(
+            (code) =>
+              (currency === "AUTO" || currency === code) && (
+                <Field
+                  key={code}
+                  label={`US dollars for ${SHEET_CURRENCIES[code].symbol}1`}
+                  name={`rate${code}`}
+                  inputMode="decimal"
+                  defaultValue={v[`rate${code}`] || dollarRates[code] || ""}
+                  hint={dollarRates.live ? "Today's bank rate, filled in for you. Change it if you use another." : "Couldn't get today's rate. Check this number."}
+                />
+              )
+          )}
           <Field label="Add to the price, %" name="markup" inputMode="decimal" defaultValue={v.markup ?? "15"} hint="What buyers pay = sheet price + this %." />
           <Field label="Suggested selling price, % above" name="retail" inputMode="decimal" defaultValue={v.retail ?? "30"} hint="Shown to buyers as the price to sell at." />
           <Field label="Days to dispatch" name="days" inputMode="numeric" defaultValue={v.days ?? "5"} />

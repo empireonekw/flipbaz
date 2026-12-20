@@ -7,6 +7,7 @@ import { fetchSheetCsv } from "@/lib/admin/dropship";
 import { fetchSellerPhotos, importSellerProducts, retrySellerPhotos } from "@/lib/admin/seller-import";
 import { parseCsv } from "@/lib/csv";
 import { readSheetFile } from "@/lib/sheet";
+import { SHEET_CURRENCIES } from "@/lib/currency";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
 
 const pct = (v, def, min, max) => {
@@ -24,7 +25,9 @@ export async function importSellerSheetAction(_prev, formData) {
     sheet: link,
     markup: String(formData.get("markup") ?? ""),
     retail: String(formData.get("retail") ?? ""),
-    currency: formData.get("currency") === "PKR" ? "PKR" : "USD",
+    currency: Object.hasOwn(SHEET_CURRENCIES, String(formData.get("currency"))) ? String(formData.get("currency")) : "AUTO",
+    rateGBP: String(formData.get("rateGBP") ?? "").trim().slice(0, 12),
+    rateEUR: String(formData.get("rateEUR") ?? "").trim().slice(0, 12),
     categoryId: String(formData.get("categoryId") ?? ""),
     newCategory: String(formData.get("newCategory") ?? "").slice(0, 60),
     days: String(formData.get("days") ?? ""),
@@ -49,6 +52,7 @@ export async function importSellerSheetAction(_prev, formData) {
       markupPct: pct(values.markup, 15, -90, 500),
       retailPct: pct(values.retail, 30, 0, 500),
       currency: values.currency,
+      dollarRates: { GBP: Number(values.rateGBP) || null, EUR: Number(values.rateEUR) || null },
       categoryId: values.categoryId,
       newCategory: values.newCategory,
       processingDays: Math.round(pct(values.days, 5, 0, 60)),
