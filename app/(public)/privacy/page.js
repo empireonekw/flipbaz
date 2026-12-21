@@ -65,6 +65,7 @@ export default function PrivacyPage() {
           "Courier and logistics partners receive the end customer's name, phone and address to deliver the parcel.",
           "PayFast and banks or wallet providers receive what they need to process a payment or refund.",
           "Hosting and database providers store data on our behalf under confidentiality obligations.",
+          "Our email provider, to deliver emails we send you, such as a password reset link.",
           "Google, only if you choose \u201cContinue with Google\u201d: it confirms who you are to us. We don't send Google your Flip Baz data.",
           "Authorities, when required by law or to protect our rights and users against fraud.",
         ] },
