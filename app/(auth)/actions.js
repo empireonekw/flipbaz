@@ -3,12 +3,15 @@
 import { randomBytes } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { connectDB } from "@/lib/db";
 import { User } from "@/lib/models";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { createSession, deleteSession } from "@/lib/auth/session";
 import { homeForRole, requireUser } from "@/lib/auth/dal";
-import { googleSignupSchema, loginSchema, signupSchema, safeNextPath } from "@/lib/validators/auth";
+import { forgotPasswordSchema, googleSignupSchema, loginSchema, resetPasswordSchema, signupSchema, safeNextPath } from "@/lib/validators/auth";
+import { resetPassword, sendPasswordChanged, sendPasswordReset } from "@/lib/auth/password-reset";
+import { emailEnabled } from "@/lib/email";
 import { verifyPurposeToken } from "@/lib/auth/token";
 import { GOOGLE_SIGNUP_COOKIE } from "@/lib/auth/google";
 import { joinPhone } from "@/lib/validators/common";
@@ -259,6 +262,64 @@ export async function addPhoneAction(_prev, formData) {
     return { message: GENERIC_ERROR, values };
   }
   redirect(safeNextPath(raw.next) ?? homeForRole(user.role));
+}
+
+/**
+ * Email a password reset link. The reply never says whether the email has an
+ * account, and the lookup and sending happen after the reply, so its timing
+ * doesn't give it away either.
+ * @param {FormState} _prev
+ * @param {FormData} formData
+ * @returns {Promise<FormState & { sentTo?: string }>}
+ */
+export async function forgotPasswordAction(_prev, formData) {
+  const raw = formToObject(formData);
+  const values = { email: String(raw.email ?? "").slice(0, 120) };
+  const ip = await requestIp();
+  const gate = checkBlocked(ip) ?? checkLimit("reset-ip", ip, LIMITS.passwordResetPerIp);
+  if (gate) return { ...gate, values };
+
+  const parsed = forgotPasswordSchema.safeParse(raw);
+  if (!parsed.success) return { errors: fieldErrors(parsed.error), values };
+  if (!(await verifyCaptcha(formData, ip))) return { errors: { captcha: CAPTCHA_ERROR }, values };
+  if (!emailEnabled()) return { message: "We can't send emails right now. Please message us on WhatsApp.", values };
+
+  const { email } = parsed.data;
+  const limited = checkLimit("reset-email", emailIdentity(email), LIMITS.passwordResetPerEmail);
+  if (limited) return { ...limited, values };
+
+  after(() => sendPasswordReset(email).catch((err) => logError("password-reset-email", err)));
+  return { sentTo: email };
+}
+
+/**
+ * Save the new password from an emailed link, then go to the login page.
+ * @param {FormState} _prev
+ * @param {FormData} formData
+ * @returns {Promise<FormState & { expired?: boolean }>}
+ */
+export async function resetPasswordAction(_prev, formData) {
+  const ip = await requestIp();
+  const gate = checkBlocked(ip) ?? checkLimit("reset-save-ip", ip, LIMITS.passwordResetPerIp);
+  if (gate) return gate;
+
+  const raw = formToObject(formData);
+  const parsed = resetPasswordSchema.safeParse(raw);
+  if (!parsed.success) return { errors: fieldErrors(parsed.error) };
+
+  let user;
+  try {
+    user = await resetPassword(raw.token, parsed.data.newPassword);
+  } catch (err) {
+    logError("password-reset", err);
+    return { message: GENERIC_ERROR };
+  }
+  if (!user) return { expired: true };
+
+  clearLimit("login-fail", emailIdentity(user.email));
+  after(() => sendPasswordChanged(user).catch((err) => logError("password-changed-email", err)));
+  await deleteSession(); // whoever was signed in on this browser
+  redirect("/login?reset=done");
 }
 
 /** Sign out and go back to the home page. */

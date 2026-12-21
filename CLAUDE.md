@@ -121,7 +121,9 @@ original. Never copy their text or assets.
    `LockedProduct` (one photo + title + unlock panel).
 4. `/pricing`, `/how-it-works`, `/help` (FAQ accordion), `/contact` (form saved to DB + WhatsApp
    link), `/privacy`, `/terms`, `/refund-policy` (placeholder legal text).
-5. `/signup`, `/login`, forgot-password placeholder.
+5. `/signup`, `/login`, `/forgot-password` → emailed one-time link → `/reset-password`
+   (`lib/auth/password-reset.js`: hash + expiry on `User.passwordReset`, 30 min, signs out everywhere).
+   All email goes through `lib/email.js` (SMTP, env EMAIL_*; unset = the page offers WhatsApp).
 
 ## Membership and payments (manual, Pakistan-style)
 - After signup the seller picks a plan, sees our JazzCash/EasyPaisa/bank details (env/config),

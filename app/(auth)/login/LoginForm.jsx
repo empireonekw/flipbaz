@@ -35,6 +35,7 @@ export default function LoginForm({ googleEnabled = false }) {
 
   return (
     <form action={formAction} className="space-y-5" noValidate>
+      {params.get("reset") === "done" && !state.message && <Alert tone="success">Your new password is saved. Log in with it now.</Alert>}
       {googleMessage && !state.message && <Alert tone="error">{googleMessage}</Alert>}
       {state.message && <Alert tone="error">{state.message}</Alert>}
       {googleEnabled && (
