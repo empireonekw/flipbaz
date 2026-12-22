@@ -49,8 +49,8 @@
   --color-accent-900: #76270d;
 
   /* Inter for all UI text; a serif for big editorial headings; a mono for codes, SKUs and labels. */
-  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
-  --font-app: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter-ext), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-app: var(--font-inter-ext), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
   --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 

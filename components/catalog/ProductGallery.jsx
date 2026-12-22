@@ -72,7 +72,8 @@ export default function ProductGallery({ images, title }) {
         </ul>
       )}
 
-      <div className="relative min-w-0 flex-1 self-start">
+      {/* w-full: on phones (one column) the photo must span the width; side by side it shares the row. */}
+      <div className="relative w-full min-w-0 flex-1 self-start">
         <div className="relative aspect-square overflow-hidden rounded-2xl bg-white">
           <Image src={list[active]} alt={`${title}, photo ${active + 1} of ${list.length}`} fill loading="eager" sizes="(min-width: 1024px) 600px, 100vw" className="object-contain" />
         </div>
