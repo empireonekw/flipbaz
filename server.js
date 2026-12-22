@@ -35,7 +35,11 @@ const port = Number(portArg || process.env.PORT) || 3000;
 const hostname = process.env.HOST || "localhost";
 
 const httpServer = createServer();
-const app = next({ dev, hostname, port, httpServer });
+// Next writes 127.0.0.1 as "localhost" in the addresses it gives proxy.js. If its own
+// name were "127.0.0.1", a rewrite (the 404 for /admin) would look like another website,
+// and Next would call it over https and fail with a 500. We still listen on HOST.
+const nextHostname = hostname === "127.0.0.1" || hostname === "::1" ? "localhost" : hostname;
+const app = next({ dev, hostname: nextHostname, port, httpServer });
 const handle = app.getRequestHandler();
 
 await app.prepare();
