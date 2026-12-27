@@ -2,7 +2,7 @@ import { Suspense } from "react";
 import Link from "next/link";
 import OrderForm from "./OrderForm";
 import { CurrencySwitch } from "@/components/catalog/Money";
-import { getUsdRate } from "@/lib/settings";
+import { getShippingFees, getUsdRate } from "@/lib/settings";
 import { DashboardBanner } from "@/components/dashboard/MembershipBanner";
 import { buttonClass } from "@/components/ui/Button";
 import { requireBuyer } from "@/lib/auth/dal";
@@ -44,11 +44,11 @@ async function NewOrder({ searchParams }) {
     );
   }
 
-  const [products, usdRate] = await Promise.all([getOrderableProducts(access), getUsdRate()]);
+  const [products, usdRate, fees] = await Promise.all([getOrderableProducts(access), getUsdRate(), getShippingFees()]);
   return (
     <>
       <CurrencySwitch rate={usdRate} className="mb-4" />
-      <OrderForm products={products} accounts={getPaymentAccounts()} initialProductSlug={one(sp.product)} initialQty={Number(one(sp.qty)) || 1} />
+      <OrderForm products={products} accounts={getPaymentAccounts()} fees={fees} initialProductSlug={one(sp.product)} initialQty={Number(one(sp.qty)) || 1} />
     </>
   );
 }

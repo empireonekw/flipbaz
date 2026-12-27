@@ -14,6 +14,8 @@ import { markAllNotificationsRead } from "@/lib/notifications";
 import { slugify } from "@/lib/format";
 import { UploadError } from "@/lib/storage";
 import { orderUpdateSchema, productSchema } from "@/lib/validators/admin";
+import { parseShipping } from "@/lib/validators/shipping";
+import { saveShopShipping } from "@/lib/shipping-rules";
 import { fieldErrors, formToObject } from "@/lib/validators/common";
 import { LIMITS } from "@/lib/security/config";
 import { checkLimit } from "@/lib/security/guard";
@@ -63,7 +65,8 @@ export async function saveSellerProductAction(_prev, formData) {
     sku: String(raw.sku ?? "").trim() || existing?.sku || `S-${code(6)}`,
   };
   const parsed = productSchema.safeParse(input);
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: raw };
+  const ship = parseShipping(formData);
+  if (!parsed.success || ship.errors) return { errors: { ...(parsed.error && fieldErrors(parsed.error)), ...ship.errors }, values: raw };
 
   let keepImages = [];
   try {
@@ -78,6 +81,7 @@ export async function saveSellerProductAction(_prev, formData) {
     savedId = await saveProduct({
       id: id || undefined,
       data: parsed.data,
+      shipping: ship.rule,
       keepImages: keepImages.map(String),
       newFiles: formData.getAll("newImages"),
       sellerId: seller.id,
@@ -89,6 +93,28 @@ export async function saveSellerProductAction(_prev, formData) {
   }
   refreshProducts(savedId);
   redirect(`/seller/products/${savedId}?saved=1`);
+}
+
+/**
+ * Save shipping for the seller's whole shop.
+ * @param {Object} _prev
+ * @param {FormData} formData
+ */
+export async function saveShopShippingAction(_prev, formData) {
+  const seller = await requireSeller("/seller/shipping");
+  const limited = checkLimit("profile", seller.id, LIMITS.profileUpdate);
+  if (limited) return { error: limited.message };
+  const { rule, errors } = parseShipping(formData);
+  if (errors) return { errors };
+  if (!rule) return { error: GENERIC_ERROR };
+  try {
+    await saveShopShipping(seller.id, rule);
+  } catch (err) {
+    logError("seller-shipping", err);
+    return { error: GENERIC_ERROR };
+  }
+  refreshProducts();
+  return { ok: "Saved. New orders for your products use this shipping." };
 }
 
 /** Show / hide one of the seller's products in the catalog. */

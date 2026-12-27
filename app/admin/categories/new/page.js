@@ -3,12 +3,13 @@ import Link from "next/link";
 import CategoryForm from "../CategoryForm";
 import { AdminHeader, adminCard } from "@/components/admin/AdminUI";
 import { requireAdmin } from "@/lib/auth/dal";
+import { getShippingFees } from "@/lib/settings";
 
 export const metadata = { title: "New category · Admin" };
 
-async function Guard({ children }) {
+async function NewCategory() {
   await requireAdmin();
-  return children;
+  return <CategoryForm fees={await getShippingFees()} />;
 }
 
 export default function NewCategoryPage() {
@@ -21,11 +22,9 @@ export default function NewCategoryPage() {
         <AdminHeader title="New category" />
       </div>
       <Suspense fallback={<div className="h-64 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
-        <Guard>
-          <div className={adminCard}>
-            <CategoryForm />
-          </div>
-        </Guard>
+        <div className={adminCard}>
+          <NewCategory />
+        </div>
       </Suspense>
     </>
   );

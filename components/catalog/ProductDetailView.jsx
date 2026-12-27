@@ -6,8 +6,8 @@ import ProductOrderBox from "./ProductOrderBox";
 import { CopyText, ExpandableText } from "./ProductDetailBits";
 import { buildListingText } from "@/lib/listing";
 import { formatPKR } from "@/lib/format";
-import { DEFAULT_SHIPPING_FEE, SERVICE_CHARGE } from "@/lib/pricing";
-import { SHIPPING_ZONES } from "@/lib/shipping";
+import { SERVICE_CHARGE } from "@/lib/pricing";
+import { HOME_COUNTRY, SHIPPING_ZONES, countriesFor, estimateShippingFee, shipsOnlyTo } from "@/lib/shipping";
 
 /** "7–9 Dec" (or "30 Dec – 2 Jan") for a range of days from today, Pakistan time. */
 function dayRange(fromDays, toDays) {
@@ -63,17 +63,23 @@ const ICON = {
  *
  * @param {Object} props
  * @param {Object} props.product        member product (from lib/catalog)
+ * @param {Record<string, number>} props.fees  normal shipping price per zone
  * @param {Object[]} props.related
  * @param {import("@/lib/membership").MemberAccess} props.access
  * @param {boolean} [props.app]         inside the buyer app
  * @param {Set<string>} [props.saved]   buyer's saved product ids (app only)
  */
-export default function ProductDetailView({ product, related, access, app = false, saved, usdRate = 0 }) {
+export default function ProductDetailView({ product, related, access, app = false, saved, usdRate = 0, fees }) {
   const base = app ? "/dashboard/catalog" : "/catalog";
   const mode = access.isAdmin ? "admin" : app ? "buyer" : "public";
   const buyerView = mode === "buyer";
   const abroad = Object.entries(SHIPPING_ZONES).filter(([k]) => k !== "PK");
-  const abroadFrom = Math.min(...abroad.map(([, z]) => z.fee));
+  const abroadFrom = Math.min(...abroad.map(([k]) => fees[k]));
+  const onlyTo = shipsOnlyTo(product.ship);
+  const home = countriesFor(product.ship).includes(HOME_COUNTRY);
+  const shippingFee = estimateShippingFee(product.ship, fees);
+  const shipsFrom = product.ship?.shipsFrom;
+  const ownFee = product.ship?.shippingFee != null; // one price, wherever it goes
   const days = product.processingDays ?? 3;
   const highlights = [
     product.material && { icon: ICON.box, text: `Materials: ${product.material}` },
@@ -121,7 +127,10 @@ export default function ProductDetailView({ product, related, access, app = fals
         <div>
           <ProductOrderBox
             product={{ _id: product._id, slug: product.slug, title: product.title, costPrice: product.costPrice, processingDays: days }}
-            shippingFee={DEFAULT_SHIPPING_FEE}
+            shippingFee={shippingFee}
+            onlyTo={onlyTo}
+            shipsFrom={shipsFrom}
+            ownFee={ownFee}
             usdRate={usdRate}
             abroadFrom={abroadFrom}
             mode={mode}
@@ -155,25 +164,28 @@ export default function ProductDetailView({ product, related, access, app = fals
 
             <Section title="Delivery and policies">
               <ul className="space-y-3.5 text-[15px]">
-                <Row icon={ICON.calendar}>
-                  Order today to get by <strong className="font-semibold underline decoration-dotted underline-offset-4">{dayRange(days + 2, days + 6)}</strong>
-                  <span className="text-sm text-muted"> (within Pakistan)</span>
-                </Row>
+                {home && !shipsFrom && (
+                  <Row icon={ICON.calendar}>
+                    Order today to get by <strong className="font-semibold underline decoration-dotted underline-offset-4">{dayRange(days + 2, days + 6)}</strong>
+                    <span className="text-sm text-muted"> (within Pakistan)</span>
+                  </Row>
+                )}
                 <Row icon={ICON.clock}>
                   Dispatched by <strong className="font-semibold">{dayRange(days, days + 2)}</strong>
                 </Row>
                 <Row icon={ICON.wallet}>
-                  Shipping: {formatPKR(DEFAULT_SHIPPING_FEE)} per order in Pakistan, from {formatPKR(abroadFrom)} abroad. Service charge: {formatPKR(SERVICE_CHARGE)} per order
+                  Shipping: {ownFee ? shippingFee ? `${formatPKR(shippingFee)} per order` : "free" : onlyTo ? `from ${formatPKR(shippingFee)} per order` : `${formatPKR(shippingFee)} per order in Pakistan, from ${formatPKR(abroadFrom)} abroad`}. Service charge: {formatPKR(SERVICE_CHARGE)} per order
                 </Row>
+                {product.seller?.storeName && shipsFrom && <Row icon={ICON.pin}>Sent from: {shipsFrom}</Row>}
                 {product.seller?.storeName ? (
                   <Row icon={ICON.pin}>
                     Sold and shipped by <strong className="font-semibold">{product.seller.storeName}</strong>
                     {product.seller.city ? `, ${product.seller.city}` : ""}
                   </Row>
                 ) : (
-                  <Row icon={ICON.pin}>Sent from: Bahawalpur, Pakistan</Row>
+                  <Row icon={ICON.pin}>Sent from: {shipsFrom || "Bahawalpur, Pakistan"}</Row>
                 )}
-                <Row icon={ICON.globe}>Ships to: Pakistan, {abroad.map(([, z]) => z.label).join(", ")}</Row>
+                <Row icon={ICON.globe}>{onlyTo ? <strong className="font-semibold">Ships only to {onlyTo}</strong> : `Ships to: Pakistan, ${abroad.map(([, z]) => z.label).join(", ")}`}</Row>
               </ul>
               <p className="mt-4 text-sm text-muted">
                 Every item is inspected before it ships. Faulty on arrival? Tell us within 3 days with photos.{" "}

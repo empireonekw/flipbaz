@@ -1,3 +1,4 @@
+import { shipsOnlyTo } from "@/lib/shipping";
 import { Suspense } from "react";
 import Link from "next/link";
 import Pager from "@/components/ui/Pager";
@@ -46,11 +47,13 @@ async function Results({ searchParams }) {
     .filter(([, s]) => !s.memberOnly || access.isMember)
     .map(([value, s]) => ({ value, label: s.label }));
   const filtered = Boolean(current.q || current.category);
+  const onlyTo = shipsOnlyTo(categories.find((c) => c.slug === current.category));
 
   return (
     <>
       <CurrencySwitch rate={usdRate} className="mb-3" />
       <SellerCatalogFilters basePath={BASE} categories={categories} sorts={sorts} current={{ ...current, sort: result.sort }} total={result.total} />
+      {onlyTo && <p className="mt-4 rounded-xl bg-accent-300/20 px-4 py-2.5 text-sm font-medium">Products in this category usually ship only to {onlyTo}. Each product page shows its own shipping.</p>}
 
       {result.items.length ? (
         <div className="mt-5 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 xl:grid-cols-4">

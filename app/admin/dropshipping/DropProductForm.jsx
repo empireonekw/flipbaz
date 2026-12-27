@@ -6,6 +6,7 @@ import Field from "@/components/ui/Field";
 import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import ImageManager from "@/components/admin/ImageManager";
+import { fetchPhotoLinkAction } from "@/app/admin/photo-link-action";
 import { saveDropProductAction } from "./actions";
 
 /**
@@ -54,7 +55,7 @@ export default function DropProductForm({ product, maxImages }) {
         <Field as="textarea" label="Description (optional)" name="description" rows={5} defaultValue={val("description", p.description)} error={errors.description} className="sm:col-span-2" />
       </div>
 
-      <ImageManager initial={p.images ?? []} max={maxImages} />
+      <ImageManager initial={p.images ?? []} max={maxImages} fetchLink={fetchPhotoLinkAction} folder="dropship" />
 
       <label className="flex items-center gap-3 text-sm font-medium">
         <input type="checkbox" name="live" defaultChecked={v.live !== undefined ? v.live === "on" : (p.live ?? false)} className="h-5 w-5 rounded accent-plum-700" />

@@ -3,6 +3,7 @@ import Link from "next/link";
 import ProductForm from "../ProductForm";
 import { AdminHeader, adminCard } from "@/components/admin/AdminUI";
 import { requireAdmin } from "@/lib/auth/dal";
+import { getShippingFees } from "@/lib/settings";
 import { listCategoriesWithCounts } from "@/lib/admin/categories";
 import { MAX_PRODUCT_IMAGES } from "@/lib/admin/products";
 
@@ -10,7 +11,7 @@ export const metadata = { title: "New product · Admin" };
 
 async function NewProduct() {
   await requireAdmin();
-  const categories = await listCategoriesWithCounts();
+  const [categories, fees] = await Promise.all([listCategoriesWithCounts(), getShippingFees()]);
   if (!categories.length) {
     return (
       <p className="text-muted">
@@ -24,7 +25,7 @@ async function NewProduct() {
   }
   return (
     <div className={adminCard}>
-      <ProductForm categories={categories} maxImages={MAX_PRODUCT_IMAGES} />
+      <ProductForm categories={categories} fees={fees} maxImages={MAX_PRODUCT_IMAGES} />
     </div>
   );
 }

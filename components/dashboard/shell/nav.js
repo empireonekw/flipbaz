@@ -28,6 +28,7 @@ export const SELLER_NAV = [
   { href: "/seller/earnings", label: "Earnings", icon: "wallet" },
   { href: "/seller/products", label: "My products", icon: "box", not: ["/seller/products/new"] },
   { href: "/seller/products/new", label: "Add product", icon: "plus", exact: true },
+  { href: "/seller/shipping", label: "Shipping", icon: "truck" },
 ];
 
 export const SELLER_NAV_BOTTOM = [{ href: "/seller/profile", label: "Settings", icon: "settings" }];

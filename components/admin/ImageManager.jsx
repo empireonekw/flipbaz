@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import PhotoLinks from "./PhotoLinks";
 
 /**
  * Manage a product's photos: reorder or remove existing ones and pick new
@@ -8,9 +9,12 @@ import { useEffect, useRef, useState } from "react";
  * hidden `keepImages` field (order = display order, first = cover); new files
  * go in the `newImages` file input.
  *
- * @param {{ initial: string[], max: number }} props
+ * With `fetchLink` (admins), photos can also be added from pasted links; they
+ * join the list above and are saved with the product.
+ *
+ * @param {{ initial: string[], max: number, fetchLink?: Function, folder?: "products"|"dropship" }} props
  */
-export default function ImageManager({ initial, max }) {
+export default function ImageManager({ initial, max, fetchLink, folder }) {
   const [kept, setKept] = useState(initial);
   const [previews, setPreviews] = useState([]);
   const fileRef = useRef(null);
@@ -46,7 +50,7 @@ export default function ImageManager({ initial, max }) {
       <input type="hidden" name="keepImages" value={JSON.stringify(kept)} />
 
       {kept.length > 0 && (
-        <ul className="mb-3 grid grid-cols-3 gap-3 sm:grid-cols-4">
+        <ul className="mb-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
           {kept.map((src, i) => (
             <li key={src} className="overflow-hidden rounded-xl border border-line bg-surface">
               {/* eslint-disable-next-line @next/next/no-img-element -- admin preview of stored image */}
@@ -99,6 +103,9 @@ export default function ImageManager({ initial, max }) {
             Clear new photos
           </button>
         </>
+      )}
+      {fetchLink && (
+        <PhotoLinks room={room - previews.length} fetchLink={fetchLink} folder={folder} onPhotos={(urls) => setKept((l) => [...l, ...urls])} />
       )}
       {over && <p className="mt-2 text-sm font-medium text-red-600 dark:text-red-400">That&apos;s more than {max} photos. Remove some first.</p>}
     </fieldset>

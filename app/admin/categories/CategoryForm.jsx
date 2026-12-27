@@ -6,12 +6,13 @@ import { saveCategoryAction } from "./actions";
 import Field from "@/components/ui/Field";
 import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
+import ShippingFields from "@/components/shipping/ShippingFields";
 
 /**
  * Create / edit a category.
- * @param {{ category?: Object }} props
+ * @param {{ category?: Object, fees: Record<string, number> }} props
  */
-export default function CategoryForm({ category }) {
+export default function CategoryForm({ category, fees }) {
   const [state, formAction, isPending] = useActionState(saveCategoryAction, {});
   const hydrated = useHydrated();
   const errors = state.errors ?? {};
@@ -52,6 +53,8 @@ export default function CategoryForm({ category }) {
           error={errors.sortOrder}
         />
       </div>
+
+      <ShippingFields rule={c} fees={fees} errors={errors} />
 
       <div>
         <p className="mb-1.5 text-sm font-medium">Image</p>
