@@ -6,6 +6,7 @@ import { requireAdmin } from "@/lib/auth/dal";
 import { AdminError } from "@/lib/admin/common";
 import { deleteCategory, saveCategory } from "@/lib/admin/categories";
 import { UploadError } from "@/lib/storage";
+import { parseShipping } from "@/lib/validators/shipping";
 import { categorySchema } from "@/lib/validators/admin";
 import { fieldErrors, formToObject } from "@/lib/validators/common";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
@@ -13,6 +14,7 @@ import { GENERIC_ERROR, logError } from "@/lib/security/log";
 function refresh() {
   revalidatePath("/admin/categories");
   revalidatePath("/catalog");
+  revalidatePath("/dashboard", "layout"); // shipping countries show on products and the order form
 }
 
 /**
@@ -23,12 +25,14 @@ function refresh() {
 export async function saveCategoryAction(_prev, formData) {
   await requireAdmin();
   const raw = formToObject(formData);
+  const ship = parseShipping(formData);
   const parsed = categorySchema.safeParse(raw);
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: raw };
+  if (!parsed.success || ship.errors) return { errors: { ...(parsed.error && fieldErrors(parsed.error)), ...ship.errors }, values: raw };
   try {
     await saveCategory({
       id: raw.id || undefined,
-      data: parsed.data,
+      // Unset fields must be sent as undefined, so an old value is cleared.
+      data: { ...parsed.data, ...(ship.rule && { shippingFee: undefined, ...ship.rule }) },
       imageFile: formData.get("image"),
       removeImage: raw.removeImage === "on",
     });

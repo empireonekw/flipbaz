@@ -8,7 +8,10 @@ import { LIMITS } from "@/lib/security/config";
 import { hit } from "@/lib/security/limiter";
 import { parseUploadUrl, readUpload } from "@/lib/storage";
 import { buildListingText } from "@/lib/listing";
-import { DEFAULT_SHIPPING_FEE, estimateProfit } from "@/lib/pricing";
+import { estimateProfit } from "@/lib/pricing";
+import { CATEGORY_SHIPPING_FIELDS, estimateShippingFee, shippingOf, shipsOnlyTo } from "@/lib/shipping";
+import { getShippingFees } from "@/lib/settings";
+import { shopShippingFor } from "@/lib/shipping-rules";
 import { formatPKR } from "@/lib/format";
 import { siteConfig } from "@/lib/config";
 
@@ -52,15 +55,17 @@ async function loadImage(url) {
 }
 
 /** Everything about the product, for the member's own records. */
-function detailsText(p, photoNames) {
-  const profit = estimateProfit(p);
+function detailsText(p, photoNames, fees) {
+  const profit = estimateProfit(p, estimateShippingFee(p.ship, fees));
   const rows = [
     ["Title", p.title],
     ["SKU", p.sku],
     ["Category", p.category?.name],
     ["Your price (what you pay Flip Baz)", p.costPrice != null ? `${formatPKR(p.costPrice)} per unit` : ""],
     ["Suggested selling price", p.suggestedRetailPrice != null ? formatPKR(p.suggestedRetailPrice) : ""],
-    ["Estimated profit", `${formatPKR(profit)} per unit (after ${formatPKR(DEFAULT_SHIPPING_FEE)} shipping in Pakistan)`],
+    ["Estimated profit", `${formatPKR(profit)} per unit (after ${formatPKR(estimateShippingFee(p.ship, fees))} shipping${shipsOnlyTo(p.ship) || p.ship?.shippingFee != null ? "" : " in Pakistan"})`],
+    ["Sent from", p.ship?.shipsFrom],
+    ["Ships to", shipsOnlyTo(p.ship) ? `Only ${shipsOnlyTo(p.ship)}` : "Pakistan and abroad"],
     ["Sizes", p.sizes?.join(", ")],
     ["Colours", p.colors?.join(", ")],
     ["Material", p.material],
@@ -89,7 +94,7 @@ function detailsText(p, photoNames) {
 }
 
 /** One-row CSV with the same details (for spreadsheets / bulk uploads). */
-function detailsCsv(p, photoNames) {
+function detailsCsv(p, photoNames, fees) {
   const cell = (v) => {
     const s = v == null ? "" : String(v);
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
@@ -102,7 +107,7 @@ function detailsCsv(p, photoNames) {
     p.description,
     p.costPrice,
     p.suggestedRetailPrice,
-    estimateProfit(p),
+    estimateProfit(p, estimateShippingFee(p.ship, fees)),
     p.sizes?.join(" | "),
     p.colors?.join(" | "),
     p.material,
@@ -143,10 +148,12 @@ export async function GET(request, { params }) {
 
   await connectDB();
   const product = await Product.findOne({ slug, ...LIVE_PRODUCT })
-    .select("slug images title description sku sizes colors material dimensions weightKg processingDays costPrice suggestedRetailPrice category")
-    .populate("category", "name")
+    .select("slug images title description sku sizes colors material dimensions weightKg processingDays costPrice suggestedRetailPrice category seller shipping")
+    .populate("category", `name ${CATEGORY_SHIPPING_FIELDS}`)
     .lean();
   if (!product) return Response.json({ error: "Product not found." }, { status: 404 });
+  const [fees, shops] = await Promise.all([getShippingFees(), shopShippingFor([product.seller])]);
+  product.ship = shippingOf(product, shops.get(String(product.seller)));
 
   const images = await Promise.all((product.images ?? []).map(loadImage));
 
@@ -168,8 +175,8 @@ export async function GET(request, { params }) {
   // Notepad and Excel show them correctly).
   const text = (s) => strToU8(`\uFEFF${s.replace(/\r?\n/g, "\r\n")}`);
   files["listing.txt"] = text(buildListingText(product));
-  files["product-details.txt"] = text(detailsText(product, photoNames));
-  files["product.csv"] = text(detailsCsv(product, photoNames));
+  files["product-details.txt"] = text(detailsText(product, photoNames, fees));
+  files["product.csv"] = text(detailsCsv(product, photoNames, fees));
 
   // Photos are already compressed, so store them without re-compressing.
   const zip = zipSync(files, { level: 0 });

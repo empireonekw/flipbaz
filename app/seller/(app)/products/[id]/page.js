@@ -5,6 +5,8 @@ import ProductForm from "@/app/admin/products/ProductForm";
 import { saveSellerProductAction } from "../../actions";
 import Alert from "@/components/ui/Alert";
 import { requireSeller } from "@/lib/auth/dal";
+import { getShippingFees } from "@/lib/settings";
+import { getShopShipping } from "@/lib/shipping-rules";
 import { getSellerProduct, listCategoriesForForm } from "@/lib/seller";
 import { MAX_PRODUCT_IMAGES } from "@/lib/admin/products";
 import { ProductStateBadge, SellerHeader, card } from "../../ui";
@@ -16,7 +18,7 @@ const one = (v) => (Array.isArray(v) ? v[0] : v);
 async function EditProduct({ params, searchParams }) {
   const seller = await requireSeller("/seller/products");
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const [product, categories] = await Promise.all([getSellerProduct(seller.id, id), listCategoriesForForm()]);
+  const [product, categories, fees, shop] = await Promise.all([getSellerProduct(seller.id, id), listCategoriesForForm(), getShippingFees(), getShopShipping(seller.id)]);
   if (!product) notFound();
 
   return (
@@ -53,7 +55,7 @@ async function EditProduct({ params, searchParams }) {
       )}
       <div className={card}>
         {/* Keyed by updatedAt so the form (and photo list) reloads fresh after each save. */}
-        <ProductForm key={product.updatedAt} seller action={saveSellerProductAction} product={product} categories={categories} maxImages={MAX_PRODUCT_IMAGES} />
+        <ProductForm key={product.updatedAt} seller action={saveSellerProductAction} product={product} categories={categories} fees={fees} shop={shop} maxImages={MAX_PRODUCT_IMAGES} />
       </div>
     </>
   );

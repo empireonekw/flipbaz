@@ -1,6 +1,7 @@
 import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { getShippingFees } from "@/lib/settings";
 import CategoryForm from "../CategoryForm";
 import { AdminHeader, adminCard } from "@/components/admin/AdminUI";
 import { requireAdmin } from "@/lib/auth/dal";
@@ -11,13 +12,13 @@ export const metadata = { title: "Edit category · Admin" };
 async function EditCategory({ params }) {
   await requireAdmin();
   const { id } = await params;
-  const category = await getCategory(id);
+  const [category, fees] = await Promise.all([getCategory(id), getShippingFees()]);
   if (!category) notFound();
   return (
     <>
       <AdminHeader title={category.name} description={`/catalog?category=${category.slug}`} />
       <div className={adminCard}>
-        <CategoryForm category={category} />
+        <CategoryForm category={category} fees={fees} />
       </div>
     </>
   );

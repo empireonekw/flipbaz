@@ -12,7 +12,7 @@ import PaymentProofFields from "@/components/dashboard/PaymentProofFields";
 import { formatPKR } from "@/lib/format";
 import { Money } from "@/components/catalog/Money";
 import { computeOrderTotals } from "@/lib/pricing";
-import { HOME_COUNTRY, SHIPPING_ZONES, isInternational, postcodeRequired, shippingFeeFor } from "@/lib/shipping";
+import { HOME_COUNTRY, SHIPPING_ZONES, commonCountries, isInternational, orderShippingFee, postcodeRequired, sameOrigin, shipsOnlyTo } from "@/lib/shipping";
 import { MARKETPLACES } from "@/lib/models/constants";
 
 let lineSeq = 0;
@@ -31,9 +31,9 @@ const newLine = (product, qty = 1) => ({
  * React 19 doesn't auto-reset the form after a failed attempt (the item lines
  * and selects are React state and must survive validation errors).
  *
- * @param {{ products: Object[], accounts: Object[], initialProductSlug?: string, initialQty?: number }} props
+ * @param {{ products: Object[], accounts: Object[], fees: Record<string, number>, initialProductSlug?: string, initialQty?: number }} props
  */
-export default function OrderForm({ products, accounts, initialProductSlug, initialQty = 1 }) {
+export default function OrderForm({ products, accounts, fees, initialProductSlug, initialQty = 1 }) {
   const [state, formAction, isPending] = useActionState(placeOrderAction, {});
   const hydrated = useHydrated();
   const errors = state.errors ?? {};
@@ -45,8 +45,7 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
   });
   const idBase = useId();
   // Destination drives the shipping fee, phone format and postcode rule.
-  const [country, setCountry] = useState(values.country || HOME_COUNTRY);
-  const abroad = isInternational(country);
+  const [picked, setCountry] = useState(values.country || HOME_COUNTRY);
   // Optional sale figures, kept in state only for the live profit preview.
   const [sale, setSale] = useState({ price: values.salePrice ?? "", fees: values.marketplaceFees ?? "" });
   const rupees = (v) => Number(String(v).replace(/[^\d]/g, "")) || 0;
@@ -65,9 +64,17 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
   const priced = lines
     .map((l) => ({ ...l, product: byId.get(l.productId) }))
     .filter((l) => l.product);
+  // Some products ship only to certain countries: offer the ones every item can go to.
+  const rules = priced.map((l) => l.product.ship);
+  const allowed = commonCountries(rules);
+  const oneOrigin = sameOrigin(rules);
+  const country = allowed.includes(picked) ? picked : (allowed[0] ?? picked);
+  const abroad = isInternational(country);
+  const limits = [...new Map(priced.filter((l) => shipsOnlyTo(l.product.ship)).map((l) => [l.productId, l.product])).values()];
+  const shippingFee = orderShippingFee(rules, country, fees);
   const totals = computeOrderTotals(
     priced.map((l) => ({ unitPrice: l.product.costPrice, qty: l.qty })),
-    shippingFeeFor(country)
+    shippingFee
   );
   const payload = JSON.stringify(lines.map(({ productId, qty, size, color }) => ({ productId, qty, size, color })));
 
@@ -203,6 +210,19 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
           2. Who are we delivering to?
         </h2>
         <p className="mt-1 text-sm text-muted">Your customer&apos;s details. We ship directly to them, in Pakistan or abroad.</p>
+        {(limits.length > 0 || !oneOrigin) && (
+          <div className="mt-4" aria-live="polite">
+            <Alert tone={allowed.length && oneOrigin ? "info" : "error"}>
+              {limits.map((p) => (
+                <p key={p._id}>
+                  <strong className="font-semibold">{p.title}</strong> ships only to {shipsOnlyTo(p.ship)}.
+                </p>
+              ))}
+              {!oneOrigin && <p>These products are sent from different places. Please place a separate order for each.</p>}
+              {oneOrigin && !allowed.length && <p>These products don&apos;t ship to the same country. Please place separate orders.</p>}
+            </Alert>
+          </div>
+        )}
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <Field
             as="select"
@@ -211,11 +231,11 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
             value={country}
             onChange={(e) => setCountry(e.target.value)}
             error={errors.country}
-            hint={`Shipping to ${country}: ${formatPKR(shippingFeeFor(country))} per order`}
+            hint={`Shipping to ${country}: ${formatPKR(shippingFee)} per order`}
           >
-            {Object.entries(SHIPPING_ZONES).map(([key, z]) => (
+            {Object.entries(SHIPPING_ZONES).filter(([, z]) => !allowed.length || z.countries.some((c) => allowed.includes(c))).map(([key, z]) => (
               <optgroup key={key} label={z.label}>
-                {z.countries.map((c) => (
+                {z.countries.filter((c) => !allowed.length || allowed.includes(c)).map((c) => (
                   <option key={c}>{c}</option>
                 ))}
               </optgroup>
@@ -350,8 +370,8 @@ export default function OrderForm({ products, accounts, initialProductSlug, init
         </p>
         <button
           type="submit"
-          disabled={!hydrated || isPending || priced.length === 0 || !accounts.length}
-          aria-disabled={!hydrated || isPending || priced.length === 0 || !accounts.length}
+          disabled={!hydrated || isPending || priced.length === 0 || !allowed.length || !oneOrigin || !accounts.length}
+          aria-disabled={!hydrated || isPending || priced.length === 0 || !allowed.length || !oneOrigin || !accounts.length}
           className={buttonClass({ variant: "accent", size: "lg" })}
         >
           {isPending ? "Placing order…" : `Place order · ${formatPKR(totals.total)}`}

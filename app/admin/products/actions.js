@@ -7,6 +7,7 @@ import { AdminError } from "@/lib/admin/common";
 import { deleteProduct, saveProduct, toggleProductActive } from "@/lib/admin/products";
 import { UploadError } from "@/lib/storage";
 import { productSchema } from "@/lib/validators/admin";
+import { parseShipping } from "@/lib/validators/shipping";
 import { fieldErrors, formToObject } from "@/lib/validators/common";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
 
@@ -29,7 +30,8 @@ export async function saveProductAction(_prev, formData) {
   await requireAdmin();
   const raw = formToObject(formData);
   const parsed = productSchema.safeParse(raw);
-  if (!parsed.success) return { errors: fieldErrors(parsed.error), values: raw };
+  const ship = parseShipping(formData);
+  if (!parsed.success || ship.errors) return { errors: { ...(parsed.error && fieldErrors(parsed.error)), ...ship.errors }, values: raw };
 
   let keepImages = [];
   try {
@@ -44,6 +46,7 @@ export async function saveProductAction(_prev, formData) {
     id = await saveProduct({
       id: raw.id || undefined,
       data: parsed.data,
+      shipping: ship.rule,
       keepImages: keepImages.map(String),
       newFiles: formData.getAll("newImages"),
     });

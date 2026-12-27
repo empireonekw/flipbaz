@@ -8,6 +8,10 @@ import { getVerificationForAdmin } from "@/lib/seller-verification";
 import { formatDateTime } from "@/lib/format";
 import { SELLER_ID_TYPES } from "@/lib/models/constants";
 import ReviewForm from "./ReviewForm";
+import ShopShippingForm from "@/components/shipping/ShopShippingForm";
+import { getShippingFees } from "@/lib/settings";
+import { getShopShipping } from "@/lib/shipping-rules";
+import { saveSellerShippingAction } from "../../shipping/actions";
 
 export const metadata = { title: "Seller verification · Admin" };
 
@@ -41,6 +45,7 @@ async function Review({ params }) {
   const { id } = await params;
   const s = await getVerificationForAdmin(id);
   if (!s) notFound();
+  const [shop, fees] = await Promise.all([getShopShipping(id), getShippingFees()]);
   const v = s.sellerVerification ?? {};
   const status = v.status ?? "NOT_STARTED";
   // Newer checks use idType/idFront/idBack; older sign-ups sent CNIC photos.
@@ -108,6 +113,11 @@ async function Review({ params }) {
           <ReviewForm userId={s._id} />
         </section>
       )}
+
+      <div id="shipping" className={`${adminCard} mt-5 scroll-mt-24`}>
+        <p className="mb-3 text-sm text-muted">Shipping for all of this seller&apos;s products. The seller can change it too, on their Shipping page.</p>
+        <ShopShippingForm action={saveSellerShippingAction} rule={shop} fees={fees} sellerId={String(s._id)} />
+      </div>
     </>
   );
 }

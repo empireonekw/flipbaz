@@ -34,11 +34,14 @@ original. Never copy their text or assets.
 - Image uploads go through ONE storage helper (`lib/storage.js`): saved to `storage/uploads`
   (not /public: `next start` 404s files added to /public after build) and served by the
   `/uploads/[folder]/[name]` route; payment screenshots are owner/admin only. The module is swappable
-  for Cloudinary/S3 later.
+  for Cloudinary/S3 later. Admin product forms also take photo links (`lib/admin/photo-links.js`): photo
+  addresses and public Drive/Dropbox folders, not shop pages (eBay blocks and forbids it).
 - Light/dark toggle, fully responsive, mobile-first (most users are on phones).
 - Loading feedback is site-wide (`lib/top-line.js`, started by `instrumentation-client.js`): page changes and
   Server Actions show a line at the top until no loading blocks are left, and the clicked button gets
   `data-busy` (pressed in, locked). Nothing to add per button; keep skeletons as `animate-pulse bg-surface-2`.
+  It also retries page loads and the login form when the connection drops; other Server Actions are never
+  resent (`SAFE_TO_RESEND`), and `app/error.js` shows a connection message instead.
 - Currency PKR, formatted `Rs 1,500` (`lib/format.js`).
 - Real-time: Socket.IO on a custom server (`server.js` + `lib/socket-server.js`). `npm run dev` /
   `npm start` run it (plain `next dev` works but without live chat). Needs a long-running Node
@@ -89,7 +92,12 @@ original. Never copy their text or assets.
 - Payment: user, purpose (MEMBERSHIP/ORDER), amount, method (JAZZCASH/EASYPAISA/BANK_TRANSFER),
   transactionId, screenshotUrl, status (PENDING/APPROVED/REJECTED), adminNote
   (+ membership/order back-refs)
-- Category: name, slug (unique), image
+- Category: name, slug (unique), image, shipsTo[], shipsFrom, shippingFee
+- Shipping: normal price per zone in Admin → Shipping (`getShippingFees` in `lib/settings.js`; env = fallback). A rule
+  (shipsTo[] empty = everywhere, shipsFrom empty = Bahawalpur / the seller's city, shippingFee PKR per order) can sit on
+  `Product.shipping`, `User.shopShipping` (seller, `/seller/shipping`) or the category; the first one found counts
+  as a whole (`shippingOf` in `lib/shipping.js`). One box edits all of them (`components/shipping/ShippingFields.jsx`,
+  read with `parseShipping`). `buildItems` in `lib/orders.js` enforces them; one order = one origin.
 - Product: seller (null = Flip Baz), title, slug (unique), description, category, images[], sku, costPrice (what the
   buyer pays), suggestedRetailPrice, sizes[], colors[], processingDays, active.
   Text index on title/description. Profit estimate = suggestedRetailPrice − costPrice − shipping

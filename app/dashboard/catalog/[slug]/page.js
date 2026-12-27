@@ -7,7 +7,7 @@ import { requireBuyer } from "@/lib/auth/dal";
 import { getProductBySlug, getRelatedProducts } from "@/lib/catalog";
 import { getSavedProductIds } from "@/lib/listings";
 import { getMemberAccess } from "@/lib/membership";
-import { getUsdRate } from "@/lib/settings";
+import { getShippingFees, getUsdRate } from "@/lib/settings";
 
 /** Title from the product (never includes prices). */
 export async function generateMetadata({ params }) {
@@ -23,12 +23,13 @@ async function Detail({ params }) {
   const product = await getProductBySlug(slug, { isMember: access.isMember });
   if (!product) notFound();
   if (!access.isMember) return <LockedProduct app product={product} access={access} backHref="/dashboard/catalog" />;
-  const [related, saved, usdRate] = await Promise.all([
+  const [related, saved, usdRate, fees] = await Promise.all([
     getRelatedProducts(product.category?._id, product._id, { isMember: access.isMember }),
     getSavedProductIds(buyer.id),
     getUsdRate(),
+    getShippingFees(),
   ]);
-  return <ProductDetailView app product={product} related={related} access={access} saved={saved} usdRate={usdRate} />;
+  return <ProductDetailView app product={product} related={related} access={access} saved={saved} usdRate={usdRate} fees={fees} />;
 }
 
 /** A catalog product inside the buyer app (same data and gating as /catalog/[slug]). */

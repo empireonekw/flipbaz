@@ -1,13 +1,16 @@
 "use client";
 
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useState } from "react";
 import { useHydrated } from "@/components/ui/useHydrated";
 import { saveProductAction } from "./actions";
+import { fetchPhotoLinkAction } from "@/app/admin/photo-link-action";
 import Field from "@/components/ui/Field";
 import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import ImageManager from "@/components/admin/ImageManager";
+import ShippingFields from "@/components/shipping/ShippingFields";
 import { estimateProfit } from "@/lib/pricing";
+import { estimateShippingFee, shippingOf } from "@/lib/shipping";
 import { formatPKR } from "@/lib/format";
 
 /**
@@ -17,9 +20,10 @@ import { formatPKR } from "@/lib/format";
  * Also used by SELLER accounts for their own products: pass their `action`
  * and `seller` (no slug field, SKU optional, seller wording).
  *
- * @param {{ product?: Object, categories: {_id: string, name: string}[], maxImages: number, action?: Function, seller?: boolean }} props
+ * @param {{ product?: Object, categories: {_id: string, name: string}[], maxImages: number, fees: Record<string, number>, shop?: Object | null, action?: Function, seller?: boolean }} props
+ *   categories need their shipping fields; shop = the seller's shop shipping (seller products)
  */
-export default function ProductForm({ product, categories, maxImages, action = saveProductAction, seller = false }) {
+export default function ProductForm({ product, categories, maxImages, fees, shop = null, action = saveProductAction, seller = false }) {
   const [state, formAction, isPending] = useActionState(action, {});
   const hydrated = useHydrated();
   const errors = state.errors ?? {};
@@ -33,10 +37,18 @@ export default function ProductForm({ product, categories, maxImages, action = s
     startTransition(() => formAction(fd));
   }
 
+  // What counts when this product has no shipping of its own: the seller's shop, else its category.
+  const [categoryId, setCategoryId] = useState(String(p.category ?? ""));
+  const category = categories.find((c) => c._id === categoryId);
+  const inherit = {
+    label: shop ? (seller ? "Same as my shop" : "Same as the seller's shop") : category ? `Same as the category (${category.name})` : "Same as the category",
+    rule: shippingOf({ category }, shop),
+  };
+
   const profit = estimateProfit({
     costPrice: Number(val("costPrice", p.costPrice ?? 0)),
     suggestedRetailPrice: Number(val("suggestedRetailPrice", p.suggestedRetailPrice ?? 0)),
-  });
+  }, estimateShippingFee(p.shipping ?? inherit.rule, fees));
 
   return (
     <form onSubmit={onSubmit} method="post" className="space-y-6" noValidate>
@@ -54,7 +66,7 @@ export default function ProductForm({ product, categories, maxImages, action = s
             <Field label="URL slug" name="slug" defaultValue={val("slug", p.slug)} hint="Leave empty to generate from the title" error={errors.slug} />
           </>
         )}
-        <Field as="select" label="Category" name="category" required defaultValue={val("category", p.category ?? "")} error={errors.category}>
+        <Field as="select" label="Category" name="category" required defaultValue={val("category", p.category ?? "")} onChange={(e) => setCategoryId(e.target.value)} error={errors.category}>
           <option value="">Choose…</option>
           {categories.map((c) => (
             <option key={c._id} value={c._id}>
@@ -126,7 +138,9 @@ export default function ProductForm({ product, categories, maxImages, action = s
         />
       </div>
 
-      <ImageManager initial={p.images ?? []} max={maxImages} />
+      <ShippingFields rule={p.shipping} inherit={inherit} fees={fees} errors={errors} seller={seller} />
+
+      <ImageManager initial={p.images ?? []} max={maxImages} fetchLink={seller ? undefined : fetchPhotoLinkAction} folder="products" />
 
       <label className="flex items-center gap-3 text-sm font-medium">
         <input

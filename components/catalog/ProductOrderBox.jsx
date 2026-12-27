@@ -16,14 +16,17 @@ const pill = "inline-flex h-12 w-full items-center justify-center gap-2 rounded-
  *
  * @param {Object} props
  * @param {{ _id: string, slug: string, title: string, costPrice: number, processingDays: number }} props.product
- * @param {number} props.shippingFee     domestic shipping per order
+ * @param {number} props.shippingFee     shipping per order used in the estimate (Pakistan, or the cheapest allowed country)
+ * @param {string|null} [props.onlyTo]   countries, when the product ships only to some
+ * @param {string} [props.shipsFrom]     set when it isn't sent from our workshop
+ * @param {boolean} [props.ownFee]       the category has its own shipping price
  * @param {number} props.abroadFrom      cheapest international shipping per order
  * @param {"buyer"|"admin"|"public"} props.mode  buyer app, admin preview, or public page
  * @param {boolean} [props.saved]
  * @param {string} props.listingText     ready-to-paste listing text
  * @param {string} [props.editHref]      admin: link to edit the product
  */
-export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode, saved = false, listingText, editHref, usdRate = 0 }) {
+export default function ProductOrderBox({ product, shippingFee, abroadFrom, onlyTo = null, shipsFrom, ownFee = false, mode, saved = false, listingText, editHref, usdRate = 0 }) {
   const [qty, setQty] = useState(1);
   const [open, setOpen] = useState(false);
   const [shared, setShared] = useState(false);
@@ -62,6 +65,7 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
           </svg>
         </button>
       </div>
+      {onlyTo && <p className="mt-3 rounded-xl bg-accent-300/20 px-3 py-2 text-sm font-medium text-ink">Ships only to {onlyTo}</p>}
       {shared && <p className="text-xs text-muted" role="status">Link copied</p>}
 
       {mode !== "admin" && (
@@ -106,13 +110,13 @@ export default function ProductOrderBox({ product, shippingFee, abroadFrom, mode
               <dd className="tabular-nums"><Money pkr={SERVICE_CHARGE} /></dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-muted">Shipping within Pakistan (per order)</dt>
+              <dt className="text-muted">{ownFee ? "Shipping (per order)" : onlyTo ? "Shipping, from (per order)" : "Shipping within Pakistan (per order)"}</dt>
               <dd className="tabular-nums"><Money pkr={shippingFee} /></dd>
             </div>
-            <p className="pt-1 text-xs text-muted">Shipping abroad starts at <Money pkr={abroadFrom} /> per order and is shown when you place it.</p>
+            {!onlyTo && !ownFee && <p className="pt-1 text-xs text-muted">Shipping abroad starts at <Money pkr={abroadFrom} /> per order and is shown when you place it.</p>}
           </dl>
         )}
-        <p className="mt-2 text-sm text-muted">Made to order</p>
+        <p className="mt-2 text-sm text-muted">{shipsFrom ? `Sent from ${shipsFrom}` : "Made to order"}</p>
       </div>
 
       <div className="mt-6 space-y-3">

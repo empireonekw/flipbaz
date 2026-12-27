@@ -7,6 +7,8 @@ import { AdminHeader, adminCard, one } from "@/components/admin/AdminUI";
 import InlineAction from "@/components/admin/InlineAction";
 import Alert from "@/components/ui/Alert";
 import { requireAdmin } from "@/lib/auth/dal";
+import { getShippingFees } from "@/lib/settings";
+import { getShopShipping } from "@/lib/shipping-rules";
 import { listCategoriesWithCounts } from "@/lib/admin/categories";
 import { MAX_PRODUCT_IMAGES, getProduct } from "@/lib/admin/products";
 
@@ -15,8 +17,9 @@ export const metadata = { title: "Edit product · Admin" };
 async function EditProduct({ params, searchParams }) {
   await requireAdmin();
   const [{ id }, sp] = await Promise.all([params, searchParams]);
-  const [product, categories] = await Promise.all([getProduct(id), listCategoriesWithCounts()]);
+  const [product, categories, fees] = await Promise.all([getProduct(id), listCategoriesWithCounts(), getShippingFees()]);
   if (!product) notFound();
+  const shop = product.seller ? await getShopShipping(product.seller) : null;
 
   return (
     <>
@@ -49,7 +52,7 @@ async function EditProduct({ params, searchParams }) {
       )}
       <div className={adminCard}>
         {/* Keyed by updatedAt so the form (and photo list) reloads fresh after each save. */}
-        <ProductForm key={product.updatedAt} product={product} categories={categories} maxImages={MAX_PRODUCT_IMAGES} />
+        <ProductForm key={product.updatedAt} product={product} categories={categories} fees={fees} shop={shop} maxImages={MAX_PRODUCT_IMAGES} />
       </div>
       <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-[var(--radius-card)] border border-red-200 p-4 dark:border-red-900/60">
         <p className="text-sm text-muted">Delete only works for products that were never ordered. Otherwise, hide it.</p>

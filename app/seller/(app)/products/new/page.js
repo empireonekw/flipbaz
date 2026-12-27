@@ -3,6 +3,8 @@ import Link from "next/link";
 import ProductForm from "@/app/admin/products/ProductForm";
 import { saveSellerProductAction } from "../../actions";
 import { requireSeller } from "@/lib/auth/dal";
+import { getShippingFees } from "@/lib/settings";
+import { getShopShipping } from "@/lib/shipping-rules";
 import { listCategoriesForForm } from "@/lib/seller";
 import { MAX_PRODUCT_IMAGES } from "@/lib/admin/products";
 import { SellerHeader, VerifyIdentityNotice, card } from "../../ui";
@@ -12,11 +14,11 @@ export const metadata = { title: "Add product" };
 async function NewProduct() {
   const seller = await requireSeller("/seller/products/new");
   if (seller.verification !== "APPROVED") return <VerifyIdentityNotice status={seller.verification} />;
-  const categories = await listCategoriesForForm();
+  const [categories, fees, shop] = await Promise.all([listCategoriesForForm(), getShippingFees(), getShopShipping(seller.id)]);
   if (!categories.length) return <p className="text-muted">Categories aren&apos;t set up yet. Please contact Flip Baz support.</p>;
   return (
     <div className={card}>
-      <ProductForm seller action={saveSellerProductAction} categories={categories} maxImages={MAX_PRODUCT_IMAGES} />
+      <ProductForm seller action={saveSellerProductAction} categories={categories} fees={fees} shop={shop} maxImages={MAX_PRODUCT_IMAGES} />
     </div>
   );
 }

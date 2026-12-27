@@ -8,12 +8,14 @@ import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import { requireAdmin } from "@/lib/auth/dal";
 import { listCategoriesWithCounts } from "@/lib/admin/categories";
+import { getShippingFees } from "@/lib/settings";
+import { describeShipping, shippingOf } from "@/lib/shipping";
 
 export const metadata = { title: "Categories · Admin" };
 
 async function Categories({ searchParams }) {
   await requireAdmin();
-  const [cats, sp] = await Promise.all([listCategoriesWithCounts(), searchParams]);
+  const [cats, fees, sp] = await Promise.all([listCategoriesWithCounts(), getShippingFees(), searchParams]);
   return (
     <>
       {one(sp.saved) && (
@@ -37,6 +39,7 @@ async function Categories({ searchParams }) {
                 <p className="text-xs text-muted">
                   /{c.slug} · order {c.sortOrder} · {c.productCount} products ({c.activeCount} visible)
                 </p>
+                {shippingOf({ category: c }) && <p className="mt-0.5 text-xs font-medium text-accent-600 dark:text-accent-300">{describeShipping(c, fees)}</p>}
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Link href={`/admin/categories/${c._id}`} className={buttonClass({ variant: "outline", size: "sm" })}>
                     Edit

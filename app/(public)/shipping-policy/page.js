@@ -1,6 +1,9 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
 import LegalPage from "@/components/marketing/LegalPage";
 import { SHIPPING_ZONES } from "@/lib/shipping";
 import { formatPKR } from "@/lib/format";
+import { getShippingFees } from "@/lib/settings";
 
 export const metadata = {
   title: "Shipping & Delivery Policy",
@@ -18,11 +21,14 @@ const TRANSIT = {
   REST: "10 to 18 working days",
 };
 
-export default function ShippingPolicyPage() {
+/** Reads the prices at request time: admins change them in Admin → Shipping. */
+async function Policy() {
+  await connection();
+  const fees = await getShippingFees();
   const rows = Object.entries(SHIPPING_ZONES).map(([key, z]) => [
     key === "PK" ? "Pakistan (all cities)" : z.label,
     key === "PK" ? "All cities" : z.countries.filter((c) => c !== "Other country").join(", ") + (z.countries.includes("Other country") ? " and other countries" : ""),
-    formatPKR(z.fee),
+    formatPKR(fees[key]),
     TRANSIT[key] ?? "On request",
   ]);
 
@@ -31,6 +37,7 @@ export default function ShippingPolicyPage() {
       heading: "Where we ship",
       body: [
         "We ship from Bahawalpur, Pakistan, to every city in Pakistan and to customers abroad. Orders are delivered directly to the end customer whose details the member enters when placing the order.",
+        "Some products are sent from another country, have their own shipping price, or ship only to certain countries. When that is the case, the product page says so and the order form shows the exact charge before you pay.",
       ],
     },
     {
@@ -77,4 +84,12 @@ export default function ShippingPolicyPage() {
     },
   ];
   return <LegalPage path="/shipping-policy" title="Shipping & Delivery Policy" updated="1 December 2026" intro="How and when orders reach your customers, in Pakistan and abroad." sections={sections} />;
+}
+
+export default function ShippingPolicyPage() {
+  return (
+    <Suspense fallback={<div className="mx-auto min-h-screen max-w-3xl px-4 py-12 sm:px-6"><div className="h-96 animate-pulse rounded-2xl bg-surface-2" /></div>}>
+      <Policy />
+    </Suspense>
+  );
 }
