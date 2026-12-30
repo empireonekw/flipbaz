@@ -3,10 +3,11 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/dal";
+import { checkAdminPassword } from "@/lib/auth/admin-password";
 import { AdminError } from "@/lib/admin/common";
-import { deleteProduct, saveProduct, toggleProductActive } from "@/lib/admin/products";
+import { deleteProduct, deleteProducts, saveProduct, toggleProductActive } from "@/lib/admin/products";
 import { UploadError } from "@/lib/storage";
-import { productSchema } from "@/lib/validators/admin";
+import { MAX_BULK_DELETE, productSchema } from "@/lib/validators/admin";
 import { parseShipping } from "@/lib/validators/shipping";
 import { fieldErrors, formToObject } from "@/lib/validators/common";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
@@ -75,9 +76,34 @@ export async function toggleProductAction(_prev, formData) {
 }
 
 /**
- * Delete a never-ordered product. From the product page it goes back to the
- * list; from a list row (`from=list`) it stays put so search and filters remain.
+ * Delete the ticked products (fields: ids, and the admin's own `password`).
+ * @returns {Promise<{ ok?: string, error?: string }>}
  */
+export async function deleteProductsAction(_prev, formData) {
+  const admin = await requireAdmin();
+  const ids = [...new Set(formData.getAll("ids").map(String))];
+  if (!ids.length) return { error: "Tick at least one product." };
+  if (ids.length > MAX_BULK_DELETE) return { error: `Delete up to ${MAX_BULK_DELETE} products at a time.` };
+  let res;
+  try {
+    const wrong = await checkAdminPassword(admin.id, String(formData.get("password") ?? "").slice(0, 200));
+    if (wrong) return { error: wrong };
+    res = await deleteProducts(ids);
+  } catch (err) {
+    if (err instanceof AdminError) return { error: err.message };
+    logError("delete-products", err);
+    return { error: GENERIC_ERROR };
+  }
+  refreshCatalog();
+  const count = (n) => `${n} product${n === 1 ? "" : "s"}`;
+  return {
+    ok: [res.deleted || !res.hidden ? `${count(res.deleted)} deleted.` : "", res.hidden ? `${count(res.hidden)} hidden instead, because ${res.hidden === 1 ? "it was" : "they were"} already ordered.` : ""]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
+/** Delete a never-ordered product, then go back to the list. */
 export async function deleteProductAction(_prev, formData) {
   await requireAdmin();
   const id = String(formData.get("id") ?? "");
@@ -89,6 +115,5 @@ export async function deleteProductAction(_prev, formData) {
     return { error: GENERIC_ERROR };
   }
   refreshCatalog();
-  if (formData.get("from") === "list") return { ok: "Deleted" };
   redirect("/admin/products?deleted=1");
 }
