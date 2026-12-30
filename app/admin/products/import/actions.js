@@ -4,21 +4,23 @@ import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth/dal";
 import { AdminError } from "@/lib/admin/common";
 import { fetchSheetCsv } from "@/lib/admin/dropship";
-import { fetchSellerPhotos, importSellerProducts, retrySellerPhotos } from "@/lib/admin/seller-import";
+import { FLIPBAZ_OWNER, fetchImportPhotos, importProducts, retryImportPhotos } from "@/lib/admin/product-import";
 import { parseCsv } from "@/lib/csv";
 import { readSheetFile } from "@/lib/sheet";
 import { SHEET_CURRENCIES } from "@/lib/currency";
 import { GENERIC_ERROR, logError } from "@/lib/security/log";
+
+const importPage = (owner) => (owner === FLIPBAZ_OWNER ? "/admin/products/import" : `/admin/sellers/${owner}/import`);
 
 const pct = (v, def, min, max) => {
   const n = Number(String(v ?? "").trim());
   return String(v ?? "").trim() === "" || !Number.isFinite(n) ? def : Math.min(max, Math.max(min, n));
 };
 
-/** Import a supplier sheet (Excel/CSV upload or Google Sheets link) for one seller. */
-export async function importSellerSheetAction(_prev, formData) {
+/** Import a supplier sheet (Excel/CSV upload or Google Sheets link) for Flip Baz or one seller (`owner`). */
+export async function importSheetAction(_prev, formData) {
   await requireAdmin();
-  const sellerId = String(formData.get("sellerId") ?? "");
+  const owner = String(formData.get("owner") ?? "");
   const link = String(formData.get("sheet") ?? "").trim().slice(0, 500);
   const file = formData.get("file");
   const values = {
@@ -46,8 +48,8 @@ export async function importSellerSheetAction(_prev, formData) {
     } else {
       throw new AdminError("Choose an Excel/CSV file or paste a Google Sheets link.");
     }
-    const r = await importSellerProducts({
-      sellerId,
+    const r = await importProducts({
+      owner,
       rows,
       markupPct: pct(values.markup, 15, -90, 500),
       retailPct: pct(values.retail, 30, 0, 500),
@@ -57,43 +59,44 @@ export async function importSellerSheetAction(_prev, formData) {
       newCategory: values.newCategory,
       processingDays: Math.round(pct(values.days, 5, 0, 60)),
     });
-    revalidatePath(`/admin/sellers/${sellerId}/import`);
+    revalidatePath(importPage(owner));
     revalidatePath("/admin/products");
     return { result: r, values };
   } catch (err) {
     if (err instanceof AdminError) return { error: err.message, values };
-    logError("seller-import", err);
+    logError("sheet-import", err);
     return { error: GENERIC_ERROR, values };
   }
 }
 
-/** Download the next few queued photos for this seller (called in a loop). */
-export async function fetchSellerPhotosAction(sellerId) {
+/** Download the next few queued photos for this owner (called in a loop). */
+export async function fetchPhotosAction(owner) {
   await requireAdmin();
   try {
-    const r = await fetchSellerPhotos(String(sellerId ?? ""), 4);
+    const r = await fetchImportPhotos(String(owner ?? ""), 4);
     if (!r.remaining) {
+      revalidatePath("/admin/products");
       revalidatePath("/dashboard/catalog");
       revalidatePath("/catalog");
     }
     return r;
   } catch (err) {
     if (err instanceof AdminError) return { error: err.message };
-    logError("seller-photos", err);
+    logError("import-photos", err);
     return { error: GENERIC_ERROR };
   }
 }
 
-/** Queue failed (or missing) photos again for this seller. */
-export async function retrySellerPhotosAction(sellerId) {
+/** Queue failed (or missing) photos again for this owner. */
+export async function retryPhotosAction(owner) {
   await requireAdmin();
   try {
-    const n = await retrySellerPhotos(String(sellerId ?? ""));
-    revalidatePath(`/admin/sellers/${sellerId}/import`);
+    const n = await retryImportPhotos(String(owner ?? ""));
+    revalidatePath(importPage(owner));
     return { queued: n };
   } catch (err) {
     if (err instanceof AdminError) return { error: err.message };
-    logError("seller-photos-retry", err);
+    logError("import-photos-retry", err);
     return { error: GENERIC_ERROR };
   }
 }

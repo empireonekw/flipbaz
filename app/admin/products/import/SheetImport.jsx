@@ -8,15 +8,15 @@ import { buttonClass } from "@/components/ui/Button";
 import { useHydrated } from "@/components/ui/useHydrated";
 import { SHEET_CURRENCIES } from "@/lib/currency";
 import { formatPKR } from "@/lib/format";
-import { fetchSellerPhotosAction, importSellerSheetAction, retrySellerPhotosAction } from "./actions";
+import { fetchPhotosAction, importSheetAction, retryPhotosAction } from "./actions";
 
 /**
- * Import a supplier sheet for one seller, then download the photos.
- * @param {{ sellerId: string, categories: { _id: string, name: string }[], waiting: number, failed: number, reasons: { reason: string, n: number }[], rate: number, dollarRates: { GBP: number|null, EUR: number|null, live: boolean } }} props
+ * Import a product sheet for Flip Baz (owner "flipbaz") or one seller (owner = their id), then download the photos.
+ * @param {{ owner: string, categories: { _id: string, name: string }[], waiting: number, failed: number, reasons: { reason: string, n: number }[], rate: number, dollarRates: { GBP: number|null, EUR: number|null, live: boolean } }} props
  */
-export default function SellerImportForm({ sellerId, categories, waiting, failed = 0, reasons = [], rate, dollarRates }) {
+export default function SheetImport({ owner, categories, waiting, failed = 0, reasons = [], rate, dollarRates }) {
   const router = useRouter();
-  const [state, formAction, isPending] = useActionState(importSellerSheetAction, {});
+  const [state, formAction, isPending] = useActionState(importSheetAction, {});
   const hydrated = useHydrated();
   const v = state.values ?? {};
   const r = state.result;
@@ -40,7 +40,7 @@ export default function SellerImportForm({ sellerId, categories, waiting, failed
     setPhoto({ done, total, saved, failed, running: true });
     try {
       while (!stop.current) {
-        const res = await fetchSellerPhotosAction(sellerId);
+        const res = await fetchPhotosAction(owner);
         if (res.error) {
           setPhoto((p) => ({ ...p, running: false, error: res.error }));
           return router.refresh();
@@ -64,7 +64,7 @@ export default function SellerImportForm({ sellerId, categories, waiting, failed
   /** Re-queue failed/missing photos, then start downloading right away. */
   async function retry() {
     setRetrying(true);
-    const res = await retrySellerPhotosAction(sellerId);
+    const res = await retryPhotosAction(owner);
     setRetrying(false);
     if (res.error) return setPhoto({ done: 0, total: 0, saved: 0, failed: 0, running: false, error: res.error });
     if (res.queued) await fetchPhotos(res.queued + waiting);
@@ -149,7 +149,7 @@ export default function SellerImportForm({ sellerId, categories, waiting, failed
       )}
 
       <form onSubmit={submit} method="post" className="space-y-5" noValidate>
-        <input type="hidden" name="sellerId" value={sellerId} />
+        <input type="hidden" name="owner" value={owner} />
         <Field label="Excel or CSV file" name="file" type="file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hint="The first sheet is read. Max 5 MB." />
         <div className="flex items-center gap-3 text-xs font-semibold uppercase tracking-wide text-muted">
           <span className="h-px flex-1 bg-line" /> or <span className="h-px flex-1 bg-line" />
@@ -189,7 +189,7 @@ export default function SellerImportForm({ sellerId, categories, waiting, failed
               </option>
             ))}
           </Field>
-          {!categoryId && <Field label="New category name" name="newCategory" defaultValue={v.newCategory ?? "Rugs"} />}
+          {!categoryId && <Field label="New category name" name="newCategory" defaultValue={v.newCategory ?? ""} />}
         </div>
 
         <div className="border-t border-line pt-5">

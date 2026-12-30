@@ -50,6 +50,9 @@ original. Never copy their text or assets.
   (in memory, last 5 min, resets on restart; also keeps the last server errors/warnings). Areas and
   map layout live in `lib/monitor/topology.js`; service checks + statuses in `lib/monitor/health.js`;
   the page polls `/admin/system/data` (admin only, not counted as traffic) every 5 s.
+- Admin → Products has two tabs: ours (`Product.seller` null) and sellers' (`?seller=sellers`, or one seller's id).
+  Sheet import (Excel/CSV/Google Sheet) is one module, `lib/admin/product-import.js`, with `owner` = "flipbaz"
+  (`/admin/products/import`) or a seller's id (`/admin/sellers/[id]/import`); it never touches the other side's SKUs.
 - Buyer app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`; the
   menu calls `/dashboard/catalog` "Inventory" and `/dashboard/services` "Store management"); Home
   data in `lib/buyer.js`; Updates feed = `Notification` model via `lib/notifications.js`.
