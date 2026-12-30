@@ -8,18 +8,21 @@ import { formatPKR } from "@/lib/format";
 const DOTS = { Live: "bg-emerald-500", Hidden: "bg-[#8a92a6]", "In review": "bg-accent-400", "Needs changes": "bg-red-500" };
 
 /**
- * One of the seller's own products as a card: tall photo with its status,
+ * A product as a card, for the people who manage it (a seller's own products,
+ * and Admin → Products): tall photo with its status,
  * category, title, what buyers pay and the suggested selling price, and the
  * Edit and Hide/Show buttons. Hidden products look faded.
  *
- * @param {{ product: Object, state: string, toggleAction: Function, priority?: boolean }} props
- *   state  label from productState() ("Live", "Hidden", "In review", "Needs changes")
+ * @param {{ product: Object, state: string, href: string, toggleAction: Function, by?: string, priority?: boolean, children?: React.ReactNode }} props
+ *   href      edit page
+ *   by        shop name, on admin's list of sellers' products
+ *   children  extra controls on the photo (admin's tick box)
+ *   state     label from productState() ("Live", "Hidden", "In review", "Needs changes")
  */
-export default function SellerProductTile({ product: p, state, toggleAction, priority = false }) {
-  const href = `/seller/products/${p._id}`;
+export default function SellerProductTile({ product: p, state, href, toggleAction, by, priority = false, children }) {
   const photos = p.images?.length ?? 0;
   return (
-    <article className="group flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[border-color,box-shadow] duration-300 hover:border-ink/25 hover:shadow-lg">
+    <article className="group relative flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-line bg-surface transition-[border-color,box-shadow] duration-300 hover:border-ink/25 hover:shadow-lg">
       <Link href={href} tabIndex={-1} aria-hidden="true" className="relative block aspect-[4/5] overflow-hidden bg-surface-2">
         {photos ? (
           <Image
@@ -49,6 +52,8 @@ export default function SellerProductTile({ product: p, state, toggleAction, pri
         )}
       </Link>
 
+      {children}
+
       <div className="flex flex-1 flex-col p-3 sm:p-4">
         <p className="truncate text-xs text-muted">{p.category?.name ?? "No category"}</p>
         <h2 className="mt-1 line-clamp-2 min-h-[2.75em] text-sm font-medium leading-snug [overflow-wrap:anywhere] sm:text-[15px]">
@@ -62,6 +67,7 @@ export default function SellerProductTile({ product: p, state, toggleAction, pri
         <p className="mt-1 truncate font-mono text-[11px] text-muted" title={p.sku}>
           {p.sku}
         </p>
+        {by && <p className="mt-1 truncate text-xs font-medium text-plum-700 dark:text-plum-300">by {by}</p>}
         {state === "Needs changes" && p.reviewNote && <p className="mt-2 line-clamp-3 text-xs text-red-700 dark:text-red-300">Flip Baz: {p.reviewNote}</p>}
         <div className="mt-auto flex items-start gap-2 pt-3">
           <Link href={href} aria-label={`Edit ${p.title}`} className="inline-flex h-9 flex-1 items-center justify-center rounded-full bg-ink px-3 text-sm font-medium text-page transition-colors hover:bg-ink/85">

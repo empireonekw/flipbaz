@@ -53,6 +53,8 @@ original. Never copy their text or assets.
 - Admin → Products has two tabs: ours (`Product.seller` null) and sellers' (`?seller=sellers`, or one seller's id).
   Sheet import (Excel/CSV/Google Sheet) is one module, `lib/admin/product-import.js`, with `owner` = "flipbaz"
   (`/admin/products/import`) or a seller's id (`/admin/sellers/[id]/import`); it never touches the other side's SKUs.
+  Both tabs use the sellers' product cards. Ticked products (`components/admin/products/ProductSelection.jsx`) are deleted
+  after the admin types their password (`checkAdminPassword`, `lib/auth/admin-password.js`); ordered ones are only hidden.
 - Buyer app: sidebar shell in `app/dashboard/layout.js` (`components/dashboard/shell/`; the
   menu calls `/dashboard/catalog` "Inventory" and `/dashboard/services` "Store management"); Home
   data in `lib/buyer.js`; Updates feed = `Notification` model via `lib/notifications.js`.

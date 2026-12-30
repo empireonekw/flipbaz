@@ -1,24 +1,23 @@
 import { Suspense } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import Form from "next/form";
 import { AdminHeader, EmptyState, FilterTabs, Pagination, one, withQuery } from "@/components/admin/AdminUI";
-import InlineAction from "@/components/admin/InlineAction";
+import ProductSelection, { SelectPage, SelectProduct } from "@/components/admin/products/ProductSelection";
+import SellerProductTile from "@/components/seller/SellerProductTile";
 import Alert from "@/components/ui/Alert";
 import { buttonClass } from "@/components/ui/Button";
 import { inputClass } from "@/components/ui/Field";
 import { requireAdmin } from "@/lib/auth/dal";
 import { getSellerName, listProducts } from "@/lib/admin/products";
 import { listCategoriesWithCounts } from "@/lib/admin/categories";
-import { formatPKR } from "@/lib/format";
-import { deleteProductAction, toggleProductAction } from "./actions";
+import { productState } from "@/app/seller/(app)/ui";
+import { toggleProductAction } from "./actions";
 
 export const metadata = { title: "Products · Admin" };
 
-/** Sellers' products buyers can't see yet, even when switched on. */
-const REVIEW = { PENDING: "Waiting for your review", REJECTED: "Rejected" };
+const GRID = "grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4";
 
-async function ProductsTable({ searchParams }) {
+async function ProductList({ searchParams }) {
   await requireAdmin();
   const sp = await searchParams;
   const q = one(sp.q) ?? "";
@@ -97,96 +96,54 @@ async function ProductsTable({ searchParams }) {
           { href: hrefFor({ status: "inactive" }), label: "Hidden", active: status === "inactive" },
         ]}
       />
-      <p className="mt-3 text-sm text-muted">
-        {total} product{total === 1 ? "" : "s"}
-      </p>
+      {items.some((p) => p.reviewStatus === "PENDING") && (
+        <p className="mt-4 rounded-xl bg-accent-300/20 px-4 py-2.5 text-sm">
+          Products marked <strong className="font-semibold">In review</strong> wait for you.{" "}
+          <Link href="/admin/reviews" className="font-semibold underline underline-offset-2">
+            Review them
+          </Link>
+        </p>
+      )}
+      <div className="mb-3 mt-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">
+          {total} product{total === 1 ? "" : "s"}
+        </p>
+        {items.length > 0 && <SelectPage items={items.map((p) => ({ id: p._id, title: p.title }))} />}
+      </div>
 
       {items.length === 0 ? (
-        <div className="mt-3">
-          <EmptyState>No products match.</EmptyState>
-        </div>
+        <EmptyState>No products match.</EmptyState>
       ) : (
-        <div className="mt-3 overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
-          <table className="w-full min-w-[56rem] text-left text-sm">
-            <thead className="border-b border-line bg-surface-2/60 text-muted">
-              <tr>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Product
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Category
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">
-                  Cost
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">
-                  Suggested
-                </th>
-                <th scope="col" className="px-4 py-3 font-semibold">
-                  Visibility
-                </th>
-                <th scope="col" className="px-4 py-3 text-right font-semibold">
-                  Actions
-                </th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-line">
-              {items.map((p) => (
-                <tr key={p._id} className={p.active ? "" : "bg-surface-2/40"}>
-                  <td className="px-4 py-3">
-                    <Link href={`/admin/products/${p._id}`} className="flex items-center gap-3 hover:underline">
-                      <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-lg bg-surface-2">
-                        {p.images?.[0] && <Image src={p.images[0]} alt="" fill sizes="44px" className="object-cover" />}
-                      </span>
-                      <span>
-                        <span className="font-semibold">{p.title}</span>
-                        <span className="block text-xs text-muted">
-                          {p.sku} · {p.images?.length ?? 0} photos
-                          {p.dropProduct ? " · Instagram Dropshipping" : ""}
-                        </span>
-                        {seller && <span className="block text-xs font-medium text-plum-700 dark:text-plum-300">by {p.seller?.storeName || p.seller?.name || "a removed seller"}</span>}
-                      </span>
-                    </Link>
-                  </td>
-                  <td className="px-4 py-3">{p.category?.name ?? "—"}</td>
-                  <td className="px-4 py-3 text-right font-semibold">{formatPKR(p.costPrice)}</td>
-                  <td className="px-4 py-3 text-right">{formatPKR(p.suggestedRetailPrice)}</td>
-                  <td className="px-4 py-3">
-                    <span className={`mr-2 text-xs font-semibold ${p.active ? "text-brand-700 dark:text-brand-400" : "text-muted"}`}>
-                      {p.active ? "Visible" : "Hidden"}
-                    </span>
-                    {REVIEW[p.reviewStatus] && (
-                      <Link href="/admin/reviews" className="mb-1 block text-xs font-semibold text-accent-600 underline underline-offset-2 dark:text-accent-300">
-                        {REVIEW[p.reviewStatus]}
-                      </Link>
-                    )}
-                    <InlineAction action={toggleProductAction} fields={{ id: p._id }} label={p.active ? "Hide" : "Show"} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <div className="flex flex-wrap items-start justify-end gap-2">
-                      <Link
-                        href={`/admin/products/${p._id}`}
-                        className="inline-flex h-9 items-center rounded-xl border border-line bg-surface px-3 text-sm font-semibold hover:bg-surface-2"
-                      >
-                        Edit
-                      </Link>
-                      <InlineAction
-                        action={deleteProductAction}
-                        fields={{ id: p._id, from: "list" }}
-                        label="Delete"
-                        confirm="Delete forever?"
-                        variant="danger"
-                      />
-                    </div>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <ul className={GRID}>
+          {items.map((p, i) => (
+            <li key={p._id} className="min-w-0">
+              <SellerProductTile
+                product={p}
+                state={productState(p).label}
+                href={`/admin/products/${p._id}`}
+                by={p.seller ? p.seller.storeName || p.seller.name : undefined}
+                toggleAction={toggleProductAction}
+                priority={i < 4}
+              >
+                <SelectProduct id={p._id} title={p.title} />
+              </SellerProductTile>
+            </li>
+          ))}
+        </ul>
       )}
       <Pagination page={page} pages={pages} hrefFor={(n) => hrefFor({ page: n })} />
     </>
+  );
+}
+
+/** Grey cards while the products load. */
+function Loading() {
+  return (
+    <div className={GRID} aria-busy="true" aria-label="Loading">
+      {Array.from({ length: 8 }, (_, i) => (
+        <div key={i} className="h-80 animate-pulse rounded-2xl bg-surface-2 sm:h-[28rem]" />
+      ))}
+    </div>
   );
 }
 
@@ -207,9 +164,11 @@ export default function AdminProductsPage({ searchParams }) {
           </div>
         }
       />
-      <Suspense fallback={<div className="h-96 animate-pulse rounded-[var(--radius-card)] bg-surface-2" />}>
-        <ProductsTable searchParams={searchParams} />
-      </Suspense>
+      <ProductSelection>
+        <Suspense fallback={<Loading />}>
+          <ProductList searchParams={searchParams} />
+        </Suspense>
+      </ProductSelection>
     </>
   );
 }

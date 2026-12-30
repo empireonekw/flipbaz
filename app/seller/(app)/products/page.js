@@ -98,7 +98,7 @@ async function Products({ searchParams }) {
           <ul className={GRID}>
             {items.map((p, i) => (
               <li key={p._id} className="min-w-0">
-                <SellerProductTile product={p} state={productState(p).label} toggleAction={toggleSellerProductAction} priority={i < 4} />
+                <SellerProductTile product={p} state={productState(p).label} href={`/seller/products/${p._id}`} toggleAction={toggleSellerProductAction} priority={i < 4} />
               </li>
             ))}
           </ul>
